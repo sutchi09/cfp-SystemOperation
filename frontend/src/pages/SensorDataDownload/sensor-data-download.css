@@ -1,0 +1,154 @@
+.page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 18px 16px 40px;
+}
+
+.h1 { font-size: 20px; margin: 10px 0 14px; }
+
+.card {
+  background: #fff;
+  border: 1px solid #e6e8ef;
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 14px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+}
+
+.cardTitle { font-weight: 800; margin-bottom: 10px; }
+.hint { font-size: 12px; opacity: 0.8; margin-top: 4px; }
+
+.field .label { font-size: 12px; opacity: 0.8; margin-bottom: 6px; }
+
+input, select {
+  width: 100%;
+  padding: 10px 10px;
+  border: 1px solid #d9deea;
+  border-radius: 10px;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.btn {
+  border: none;
+  background: #e9eef9;
+  padding: 10px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.btnSmall {
+  min-width: 120px;
+  padding: 10px 10px;
+}
+
+.btnApply {
+  min-width: 120px;
+  padding: 10px 10px;
+  background: #25e352; /* ★要件 */
+  color: #05310f;
+}
+
+/* ====== 検索・絞り込み（崩れない2行配置） ====== */
+.filters2 {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1.2fr 1fr auto;
+  grid-template-rows: auto auto;
+  grid-template-areas:
+    "facility sensor equip cycle actions"
+    "from     to     .     .     actions";
+  gap: 10px;
+  align-items: end;
+}
+
+.area-facility { grid-area: facility; }
+.area-sensor { grid-area: sensor; }
+.area-equip { grid-area: equip; }
+.area-cycle { grid-area: cycle; }
+.area-from { grid-area: from; }
+.area-to { grid-area: to; }
+.area-actions { grid-area: actions; }
+
+.actionsRight {
+  display: flex;
+  flex-direction: row;     /* ← 縦→横 */
+  gap: 10px;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding-left: 6px;
+}
+
+/* 画面が狭いときも破綻しないように段階的に折り返す */
+@media (max-width: 980px) {
+  .filters2 {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      "facility sensor"
+      "equip    cycle"
+      "from     to"
+      "actions  actions";
+  }
+  .actionsRight {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+}
+
+/* ====== 一覧側（あなたの既存に合わせて最低限） ====== */
+.toolbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.toolbarRight {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.downloadBtn {
+  color: #05310f;
+}
+
+.tableWrap { overflow: auto; margin-top: 10px; }
+
+.tbl {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 980px;
+}
+
+.tbl th, .tbl td {
+  border-bottom: 1px solid #eef1f7;
+  padding: 10px;
+  font-size: 13px;
+  vertical-align: top;
+}
+
+.tbl th { text-align: left; background: #f7f8fb; font-weight: 900; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12px; }
+
+.empty { padding: 18px; text-align: center; opacity: 0.7; }
+/* ボタン幅：今の半分くらいの“固定感” */
+.btnApply,
+.btnClear {
+  min-width: 120px;
+  padding: 10px 10px;
+}
+
+/* 適用：必ず緑にする（既存.btnに負けないように） */
+.btnApply {
+  background: #25e352 !important;
+  color: #05310f !important;
+}
+
+/* クリア：薄グレー系のままでOKならこれ */
+.btnClear {
+  background: #e9eef9;
+}

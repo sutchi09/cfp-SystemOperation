@@ -1,0 +1,119 @@
+:root{
+  --border:#e5e7eb;
+  --muted:#6b7280;
+  --danger:#e11d48;
+  --primary:#25e352;
+  --primary-border:#19c23f;
+}
+*{ box-sizing:border-box; }
+
+.smPage{ max-width:1200px; margin:0 auto; padding:18px 16px 40px; }
+.smH1{ font-size:20px; margin:10px 0 14px; font-weight:900; }
+
+.smCard{
+  background:#fff;
+  border:1px solid #e6e8ef;
+  border-radius:14px;
+  padding:14px;
+  margin-bottom:14px;
+  box-shadow:0 2px 10px rgba(0,0,0,0.04);
+}
+.smCardTitleRow{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:10px; }
+.smCardTitle{ font-weight:900; font-size:16px; }
+.smCardHint{ font-size:12px; color:var(--muted); }
+
+.smSectionTitle{ font-size:1.05rem; font-weight:900; margin:12px 0 10px; }
+
+.smField label{ display:inline-block; margin-bottom:4px; font-size:.85rem; color:#374151; font-weight:900; }
+.smField input, .smField select{
+  width:100%;
+  padding:9px 10px;
+  border-radius:10px;
+  border:1px solid #d1d5db;
+  font-size:.9rem;
+  outline:none;
+  background:#fff;
+}
+.smCombo{ position:relative; }
+.smCombo small{ position:absolute; right:12px; top:36px; color:#9ca3af; pointer-events:none; }
+
+.smFiltersGrid3{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px 16px; }
+.smFiltersGrid2{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 16px; margin-top:10px; }
+
+/* ここが重要：ボタン右寄せ */
+.smFiltersActions{ display:flex; justify-content:flex-end; gap:10px; margin-top:12px; width:100%; }
+
+.smBetweenToolbar{ display:flex; justify-content:flex-end; gap:10px; margin:12px 0 10px; }
+
+.smBtn{
+  display:inline-flex; align-items:center; justify-content:center;
+  padding:8px 14px;
+  border-radius:10px;
+  border:1px solid transparent;
+  font-size:.9rem;
+  font-weight:850;
+  cursor:pointer;
+  background:#e5e7eb;
+  color:#111827;
+  white-space:nowrap;
+}
+.smBtnSecondary{ background:#fff; border-color:var(--border); }
+.smBtnPrimary{ background:var(--primary); border-color:var(--primary-border); color:#0b2a12; font-weight:950; }
+.smBtnDanger{ background:#fff0f2; border-color:#fecdd3; color:#9f1239; font-weight:950; }
+.smBtnGhost{ background:transparent; border-color:rgba(229,231,235,.7); }
+
+.smTableWrap{ margin-top:6px; padding:12px; border-radius:12px; background:#fff; box-shadow:0 1px 3px rgba(15,23,42,0.06); overflow:auto; }
+.smTable{ width:100%; border-collapse:collapse; min-width:980px; font-size:.9rem; }
+.smTable thead{ background:#f3f4f6; }
+.smTable thead th{ text-align:left; padding:10px 10px; border-bottom:1px solid var(--border); font-weight:950; color:#374151; white-space:nowrap; }
+.smTable tbody td{ padding:10px 10px; border-bottom:1px solid var(--border); vertical-align:middle; }
+.smTable tbody tr:hover{ background:#f9fafb; }
+.smEmpty{ color:var(--muted); text-align:center; padding:16px !important; }
+.smRowActions{ display:flex; flex-wrap:wrap; gap:8px; }
+
+.smModalBackdrop{ position:fixed; inset:0; background:rgba(0,0,0,.35); display:flex; align-items:center; justify-content:center; z-index:50; padding:16px; }
+.smModal{ width:min(1100px,100%); background:#fff; border-radius:16px; box-shadow:0 15px 40px rgba(0,0,0,.22); overflow:hidden; }
+.smModalHeader{ padding:14px 16px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+.smModalTitle{ margin:0; font-size:16px; font-weight:950; }
+.smModalBody{ padding:16px; }
+.smModalActions{ padding:12px 16px 16px; border-top:1px solid var(--border); display:flex; justify-content:flex-end; gap:10px; }
+
+.smReq{ color:var(--danger); font-weight:950; margin-left:4px; }
+.smFormGrid3{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px 16px; }
+.smDivider{ border:none; border-top:1px solid var(--border); margin:16px 0; }
+.smPillCell{ display:flex; align-items:flex-end; }
+.smPill{ font-size:12px; padding:4px 8px; border-radius:999px; border:1px solid var(--border); color:#374151; background:#f9fafb; font-weight:950; }
+
+.smPairBlock{ border:1px solid var(--border); border-radius:14px; padding:12px; background:#fff; margin-top:12px; }
+.smPairHead{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:10px; }
+.smPairHead h4{ margin:0; font-size:14px; font-weight:950; }
+.smTargetSelect{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+
+.smSeg{ display:inline-flex; border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+.smSeg button{ border:none; padding:8px 10px; cursor:pointer; background:#fff; font-weight:950; color:#374151; }
+.smSeg button.active{ background:#eef2ff; color:#1f3a8a; }
+
+.smPairTable{ width:100%; border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+.smPairTableHeader{ display:grid; grid-template-columns:200px 1fr 1fr; background:#f3f4f6; border-bottom:1px solid var(--border); }
+.smPairTableHeader div{ padding:10px 12px; font-weight:950; color:#374151; }
+.smPairTableRow{ display:grid; grid-template-columns:200px 1fr 1fr; border-bottom:1px solid var(--border); }
+.smPairTableRow:last-child{ border-bottom:none; }
+.smPairTableRow>div{ padding:10px 12px; display:flex; align-items:center; gap:10px; }
+.smPairLabel{ color:#374151; font-weight:900; }
+.smPairTableRow select, .smPairTableRow input{ width:100%; padding:9px 10px; border-radius:10px; border:1px solid #d1d5db; font-size:.9rem; outline:none; }
+
+.smError{ margin-top:10px; padding:9px 10px; border-radius:12px; border:1px solid #fecaca; background:#fef2f2; color:#991b1b; font-size:12px; font-weight:950; }
+.smHint{ font-size:12px; color:var(--muted); margin-top:8px; line-height:1.5; }
+
+@media (max-width:980px){
+  .smFiltersGrid3{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .smFiltersGrid2{ grid-template-columns:1fr; }
+  .smFormGrid3{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .smPairTableHeader, .smPairTableRow{ grid-template-columns:170px 1fr 1fr; }
+}
+@media (max-width:640px){
+  .smFiltersGrid3{ grid-template-columns:1fr; }
+  .smFiltersGrid2{ grid-template-columns:1fr; }
+  .smFormGrid3{ grid-template-columns:1fr; }
+  .smPairTableHeader, .smPairTableRow{ grid-template-columns:140px 1fr 1fr; }
+}

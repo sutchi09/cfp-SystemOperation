@@ -1,0 +1,12 @@
+# frontend
+frontend/node_modules
+frontend/dist
+frontend/.vite
+
+# env
+.env*
+frontend/.env*
+
+# misc
+*.log
+.DS_Store
