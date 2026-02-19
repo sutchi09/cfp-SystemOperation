@@ -1,0 +1,211 @@
+openapi: 3.0.3
+info:
+  title: CFP Mobile Current Config Export API
+  version: 1.0.0
+  description: |
+    スマホアプリ向け:
+    工場を指定して現在有効なセンサー設定をCSVで取得するためのAPI。
+    レスポンスはCSV本体ではなく、S3 PreSigned URLを返却する。
+
+servers:
+  - url: https://{apiId}.execute-api.{region}.amazonaws.com/{stage}
+    variables:
+      apiId:
+        default: your-api-id
+      region:
+        default: ap-northeast-1
+      stage:
+        default: prod
+
+tags:
+  - name: MobileExport
+    description: スマホ向けCurrent設定エクスポート
+
+paths:
+  /v1/sensor-configs/current/export:
+    post:
+      tags:
+        - MobileExport
+      summary: 工場配下のCurrent設定CSVをエクスポート
+      description: |
+        指定工場のCurrent設定をCSV化してS3に保存し、
+        ダウンロード用PreSigned URLを返却する。
+      operationId: exportCurrentSensorConfigs
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExportCurrentRequest'
+            examples:
+              default:
+                value:
+                  facilityId: matsuo_1
+                  fileType: csv
+                  locale: ja-JP
+                  timeZone: Asia/Tokyo
+      responses:
+        '200':
+          description: Export succeeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExportCurrentResponse'
+              examples:
+                success:
+                  value:
+                    downloadUrl: "https://example-bucket.s3.ap-northeast-1.amazonaws.com/mobile-export/current/matsuo_1/20260219T120000Z/sensor-current-matsuo_1-20260219T120000Z.csv?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=..."
+                    expiresIn: 900
+                    fileName: "sensor-current-matsuo_1-20260219T120000Z.csv"
+                    recordCount: 128
+                    generatedAt: "2026-02-19T12:00:00Z"
+                    requestId: "f4c8a7e2-0c50-4f6f-8a69-1bdf9d12f512"
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                validation:
+                  value:
+                    error:
+                      code: "VALIDATION_ERROR"
+                      message: "facilityId is required"
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                unauthorized:
+                  value:
+                    error:
+                      code: "UNAUTHORIZED"
+                      message: "Unauthorized"
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Facility not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                facilityNotFound:
+                  value:
+                    error:
+                      code: "FACILITY_NOT_FOUND"
+                      message: "facilityId not found: matsuo_1"
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    ExportCurrentRequest:
+      type: object
+      required:
+        - facilityId
+      properties:
+        facilityId:
+          type: string
+          description: 工場ID
+          minLength: 1
+          maxLength: 128
+          example: matsuo_1
+        fileType:
+          type: string
+          description: 出力形式。現時点はcsvのみ
+          enum:
+            - csv
+          default: csv
+        locale:
+          type: string
+          description: 表示ロケール（将来拡張向け）
+          default: ja-JP
+          example: ja-JP
+        timeZone:
+          type: string
+          description: タイムゾーン（将来拡張向け）
+          default: Asia/Tokyo
+          example: Asia/Tokyo
+
+    ExportCurrentResponse:
+      type: object
+      required:
+        - downloadUrl
+        - expiresIn
+        - fileName
+        - recordCount
+        - generatedAt
+        - requestId
+      properties:
+        downloadUrl:
+          type: string
+          format: uri
+          description: ダウンロード用PreSigned URL
+        expiresIn:
+          type: integer
+          minimum: 60
+          maximum: 3600
+          description: URL有効期限（秒）
+          example: 900
+        fileName:
+          type: string
+          description: 生成CSVファイル名
+          example: sensor-current-matsuo_1-20260219T120000Z.csv
+        recordCount:
+          type: integer
+          minimum: 0
+          description: CSVに出力した件数
+          example: 128
+        generatedAt:
+          type: string
+          format: date-time
+          description: 生成時刻(UTC)
+          example: 2026-02-19T12:00:00Z
+        requestId:
+          type: string
+          description: サーバー側リクエスト識別子
+          example: f4c8a7e2-0c50-4f6f-8a69-1bdf9d12f512
+
+    ErrorResponse:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: object
+          required:
+            - code
+            - message
+          properties:
+            code:
+              type: string
+              example: VALIDATION_ERROR
+            message:
+              type: string
+              example: facilityId is required

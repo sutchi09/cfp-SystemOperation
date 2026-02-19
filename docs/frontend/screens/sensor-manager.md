@@ -112,13 +112,21 @@ flowchart TD
 - `deleteSensorApi(sensorId)`
 - `fetchMastersDummy()`
 
-### 6.3 CSV関連関数
+### 6.3 利用エンドポイント（API Gateway Route 基準）
+- `GET /sensors`（JWT）
+- `POST /sensors`（JWT）
+- `POST /sensors/search`（JWT）
+- `GET /sensors/masters`（JWT）
+- `PUT /sensors/{sensorId}`（JWT）
+- `DELETE /sensors/{sensorId}`（JWT）
+
+### 6.4 CSV関連関数
 - `parseCsvLoose(text)`
 - `ensureBulkHeader(header)`
 - `csvRowToSensorRow(row)`
 - `validateRowForBulk(r)`
 
-### 6.4 画面コンポーネント/イベント関数
+### 6.5 画面コンポーネント/イベント関数
 - `SensorManagerPage()`
 - `onBulkClick()`
 - `handleBulkFile(file)`
@@ -152,3 +160,5 @@ flowchart TD
 ## 8. 実装上の注意
 - 本画面は `frontend/src/lib/api.ts` と別に、画面内でAPI呼び出し関数を定義している。
 - トークン参照キーの扱いは、他画面の `authTokens` 管理と差異があるため、将来統一が必要。
+- バックエンド（`cfp-lambda-sensors-management`）は `POST /sensors/search` で `facilityId` 必須仕様。
+- 同Lambdaは `PUT/DELETE /sensors/{sensorId}` 実行時に `facilityId`（query または body）必須仕様。

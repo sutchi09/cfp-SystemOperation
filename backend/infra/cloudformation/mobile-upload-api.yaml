@@ -1,0 +1,469 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  Customer Upload API (existing /upload) + Mobile data export API route
+  - Keep existing /upload route unchanged
+  - Add POST /v1/sensor-configs/current/export
+  - Cognito auth (client_credentials)
+  - Lambda runtime: Python 3.13
+
+Parameters:
+  ProjectName:
+    Type: String
+    Default: aitf-upload
+    Description: Logical prefix for resource names
+  BucketName:
+    Type: String
+    Description: S3 bucket name to store uploads (MUST be globally unique)
+  ApiStageName:
+    Type: String
+    Default: prod
+    Description: API Gateway stage name
+  LogLevel:
+    Type: String
+    Default: INFO
+    AllowedValues: [DEBUG, INFO, WARN, ERROR]
+    Description: Lambda log level
+  PresignExpiresSec:
+    Type: Number
+    Default: 1800
+    MinValue: 60
+    Description: Presigned URL expiration time (seconds); client input ignored
+  CognitoDomainPrefix:
+    Type: String
+    Default: aitf-upload-auth
+    Description: Unique domain prefix for Cognito Hosted UI / token endpoint (must be unique in region)
+
+Mappings:
+  TimeZoneMap:
+    JP:
+      TZ: Asia/Tokyo
+
+Resources:
+  # -------------------------
+  # S3 Bucket (SSE-S3 enforced)
+  # -------------------------
+  DataBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Ref BucketName
+      VersioningConfiguration:
+        Status: Enabled
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+
+  DataBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    DependsOn: [DataBucket]
+    Properties:
+      Bucket: !Ref DataBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: EnforceSSES3
+            Effect: Deny
+            Principal: "*"
+            Action: "s3:PutObject"
+            Resource: !Sub "${DataBucket.Arn}/*"
+            Condition:
+              StringNotEquals:
+                s3:x-amz-server-side-encryption: AES256
+
+  # -------------------------
+  # IAM Role for Lambda
+  # -------------------------
+  LambdaRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub "${ProjectName}-lambda-role"
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: [lambda.amazonaws.com]
+            Action: "sts:AssumeRole"
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: s3-access
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: PutObjectForPresign
+                Effect: Allow
+                Action:
+                  - s3:PutObject
+                  - s3:AbortMultipartUpload
+                Resource: !Sub "${DataBucket.Arn}/*"
+
+  # -------------------------
+  # Lambda: Presigned URL generator (/upload)
+  # -------------------------
+  IssueUploadUrlFunction:
+    Type: AWS::Lambda::Function
+    DependsOn: [LambdaRole]
+    Properties:
+      FunctionName: !Sub "${ProjectName}-issue-upload-url"
+      Runtime: python3.13
+      Handler: index.handler
+      Timeout: 15
+      MemorySize: 256
+      Role: !GetAtt LambdaRole.Arn
+      Environment:
+        Variables:
+          BUCKET_NAME: !Ref DataBucket
+          LOG_LEVEL: !Ref LogLevel
+          TZ_NAME: !FindInMap [TimeZoneMap, JP, TZ]
+          PRESIGN_EXPIRES_SEC: !Ref PresignExpiresSec
+      Code:
+        ZipFile: |
+          import json, os, re, datetime
+          from zoneinfo import ZoneInfo
+          import boto3
+
+          s3 = boto3.client("s3")
+          BUCKET = os.environ["BUCKET_NAME"]
+          TZ = ZoneInfo(os.environ.get("TZ_NAME", "Asia/Tokyo"))
+          PRESIGN_EXPIRES_SEC = int(os.environ.get("PRESIGN_EXPIRES_SEC", "1800"))
+          NAME_RE = re.compile(r"^[A-Za-z0-9_-]{1,50}$")
+
+          def _bad(msg, code=400):
+              return {
+                  "statusCode": code,
+                  "headers": {"Content-Type": "application/json"},
+                  "body": json.dumps({"message": msg}),
+              }
+
+          def _validate_name(value, field):
+              if not value or not NAME_RE.match(value):
+                  raise ValueError(f"Invalid {field} format")
+              return value
+
+          def _build_s3_key(facility, sensor, now):
+              yyyy = f"{now.year:04d}"
+              mm = f"{now.month:02d}"
+              dd = f"{now.day:02d}"
+              ymd = f"{now.year:04d}{now.month:02d}{now.day:02d}"
+              return f"{facility}/{yyyy}/{mm}/{dd}/{sensor}_{ymd}.log"
+
+          def handler(event, context):
+              claims = ((event.get("requestContext") or {}).get("authorizer") or {}).get("claims") or {}
+              client_id = claims.get("client_id") or claims.get("sub")
+              if not client_id:
+                  return _bad("Unauthorized: missing client_id in token", 403)
+
+              try:
+                  body = json.loads(event.get("body") or "{}")
+              except Exception:
+                  return _bad("Invalid JSON body")
+
+              try:
+                  facility = _validate_name(body.get("facility_name"), "facility_name")
+                  sensor = _validate_name(body.get("sensor_name"), "sensor_name")
+              except ValueError as ve:
+                  return _bad(str(ve))
+
+              content_type = body.get("contentType")
+              now = datetime.datetime.now(TZ)
+              key = _build_s3_key(facility, sensor, now)
+
+              params = {"Bucket": BUCKET, "Key": key, "ServerSideEncryption": "AES256"}
+              if content_type:
+                  params["ContentType"] = content_type
+
+              try:
+                  url = s3.generate_presigned_url(
+                      ClientMethod="put_object",
+                      Params=params,
+                      ExpiresIn=PRESIGN_EXPIRES_SEC,
+                      HttpMethod="PUT",
+                  )
+              except Exception as e:
+                  return _bad(f"Failed to generate presigned URL: {str(e)}", 500)
+
+              resp = {
+                  "method": "PUT",
+                  "presignedUrl": url,
+                  "s3Key": key,
+                  "expiresAt": (now + datetime.timedelta(seconds=PRESIGN_EXPIRES_SEC)).replace(microsecond=0).isoformat(),
+                  "headers": {"x-amz-server-side-encryption": "AES256"},
+                  "principal": {"client_id": client_id},
+              }
+              if content_type:
+                  resp["headers"]["Content-Type"] = content_type
+
+              return {
+                  "statusCode": 200,
+                  "headers": {"Content-Type": "application/json"},
+                  "body": json.dumps(resp),
+              }
+
+  # -------------------------
+  # Lambda: Mobile current export (NEW, default code)
+  # -------------------------
+  MobileCurrentExportFunction:
+    Type: AWS::Lambda::Function
+    DependsOn: [LambdaRole]
+    Properties:
+      FunctionName: !Sub "${ProjectName}-mobile-current-export"
+      Runtime: python3.13
+      Handler: index.handler
+      Timeout: 15
+      MemorySize: 256
+      Role: !GetAtt LambdaRole.Arn
+      Environment:
+        Variables:
+          LOG_LEVEL: !Ref LogLevel
+      Code:
+        ZipFile: |
+          import json
+
+          def handler(event, context):
+              # TODO: implement current config csv export logic
+              body = {
+                  "message": "Not implemented yet",
+                  "path": "/v1/sensor-configs/current/export",
+              }
+              return {
+                  "statusCode": 501,
+                  "headers": {"Content-Type": "application/json"},
+                  "body": json.dumps(body),
+              }
+
+  # -------------------------
+  # API Gateway (REST) + CloudWatch Logs role
+  # -------------------------
+  RestApi:
+    Type: AWS::ApiGateway::RestApi
+    Properties:
+      Name: !Sub "${ProjectName}-api"
+      EndpointConfiguration:
+        Types: [REGIONAL]
+      MinimumCompressionSize: 0
+
+  ApiGatewayCloudWatchLogsRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub "${ProjectName}-apigw-cw-logs-role"
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: apigateway.amazonaws.com
+            Action: "sts:AssumeRole"
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AmazonAPIGatewayPushToCloudWatchLogs
+
+  ApiGatewayAccount:
+    Type: AWS::ApiGateway::Account
+    DependsOn: [ApiGatewayCloudWatchLogsRole]
+    Properties:
+      CloudWatchRoleArn: !GetAtt ApiGatewayCloudWatchLogsRole.Arn
+
+  # /upload (EXISTING)
+  ApiResourceUpload:
+    Type: AWS::ApiGateway::Resource
+    DependsOn: [RestApi]
+    Properties:
+      RestApiId: !Ref RestApi
+      ParentId: !GetAtt RestApi.RootResourceId
+      PathPart: upload
+
+  # /v1/sensor-configs/current/export (NEW)
+  ApiResourceV1:
+    Type: AWS::ApiGateway::Resource
+    DependsOn: [RestApi]
+    Properties:
+      RestApiId: !Ref RestApi
+      ParentId: !GetAtt RestApi.RootResourceId
+      PathPart: v1
+
+  ApiResourceSensorConfigs:
+    Type: AWS::ApiGateway::Resource
+    DependsOn: [ApiResourceV1]
+    Properties:
+      RestApiId: !Ref RestApi
+      ParentId: !Ref ApiResourceV1
+      PathPart: sensor-configs
+
+  ApiResourceSensorConfigsCurrent:
+    Type: AWS::ApiGateway::Resource
+    DependsOn: [ApiResourceSensorConfigs]
+    Properties:
+      RestApiId: !Ref RestApi
+      ParentId: !Ref ApiResourceSensorConfigs
+      PathPart: current
+
+  ApiResourceSensorConfigsCurrentExport:
+    Type: AWS::ApiGateway::Resource
+    DependsOn: [ApiResourceSensorConfigsCurrent]
+    Properties:
+      RestApiId: !Ref RestApi
+      ParentId: !Ref ApiResourceSensorConfigsCurrent
+      PathPart: export
+
+  # -------------------------
+  # Cognito (always created)
+  # -------------------------
+  UserPool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolName: !Sub "${ProjectName}-pool"
+      AccountRecoverySetting:
+        RecoveryMechanisms:
+          - Name: verified_email
+            Priority: 1
+
+  UserPoolDomain:
+    Type: AWS::Cognito::UserPoolDomain
+    DependsOn: [UserPool]
+    Properties:
+      Domain: !Ref CognitoDomainPrefix
+      UserPoolId: !Ref UserPool
+
+  UserPoolResourceServer:
+    Type: AWS::Cognito::UserPoolResourceServer
+    DependsOn: [UserPool]
+    Properties:
+      Identifier: !Sub "api.${ProjectName}"
+      Name: !Sub "${ProjectName}-resource"
+      Scopes:
+        - ScopeName: upload
+          ScopeDescription: Allow presigned upload
+      UserPoolId: !Ref UserPool
+
+  UserPoolClient:
+    Type: AWS::Cognito::UserPoolClient
+    DependsOn: [UserPoolResourceServer]
+    Properties:
+      UserPoolId: !Ref UserPool
+      ClientName: !Sub "${ProjectName}-app"
+      GenerateSecret: true
+      AllowedOAuthFlowsUserPoolClient: true
+      AllowedOAuthFlows: [client_credentials]
+      AllowedOAuthScopes:
+        - !Sub "api.${ProjectName}/upload"
+      SupportedIdentityProviders: [COGNITO]
+      EnableTokenRevocation: true
+
+  # -------------------------
+  # API Authorizer & Methods
+  # -------------------------
+  ApiAuthorizer:
+    Type: AWS::ApiGateway::Authorizer
+    DependsOn: [UserPool, RestApi]
+    Properties:
+      Name: !Sub "${ProjectName}-cog-auth"
+      RestApiId: !Ref RestApi
+      Type: COGNITO_USER_POOLS
+      IdentitySource: method.request.header.Authorization
+      ProviderARNs:
+        - !GetAtt UserPool.Arn
+
+  UploadPostMethod:
+    Type: AWS::ApiGateway::Method
+    DependsOn: [ApiAuthorizer, IssueUploadUrlFunction, ApiResourceUpload]
+    Properties:
+      RestApiId: !Ref RestApi
+      ResourceId: !Ref ApiResourceUpload
+      HttpMethod: POST
+      AuthorizationType: COGNITO_USER_POOLS
+      AuthorizerId: !Ref ApiAuthorizer
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub
+          - "arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${FnArn}/invocations"
+          - { FnArn: !GetAtt IssueUploadUrlFunction.Arn }
+
+  SensorConfigsCurrentExportPostMethod:
+    Type: AWS::ApiGateway::Method
+    DependsOn: [ApiAuthorizer, MobileCurrentExportFunction, ApiResourceSensorConfigsCurrentExport]
+    Properties:
+      RestApiId: !Ref RestApi
+      ResourceId: !Ref ApiResourceSensorConfigsCurrentExport
+      HttpMethod: POST
+      AuthorizationType: COGNITO_USER_POOLS
+      AuthorizerId: !Ref ApiAuthorizer
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub
+          - "arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${FnArn}/invocations"
+          - { FnArn: !GetAtt MobileCurrentExportFunction.Arn }
+
+  LambdaInvokePermUpload:
+    Type: AWS::Lambda::Permission
+    DependsOn: [RestApi, UploadPostMethod]
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref IssueUploadUrlFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub "arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${RestApi}/*/POST/upload"
+
+  LambdaInvokePermMobileCurrentExport:
+    Type: AWS::Lambda::Permission
+    DependsOn: [RestApi, SensorConfigsCurrentExportPostMethod]
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref MobileCurrentExportFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub "arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${RestApi}/*/POST/v1/sensor-configs/current/export"
+
+  # -------------------------
+  # Deploy & Stage
+  # -------------------------
+  ApiDeployment:
+    Type: AWS::ApiGateway::Deployment
+    DependsOn:
+      - UploadPostMethod
+      - SensorConfigsCurrentExportPostMethod
+    Properties:
+      RestApiId: !Ref RestApi
+      Description: Deployment for /upload and /v1/sensor-configs/current/export
+
+  ApiStage:
+    Type: AWS::ApiGateway::Stage
+    DependsOn: [ApiGatewayAccount, ApiDeployment]
+    Properties:
+      StageName: !Ref ApiStageName
+      RestApiId: !Ref RestApi
+      DeploymentId: !Ref ApiDeployment
+      MethodSettings:
+        - ResourcePath: "/*"
+          HttpMethod: "*"
+          MetricsEnabled: true
+          LoggingLevel: ERROR
+          DataTraceEnabled: false
+          ThrottlingBurstLimit: 50
+          ThrottlingRateLimit: 100
+
+Outputs:
+  ApiInvokeBaseUrl:
+    Description: Base invoke URL
+    Value: !Sub "https://${RestApi}.execute-api.${AWS::Region}.amazonaws.com/${ApiStageName}"
+  UploadEndpoint:
+    Description: Upload endpoint (POST) - unchanged
+    Value: !Sub "https://${RestApi}.execute-api.${AWS::Region}.amazonaws.com/${ApiStageName}/upload"
+  MobileCurrentExportEndpoint:
+    Description: Mobile current config export endpoint (POST)
+    Value: !Sub "https://${RestApi}.execute-api.${AWS::Region}.amazonaws.com/${ApiStageName}/v1/sensor-configs/current/export"
+  BucketOut:
+    Description: S3 bucket used for uploads
+    Value: !Ref DataBucket
+  UserPoolId:
+    Value: !Ref UserPool
+  UserPoolClientId:
+    Value: !Ref UserPoolClient
+  TokenEndpoint:
+    Value: !Sub "https://${CognitoDomainPrefix}.auth.${AWS::Region}.amazoncognito.com/oauth2/token"
+  OAuthScope:
+    Value: !Sub "api.${ProjectName}/upload"

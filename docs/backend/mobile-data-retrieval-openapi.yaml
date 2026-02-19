@@ -1,0 +1,204 @@
+openapi: 3.0.3
+info:
+  title: CFP Mobile Data Retrieval API
+  version: 1.0.0
+  description: |
+    スマホアプリ向けデータ取得API。
+    工場一覧取得と、Current設定CSVエクスポート（PreSigned URL返却）を提供する。
+
+servers:
+  - url: https://{apiId}.execute-api.{region}.amazonaws.com/{stage}
+    variables:
+      apiId:
+        default: your-mobile-api-id
+      region:
+        default: ap-northeast-1
+      stage:
+        default: prod
+
+tags:
+  - name: Facilities
+  - name: SensorConfigExport
+
+paths:
+  /v1/facilities:
+    get:
+      tags:
+        - Facilities
+      summary: 工場一覧取得
+      operationId: listFacilities
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: activeOnly
+          required: false
+          schema:
+            type: boolean
+            default: true
+          description: true の場合は有効な工場のみ返却
+      responses:
+        '200':
+          description: success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FacilitiesResponse'
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: internal error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /v1/sensor-configs/current/export:
+    post:
+      tags:
+        - SensorConfigExport
+      summary: Current設定CSVエクスポート
+      operationId: exportCurrentSensorConfigs
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExportRequest'
+      responses:
+        '200':
+          description: export succeeded (sync)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExportResponse'
+        '400':
+          description: validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: facility not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: internal error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    FacilityItem:
+      type: object
+      required:
+        - facilityId
+        - facilityName
+        - schemaVersion
+      properties:
+        facilityId:
+          type: string
+        facilityName:
+          type: string
+        schemaVersion:
+          type: integer
+        updatedAt:
+          type: string
+          format: date-time
+
+    FacilitiesResponse:
+      type: object
+      required:
+        - items
+        - count
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/FacilityItem'
+        count:
+          type: integer
+
+    ExportRequest:
+      type: object
+      required:
+        - facilityId
+      properties:
+        facilityId:
+          type: string
+          minLength: 1
+          maxLength: 128
+        fileType:
+          type: string
+          enum: [csv]
+          default: csv
+        locale:
+          type: string
+          default: ja-JP
+        timeZone:
+          type: string
+          default: Asia/Tokyo
+
+    ExportResponse:
+      type: object
+      required:
+        - downloadUrl
+        - expiresIn
+        - fileName
+        - recordCount
+        - generatedAt
+        - requestId
+      properties:
+        downloadUrl:
+          type: string
+          format: uri
+        expiresIn:
+          type: integer
+          example: 900
+        fileName:
+          type: string
+        recordCount:
+          type: integer
+        generatedAt:
+          type: string
+          format: date-time
+        requestId:
+          type: string
+
+    ErrorResponse:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: object
+          required:
+            - code
+            - message
+          properties:
+            code:
+              type: string
+            message:
+              type: string

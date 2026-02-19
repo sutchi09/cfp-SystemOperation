@@ -37,3 +37,4 @@ flowchart TD
 
 ## 4. 補足
 - 外部基盤側（AWS等）の詳細設計は本資料の対象外とし、別資料で管理する。
+- API 設計（API Gateway / 認証 / エンドポイント一覧）は `docs/backend/api-management.md` を参照。
