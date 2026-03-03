@@ -49,7 +49,7 @@ flowchart TD
 ```
 
 ## 6. 利用API/ライブラリ
-- `login`（`frontend/src/lib/api.ts`）
+- `POST /auth/login`（公開 API / JWT 不要）
 - `saveTokens`, `clearTokens`（`frontend/src/lib/auth.ts`）
 - `useNavigate`（`react-router-dom`）
 
@@ -65,3 +65,8 @@ flowchart TD
   - `password`
 - トークン必須判定
   - `accessToken` または `idToken` が無い場合は失敗扱い。
+
+## 9. API応答補足
+- `POST /auth/login` は通常 `200` でトークンを返す。
+- Cognito Challenge が必要な場合は `409 CHALLENGE_REQUIRED` が返る仕様。
+- 現在の画面実装では `409` もエラー表示として扱う（Challenge 継続フローは未実装）。

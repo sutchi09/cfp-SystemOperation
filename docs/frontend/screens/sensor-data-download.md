@@ -50,7 +50,7 @@
 3. `draft` 入力内容を `applyFilters` で `filters` に反映。
 4. フィルタ済み一覧からダウンロード対象を選択。
 5. ダウンロード実行。
-  - 選択1件: `downloadSingle` -> `getFileDownloadUrl`
+  - 選択1件: `downloadSingle` -> `GET /downloads/file?fileId=...`
   - 選択2件以上: `onDownload` -> `createZip`
 
 ## 5.1 処理フロー図（Mermaid）
@@ -67,8 +67,8 @@ flowchart TD
   I --> J{選択件数}
   J -->|0件| K["アラート表示"]
   J -->|1件| L["downloadSingle()"]
-  L --> M["getFileDownloadUrl()"]
-  M --> N["署名URLでDL開始"]
+  L --> M["getFileDownloadUrl() /downloads/file"]
+  M --> N["単体DL開始"]
   J -->|2件以上| O["createZip()"]
   O --> P{レスポンス}
   P -->|downloadUrl| Q["ZIP DL開始"]
@@ -76,10 +76,10 @@ flowchart TD
 ```
 
 ## 6. 利用API/ライブラリ
-- `listFiles`
-- `getFileDownloadUrl`
-- `createZip`
-- いずれも `frontend/src/lib/api.ts`
+- `GET /files`（JWT）
+- `GET /downloads/file`（JWT, fileId指定）
+- `POST /downloads/create-zip`（JWT）
+- API クライアント実装: `frontend/src/lib/api.ts`
 
 ## 7. 関数一覧
 - `yyyymmddNow()`

@@ -1,0 +1,227 @@
+{
+  "RequestItems": {
+    "cfp-ddb-org-current": [
+      {
+        "PutRequest": {
+          "Item": {
+            "facilityId": { "S": "matsuo_1" },
+            "entityKey": { "S": "FACILITY#matsuo_1" },
+            "entityType": { "S": "FACILITY" },
+            "entityTypeSortKey": { "S": "FACILITY#0000#FACILITY#matsuo_1" },
+            "facilityName": { "S": "松尾工場" },
+            "parentKey": { "S": "ROOT" },
+            "sortOrder": { "N": "0" },
+            "isActive": { "BOOL": true },
+            "remark": { "S": "本社管轄" },
+            "releaseId": { "S": "REL#20260226-01" },
+            "version": { "N": "1" },
+            "updatedAt": { "S": "2026-02-26T09:00:00Z" },
+            "updatedBy": { "S": "web-admin" },
+            "source": { "S": "web" },
+            "schemaVersion": { "N": "1" }
+          }
+        }
+      },
+      {
+        "PutRequest": {
+          "Item": {
+            "facilityId": { "S": "matsuo_1" },
+            "entityKey": { "S": "FLOOR#A-ASM" },
+            "entityType": { "S": "FLOOR" },
+            "entityTypeSortKey": { "S": "FLOOR#0010#FLOOR#A-ASM" },
+            "floorId": { "S": "A-ASM" },
+            "floorName": { "S": "組立エリア" },
+            "parentKey": { "S": "FACILITY#matsuo_1" },
+            "sortOrder": { "N": "10" },
+            "isActive": { "BOOL": true },
+            "remark": { "S": "組立工程" },
+            "releaseId": { "S": "REL#20260226-01" },
+            "version": { "N": "1" },
+            "updatedAt": { "S": "2026-02-26T09:00:00Z" },
+            "updatedBy": { "S": "web-admin" },
+            "source": { "S": "web" },
+            "schemaVersion": { "N": "1" }
+          }
+        }
+      },
+      {
+        "PutRequest": {
+          "Item": {
+            "facilityId": { "S": "matsuo_1" },
+            "entityKey": { "S": "LINE#A-ASM#L-ASM-A" },
+            "entityType": { "S": "LINE" },
+            "entityTypeSortKey": { "S": "LINE#0020#LINE#A-ASM#L-ASM-A" },
+            "lineId": { "S": "L-ASM-A" },
+            "lineName": { "S": "組立ラインA" },
+            "floorId": { "S": "A-ASM" },
+            "parentKey": { "S": "FLOOR#A-ASM" },
+            "sortOrder": { "N": "20" },
+            "isActive": { "BOOL": true },
+            "remark": { "S": "主力ライン" },
+            "releaseId": { "S": "REL#20260226-01" },
+            "version": { "N": "1" },
+            "updatedAt": { "S": "2026-02-26T09:00:00Z" },
+            "updatedBy": { "S": "web-admin" },
+            "source": { "S": "web" },
+            "schemaVersion": { "N": "1" }
+          }
+        }
+      }
+    ],
+    "cfp-ddb-org-history": [
+      {
+        "PutRequest": {
+          "Item": {
+            "facilityId": { "S": "matsuo_1" },
+            "entityKeyValidFrom": { "S": "FLOOR#A-ASM#2026-02-01T00:00:00Z" },
+            "entityKey": { "S": "FLOOR#A-ASM" },
+            "entityType": { "S": "FLOOR" },
+            "validFrom": { "S": "2026-02-01T00:00:00Z" },
+            "validTo": { "S": "2026-02-26T08:59:59Z" },
+            "payload": {
+              "M": {
+                "floorId": { "S": "A-ASM" },
+                "floorName": { "S": "旧組立エリア" },
+                "remark": { "S": "旧名称" },
+                "isActive": { "BOOL": true }
+              }
+            },
+            "releaseId": { "S": "REL#20260201-01" },
+            "changedBy": { "S": "web-admin" },
+            "changedAt": { "S": "2026-02-26T09:00:00Z" },
+            "source": { "S": "web" },
+            "schemaVersion": { "N": "1" }
+          }
+        }
+      },
+      {
+        "PutRequest": {
+          "Item": {
+            "facilityId": { "S": "matsuo_1" },
+            "entityKeyValidFrom": { "S": "FLOOR#A-ASM#2026-02-26T09:00:00Z" },
+            "entityKey": { "S": "FLOOR#A-ASM" },
+            "entityType": { "S": "FLOOR" },
+            "validFrom": { "S": "2026-02-26T09:00:00Z" },
+            "validTo": { "NULL": true },
+            "payload": {
+              "M": {
+                "floorId": { "S": "A-ASM" },
+                "floorName": { "S": "組立エリア" },
+                "remark": { "S": "改名後" },
+                "isActive": { "BOOL": true }
+              }
+            },
+            "releaseId": { "S": "REL#20260226-01" },
+            "changedBy": { "S": "web-admin" },
+            "changedAt": { "S": "2026-02-26T09:00:00Z" },
+            "source": { "S": "web" },
+            "schemaVersion": { "N": "1" }
+          }
+        }
+      }
+    ],
+    "cfp-ddb-sensor-setting-current": [
+      {
+        "PutRequest": {
+          "Item": {
+            "facilityId": { "S": "matsuo_1" },
+            "facilitySensorId": { "S": "matsuo_1#SENSOR-0001" },
+            "sensorId": { "S": "SENSOR-0001" },
+            "modelId": { "S": "EM-B01T" },
+            "sensorCode": { "S": "250900108" },
+            "measurementMode": { "S": "DETAIL" },
+            "frequency": { "S": "50Hz" },
+            "facilityName": { "S": "松尾工場" },
+            "areaId": { "S": "A-ASM" },
+            "areaName": { "S": "組立エリア" },
+            "lineId": { "S": "L-ASM-A" },
+            "lineName": { "S": "組立ラインA" },
+            "deviceName": { "S": "射出成型機" },
+            "description": { "S": "主系統" },
+            "isActive": { "BOOL": true },
+            "circuits": {
+              "M": {
+                "A": { "M": { "target": { "BOOL": true }, "powerPhase": { "S": "RS_200V" }, "powerFactor": { "N": "100" }, "ctConnection": { "S": "600A" }, "equipmentId": { "S": "EQ-A-01" }, "equipmentName": { "S": "成型機A" } } },
+                "B": { "M": { "target": { "BOOL": true }, "powerPhase": { "S": "RS_200V" }, "powerFactor": { "N": "100" }, "ctConnection": { "S": "600A" }, "equipmentId": { "S": "EQ-B-01" }, "equipmentName": { "S": "成型機B" } } },
+                "C": { "M": { "target": { "BOOL": false }, "powerPhase": { "S": "" }, "powerFactor": { "N": "0" }, "ctConnection": { "S": "" }, "equipmentId": { "S": "" }, "equipmentName": { "S": "" } } },
+                "D": { "M": { "target": { "BOOL": false }, "powerPhase": { "S": "" }, "powerFactor": { "N": "0" }, "ctConnection": { "S": "" }, "equipmentId": { "S": "" }, "equipmentName": { "S": "" } } }
+              }
+            },
+            "validFrom": { "S": "2026-02-26T09:00:00Z" },
+            "releaseId": { "S": "REL#20260226-01" },
+            "version": { "N": "3" },
+            "updatedAt": { "S": "2026-02-26T09:00:00Z" },
+            "updatedBy": { "S": "web-admin" },
+            "source": { "S": "web" },
+            "schemaVersion": { "N": "1" }
+          }
+        }
+      }
+    ],
+    "cfp-ddb-sensor-setting-prev": [
+      {
+        "PutRequest": {
+          "Item": {
+            "facilityId": { "S": "matsuo_1" },
+            "facilitySensorId": { "S": "matsuo_1#SENSOR-0001" },
+            "sensorId": { "S": "SENSOR-0001" },
+            "modelId": { "S": "EM-B01T" },
+            "sensorCode": { "S": "250900108" },
+            "measurementMode": { "S": "DETAIL" },
+            "frequency": { "S": "50Hz" },
+            "isActive": { "BOOL": true },
+            "version": { "N": "2" },
+            "releaseId": { "S": "REL#20260220-01" },
+            "updatedAt": { "S": "2026-02-20T09:00:00Z" },
+            "updatedBy": { "S": "web-admin" },
+            "source": { "S": "web" },
+            "schemaVersion": { "N": "1" }
+          }
+        }
+      }
+    ],
+    "cfp-ddb-release-meta": [
+      {
+        "PutRequest": {
+          "Item": {
+            "facilityId": { "S": "matsuo_1" },
+            "releaseId": { "S": "REL#20260226-01" },
+            "status": { "S": "APPLIED" },
+            "effectiveStart": { "S": "2026-03-01T00:00:00Z" },
+            "effectiveEnd": { "S": "2026-03-31T23:59:59Z" },
+            "cloudConfiguredAt": { "S": "2026-02-26T09:00:00Z" },
+            "mobileAppliedAt": { "S": "2026-02-26T10:15:00Z" },
+            "appliedBy": { "S": "mobile-app" },
+            "source": { "S": "web" },
+            "summary": {
+              "M": {
+                "orgCount": { "N": "3" },
+                "sensorCount": { "N": "1" }
+              }
+            },
+            "snapshotS3Key": { "S": "history/releases/2026/02/26/REL#20260226-01.parquet" },
+            "schemaVersion": { "N": "1" }
+          }
+        }
+      }
+    ],
+    "cfp-ddb-config-release-items": [
+      {
+        "PutRequest": {
+          "Item": {
+            "facilityId": { "S": "matsuo_1" },
+            "releaseItemKey": { "S": "REL#20260226-01#FLOOR#A-ASM#LINE#L-ASM-A#SENSOR#matsuo_1#SENSOR-0001" },
+            "releaseId": { "S": "REL#20260226-01" },
+            "floorId": { "S": "A-ASM" },
+            "lineId": { "S": "L-ASM-A" },
+            "sensorSettingRef": { "S": "matsuo_1#SENSOR-0001" },
+            "validFrom": { "S": "2026-03-01T00:00:00Z" },
+            "validTo": { "S": "2026-03-31T23:59:59Z" },
+            "remark": { "S": "3月適用設定" },
+            "schemaVersion": { "N": "1" }
+          }
+        }
+      }
+    ]
+  }
+}

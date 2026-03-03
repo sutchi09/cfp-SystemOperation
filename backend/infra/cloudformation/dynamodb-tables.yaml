@@ -1,0 +1,323 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: CFP DynamoDB tables for org/sensor current-history-release management
+
+Parameters:
+  TableNameOrgCurrent:
+    Type: String
+    Default: cfp-ddb-org-current
+  TableNameOrgHistory:
+    Type: String
+    Default: cfp-ddb-org-history
+  TableNameSensorSettingCurrent:
+    Type: String
+    Default: cfp-ddb-sensor-setting-current
+  # NOTE:
+  # Parameter name is kept for backward compatibility with existing stack updates.
+  # This now points to the sensor history snapshot table.
+  TableNameSensorSettingPrev:
+    Type: String
+    Default: cfp-ddb-sensor-setting-history
+  TableNameReleaseMeta:
+    Type: String
+    Default: cfp-ddb-release-meta
+  TableNameReleaseItems:
+    Type: String
+    Default: cfp-ddb-config-release-items
+
+  EnablePointInTimeRecovery:
+    Type: String
+    AllowedValues: ['true', 'false']
+    Default: 'true'
+  EnableDeletionProtection:
+    Type: String
+    AllowedValues: ['true', 'false']
+    Default: 'true'
+
+Conditions:
+  UsePitr: !Equals [!Ref EnablePointInTimeRecovery, 'true']
+  UseDeletionProtection: !Equals [!Ref EnableDeletionProtection, 'true']
+
+Resources:
+  OrgCurrentTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Ref TableNameOrgCurrent
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: facilityId
+          AttributeType: S
+        - AttributeName: entityKey
+          AttributeType: S
+        - AttributeName: entityTypeSortKey
+          AttributeType: S
+      KeySchema:
+        - AttributeName: facilityId
+          KeyType: HASH
+        - AttributeName: entityKey
+          KeyType: RANGE
+      GlobalSecondaryIndexes:
+        - IndexName: gsi_facility_entity_type
+          KeySchema:
+            - AttributeName: facilityId
+              KeyType: HASH
+            - AttributeName: entityTypeSortKey
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+      SSESpecification:
+        SSEEnabled: true
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: !If [UsePitr, true, false]
+      DeletionProtectionEnabled: !If [UseDeletionProtection, true, false]
+      Tags:
+        - Key: system
+          Value: cfp
+        - Key: domain
+          Value: org
+        - Key: role
+          Value: current
+
+  OrgHistoryTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Ref TableNameOrgHistory
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: facilityId
+          AttributeType: S
+        - AttributeName: entityKeyValidFrom
+          AttributeType: S
+        - AttributeName: entityKey
+          AttributeType: S
+        - AttributeName: validFrom
+          AttributeType: S
+      KeySchema:
+        - AttributeName: facilityId
+          KeyType: HASH
+        - AttributeName: entityKeyValidFrom
+          KeyType: RANGE
+      GlobalSecondaryIndexes:
+        - IndexName: gsi_entity_timeline
+          KeySchema:
+            - AttributeName: entityKey
+              KeyType: HASH
+            - AttributeName: validFrom
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+      SSESpecification:
+        SSEEnabled: true
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: !If [UsePitr, true, false]
+      DeletionProtectionEnabled: !If [UseDeletionProtection, true, false]
+      Tags:
+        - Key: system
+          Value: cfp
+        - Key: domain
+          Value: org
+        - Key: role
+          Value: history
+
+  SensorSettingCurrentTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Ref TableNameSensorSettingCurrent
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: facilityId
+          AttributeType: S
+        - AttributeName: facilitySensorId
+          AttributeType: S
+        - AttributeName: sensorId
+          AttributeType: S
+        - AttributeName: updatedAt
+          AttributeType: S
+      KeySchema:
+        - AttributeName: facilityId
+          KeyType: HASH
+        - AttributeName: facilitySensorId
+          KeyType: RANGE
+      GlobalSecondaryIndexes:
+        - IndexName: gsi_facility_sensor
+          KeySchema:
+            - AttributeName: facilityId
+              KeyType: HASH
+            - AttributeName: sensorId
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+        - IndexName: gsi_facility_updated_at
+          KeySchema:
+            - AttributeName: facilityId
+              KeyType: HASH
+            - AttributeName: updatedAt
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+      SSESpecification:
+        SSEEnabled: true
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: !If [UsePitr, true, false]
+      DeletionProtectionEnabled: !If [UseDeletionProtection, true, false]
+      Tags:
+        - Key: system
+          Value: cfp
+        - Key: domain
+          Value: sensor
+        - Key: role
+          Value: current
+
+  SensorSettingPrevTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Ref TableNameSensorSettingPrev
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: facilityId
+          AttributeType: S
+        - AttributeName: historyKey
+          AttributeType: S
+        - AttributeName: switchedAt
+          AttributeType: S
+      KeySchema:
+        - AttributeName: facilityId
+          KeyType: HASH
+        - AttributeName: historyKey
+          KeyType: RANGE
+      GlobalSecondaryIndexes:
+        - IndexName: gsi_history_switched_at
+          KeySchema:
+            - AttributeName: facilityId
+              KeyType: HASH
+            - AttributeName: switchedAt
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+      SSESpecification:
+        SSEEnabled: true
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: !If [UsePitr, true, false]
+      DeletionProtectionEnabled: !If [UseDeletionProtection, true, false]
+      Tags:
+        - Key: system
+          Value: cfp
+        - Key: domain
+          Value: sensor
+        - Key: role
+          Value: history
+
+  ReleaseMetaTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Ref TableNameReleaseMeta
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: facilityId
+          AttributeType: S
+        - AttributeName: releaseId
+          AttributeType: S
+        - AttributeName: cloudConfiguredAt
+          AttributeType: S
+        - AttributeName: mobileAppliedAt
+          AttributeType: S
+        - AttributeName: status
+          AttributeType: S
+      KeySchema:
+        - AttributeName: facilityId
+          KeyType: HASH
+        - AttributeName: releaseId
+          KeyType: RANGE
+      GlobalSecondaryIndexes:
+        - IndexName: gsi_facility_cloud_configured_at
+          KeySchema:
+            - AttributeName: facilityId
+              KeyType: HASH
+            - AttributeName: cloudConfiguredAt
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+        - IndexName: gsi_facility_mobile_applied_at
+          KeySchema:
+            - AttributeName: facilityId
+              KeyType: HASH
+            - AttributeName: mobileAppliedAt
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+        - IndexName: gsi_status_cloud_configured_at
+          KeySchema:
+            - AttributeName: status
+              KeyType: HASH
+            - AttributeName: cloudConfiguredAt
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+      SSESpecification:
+        SSEEnabled: true
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: !If [UsePitr, true, false]
+      DeletionProtectionEnabled: !If [UseDeletionProtection, true, false]
+      Tags:
+        - Key: system
+          Value: cfp
+        - Key: domain
+          Value: release
+        - Key: role
+          Value: meta
+
+  ReleaseItemsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Ref TableNameReleaseItems
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: facilityId
+          AttributeType: S
+        - AttributeName: releaseItemKey
+          AttributeType: S
+        - AttributeName: releaseId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: facilityId
+          KeyType: HASH
+        - AttributeName: releaseItemKey
+          KeyType: RANGE
+      GlobalSecondaryIndexes:
+        - IndexName: gsi_release_items
+          KeySchema:
+            - AttributeName: releaseId
+              KeyType: HASH
+            - AttributeName: releaseItemKey
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+      SSESpecification:
+        SSEEnabled: true
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: !If [UsePitr, true, false]
+      DeletionProtectionEnabled: !If [UseDeletionProtection, true, false]
+      Tags:
+        - Key: system
+          Value: cfp
+        - Key: domain
+          Value: release
+        - Key: role
+          Value: items
+
+Outputs:
+  OrgCurrentTableName:
+    Value: !Ref OrgCurrentTable
+  OrgHistoryTableName:
+    Value: !Ref OrgHistoryTable
+  SensorSettingCurrentTableName:
+    Value: !Ref SensorSettingCurrentTable
+  SensorSettingHistoryTableName:
+    Value: !Ref SensorSettingPrevTable
+    Description: New logical meaning of the legacy SensorSettingPrev table resource
+  SensorSettingPrevTableName:
+    Value: !Ref SensorSettingPrevTable
+    Description: Backward-compatible output key (same value as SensorSettingHistoryTableName)
+  ReleaseMetaTableName:
+    Value: !Ref ReleaseMetaTable
+  ReleaseItemsTableName:
+    Value: !Ref ReleaseItemsTable

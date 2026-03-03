@@ -395,9 +395,7 @@ export default function SensorDataDownloadPage() {
           </label>
 
           <div className="area-actions actionsRight">
-            <button className="btn btnApply" type="button" onClick={applyFilters}>
-              適用
-            </button>
+            <button className="btn btnApply" type="button" onClick={applyFilters}>検索</button>
             <button className="btn btnClear" type="button" onClick={clearFilters}>
               クリア
             </button>

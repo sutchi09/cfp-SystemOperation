@@ -9,6 +9,10 @@ import Sidebar from "./components/Sidebar";
 
 import SensorDataDownloadPage from "./pages/SensorDataDownload/SensorDataDownloadPage";
 import SensorManagerPage from "./pages/SensorManager/SensorManagerPage";
+import SensorPlanManagementPage from "./pages/SensorManager/SensorPlanManagementPage";
+import FacilityHierarchyPage from "./pages/FacilityHierarchy/FacilityHierarchyPage";
+import FacilityPlanManagementPage from "./pages/FacilityHierarchy/FacilityPlanManagementPage";
+import FacilityMasterProposalPage from "./pages/FacilityHierarchy/FacilityMasterProposalPage";
 
 function AppLayout() {
   const [collapsed, setCollapsed] = useState(false);
@@ -43,7 +47,7 @@ function AppLayout() {
   };
 
   const contentWrap: React.CSSProperties = {
-    maxWidth: 1200,
+    maxWidth: 1560,
     margin: "0 auto",
   };
 
@@ -85,7 +89,12 @@ function App() {
         <Route index element={<Navigate to="/app/sensor-data" replace />} />
 
         <Route path="sensor-data" element={<SensorDataDownloadPage />} />
-        <Route path="sensors" element={<SensorManagerPage />} />
+        <Route path="sensors" element={<Navigate to="/app/sensors-current" replace />} />
+        <Route path="sensors-current" element={<SensorManagerPage />} />
+        <Route path="sensors-plan" element={<SensorPlanManagementPage />} />
+      <Route path="hierarchy" element={<FacilityHierarchyPage />} />
+        <Route path="hierarchy-plan" element={<FacilityPlanManagementPage />} />
+        <Route path="hierarchy-proposal" element={<FacilityMasterProposalPage />} />
       </Route>
 
       {/* 想定外のURLは全部 /login に飛ばす */}
@@ -95,4 +104,3 @@ function App() {
 }
 
 export default App;
-

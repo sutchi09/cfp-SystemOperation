@@ -12,3 +12,8 @@
 - `batch/`: バッチ処理・定期ジョブ実装
 - `data/`: データ定義、スキーマ、サンプル、移行関連
 - `shared/`: API/バッチ横断の共通コード
+- `infra/`: CloudFormation等のインフラ定義
+
+## Lambda対応表
+- `lambda-mapping.md`
+  - コードパスとLambda関数名の対応一覧（Web / Mobile / ETL / Batch）

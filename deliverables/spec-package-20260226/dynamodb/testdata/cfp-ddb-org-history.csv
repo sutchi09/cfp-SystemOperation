@@ -1,0 +1,3 @@
+﻿facilityId,entityKeyValidFrom,entityKey,entityType,validFrom,validTo,payload,releaseId,changedBy,changedAt,source,schemaVersion
+matsuo_1,FLOOR#A-ASM#2026-02-01T00:00:00Z,FLOOR#A-ASM,FLOOR,2026-02-01T00:00:00Z,2026-02-26T08:59:59Z,"{""floorId"":""A-ASM"",""floorName"":""旧組立エリア"",""remark"":""旧名称"",""isActive"":true}",REL#20260201-01,web-admin,2026-02-26T09:00:00Z,web,1
+matsuo_1,FLOOR#A-ASM#2026-02-26T09:00:00Z,FLOOR#A-ASM,FLOOR,2026-02-26T09:00:00Z,,"{""floorId"":""A-ASM"",""floorName"":""組立エリア"",""remark"":""改名後"",""isActive"":true}",REL#20260226-01,web-admin,2026-02-26T09:00:00Z,web,1

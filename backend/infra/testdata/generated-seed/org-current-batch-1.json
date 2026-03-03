@@ -1,0 +1,918 @@
+{
+  "RequestItems": {
+    "cfp-ddb-org-current": [
+      {
+        "PutRequest": {
+          "Item": {
+            "facilityId": {
+              "S": "test-dev"
+            },
+            "entityKey": {
+              "S": "FACILITY#test-dev#2026-01-01T00:00:00Z"
+            },
+            "createdAt": {
+              "S": "2026-02-26T00:00:00Z"
+            },
+            "createdBy": {
+              "S": "seed-script"
+            },
+            "effectiveEnd": {
+              "S": "2099-12-31T23:59:59Z"
+            },
+            "effectiveStart": {
+              "S": "2026-01-01T00:00:00Z"
+            },
+            "entityId": {
+              "S": "test-dev"
+            },
+            "entityType": {
+              "S": "FACILITY"
+            },
+            "entityTypeSortKey": {
+              "S": "FACILITY#0000#FACILITY#test-dev"
+            },
+            "facilityName": {
+              "S": "test-dev"
+            },
+            "parentKey": {
+              "S": "ROOT"
+            },
+            "releaseId": {
+              "S": "REL#SEED-20260226-TESTDEV"
+            },
+            "remark": {
+              "S": "seed for test-dev"
+            },
+            "source": {
+              "S": "web"
+            },
+            "updatedAt": {
+              "S": "2026-02-26T00:00:00Z"
+            },
+            "updatedBy": {
+              "S": "seed-script"
+            },
+            "schemaVersion": {
+              "N": "1"
+            },
+            "sortOrder": {
+              "N": "0"
+            },
+            "version": {
+              "N": "1"
+            },
+            "isActive": {
+              "BOOL": true
+            }
+          }
+        }
+      },
+      {
+        "PutRequest": {
+          "Item": {
+            "facilityId": {
+              "S": "test-dev"
+            },
+            "entityKey": {
+              "S": "FLOOR#floor01#2026-01-01T00:00:00Z"
+            },
+            "createdAt": {
+              "S": "2026-02-26T00:00:00Z"
+            },
+            "createdBy": {
+              "S": "seed-script"
+            },
+            "effectiveEnd": {
+              "S": "2099-12-31T23:59:59Z"
+            },
+            "effectiveStart": {
+              "S": "2026-01-01T00:00:00Z"
+            },
+            "entityId": {
+              "S": "floor01"
+            },
+            "entityType": {
+              "S": "FLOOR"
+            },
+            "entityTypeSortKey": {
+              "S": "FLOOR#0001#FLOOR#floor01"
+            },
+            "floorId": {
+              "S": "floor01"
+            },
+            "floorName": {
+              "S": "floor01"
+            },
+            "parentKey": {
+              "S": "FACILITY#test-dev"
+            },
+            "releaseId": {
+              "S": "REL#SEED-20260226-TESTDEV"
+            },
+            "remark": {
+              "S": "seed floor"
+            },
+            "source": {
+              "S": "web"
+            },
+            "updatedAt": {
+              "S": "2026-02-26T00:00:00Z"
+            },
+            "updatedBy": {
+              "S": "seed-script"
+            },
+            "schemaVersion": {
+              "N": "1"
+            },
+            "sortOrder": {
+              "N": "1"
+            },
+            "version": {
+              "N": "1"
+            },
+            "isActive": {
+              "BOOL": true
+            }
+          }
+        }
+      },
+      {
+        "PutRequest": {
+          "Item": {
+            "facilityId": {
+              "S": "test-dev"
+            },
+            "entityKey": {
+              "S": "FLOOR#floor02#2026-01-01T00:00:00Z"
+            },
+            "createdAt": {
+              "S": "2026-02-26T00:00:00Z"
+            },
+            "createdBy": {
+              "S": "seed-script"
+            },
+            "effectiveEnd": {
+              "S": "2099-12-31T23:59:59Z"
+            },
+            "effectiveStart": {
+              "S": "2026-01-01T00:00:00Z"
+            },
+            "entityId": {
+              "S": "floor02"
+            },
+            "entityType": {
+              "S": "FLOOR"
+            },
+            "entityTypeSortKey": {
+              "S": "FLOOR#0002#FLOOR#floor02"
+            },
+            "floorId": {
+              "S": "floor02"
+            },
+            "floorName": {
+              "S": "floor02"
+            },
+            "parentKey": {
+              "S": "FACILITY#test-dev"
+            },
+            "releaseId": {
+              "S": "REL#SEED-20260226-TESTDEV"
+            },
+            "remark": {
+              "S": "seed floor"
+            },
+            "source": {
+              "S": "web"
+            },
+            "updatedAt": {
+              "S": "2026-02-26T00:00:00Z"
+            },
+            "updatedBy": {
+              "S": "seed-script"
+            },
+            "schemaVersion": {
+              "N": "1"
+            },
+            "sortOrder": {
+              "N": "2"
+            },
+            "version": {
+              "N": "1"
+            },
+            "isActive": {
+              "BOOL": true
+            }
+          }
+        }
+      },
+      {
+        "PutRequest": {
+          "Item": {
+            "facilityId": {
+              "S": "test-dev"
+            },
+            "entityKey": {
+              "S": "FLOOR#floor03#2026-01-01T00:00:00Z"
+            },
+            "createdAt": {
+              "S": "2026-02-26T00:00:00Z"
+            },
+            "createdBy": {
+              "S": "seed-script"
+            },
+            "effectiveEnd": {
+              "S": "2099-12-31T23:59:59Z"
+            },
+            "effectiveStart": {
+              "S": "2026-01-01T00:00:00Z"
+            },
+            "entityId": {
+              "S": "floor03"
+            },
+            "entityType": {
+              "S": "FLOOR"
+            },
+            "entityTypeSortKey": {
+              "S": "FLOOR#0003#FLOOR#floor03"
+            },
+            "floorId": {
+              "S": "floor03"
+            },
+            "floorName": {
+              "S": "floor03"
+            },
+            "parentKey": {
+              "S": "FACILITY#test-dev"
+            },
+            "releaseId": {
+              "S": "REL#SEED-20260226-TESTDEV"
+            },
+            "remark": {
+              "S": "seed floor"
+            },
+            "source": {
+              "S": "web"
+            },
+            "updatedAt": {
+              "S": "2026-02-26T00:00:00Z"
+            },
+            "updatedBy": {
+              "S": "seed-script"
+            },
+            "schemaVersion": {
+              "N": "1"
+            },
+            "sortOrder": {
+              "N": "3"
+            },
+            "version": {
+              "N": "1"
+            },
+            "isActive": {
+              "BOOL": true
+            }
+          }
+        }
+      },
+      {
+        "PutRequest": {
+          "Item": {
+            "facilityId": {
+              "S": "test-dev"
+            },
+            "entityKey": {
+              "S": "FLOOR#floor04#2026-01-01T00:00:00Z"
+            },
+            "createdAt": {
+              "S": "2026-02-26T00:00:00Z"
+            },
+            "createdBy": {
+              "S": "seed-script"
+            },
+            "effectiveEnd": {
+              "S": "2099-12-31T23:59:59Z"
+            },
+            "effectiveStart": {
+              "S": "2026-01-01T00:00:00Z"
+            },
+            "entityId": {
+              "S": "floor04"
+            },
+            "entityType": {
+              "S": "FLOOR"
+            },
+            "entityTypeSortKey": {
+              "S": "FLOOR#0004#FLOOR#floor04"
+            },
+            "floorId": {
+              "S": "floor04"
+            },
+            "floorName": {
+              "S": "floor04"
+            },
+            "parentKey": {
+              "S": "FACILITY#test-dev"
+            },
+            "releaseId": {
+              "S": "REL#SEED-20260226-TESTDEV"
+            },
+            "remark": {
+              "S": "seed floor"
+            },
+            "source": {
+              "S": "web"
+            },
+            "updatedAt": {
+              "S": "2026-02-26T00:00:00Z"
+            },
+            "updatedBy": {
+              "S": "seed-script"
+            },
+            "schemaVersion": {
+              "N": "1"
+            },
+            "sortOrder": {
+              "N": "4"
+            },
+            "version": {
+              "N": "1"
+            },
+            "isActive": {
+              "BOOL": true
+            }
+          }
+        }
+      },
+      {
+        "PutRequest": {
+          "Item": {
+            "facilityId": {
+              "S": "test-dev"
+            },
+            "entityKey": {
+              "S": "LINE#floor01#line01#2026-01-01T00:00:00Z"
+            },
+            "createdAt": {
+              "S": "2026-02-26T00:00:00Z"
+            },
+            "createdBy": {
+              "S": "seed-script"
+            },
+            "effectiveEnd": {
+              "S": "2099-12-31T23:59:59Z"
+            },
+            "effectiveStart": {
+              "S": "2026-01-01T00:00:00Z"
+            },
+            "entityId": {
+              "S": "floor01#line01"
+            },
+            "entityType": {
+              "S": "LINE"
+            },
+            "entityTypeSortKey": {
+              "S": "LINE#0001#LINE#floor01#line01"
+            },
+            "floorId": {
+              "S": "floor01"
+            },
+            "lineId": {
+              "S": "line01"
+            },
+            "lineName": {
+              "S": "line01"
+            },
+            "parentKey": {
+              "S": "FLOOR#floor01"
+            },
+            "releaseId": {
+              "S": "REL#SEED-20260226-TESTDEV"
+            },
+            "remark": {
+              "S": "seed line"
+            },
+            "source": {
+              "S": "web"
+            },
+            "updatedAt": {
+              "S": "2026-02-26T00:00:00Z"
+            },
+            "updatedBy": {
+              "S": "seed-script"
+            },
+            "schemaVersion": {
+              "N": "1"
+            },
+            "sortOrder": {
+              "N": "1"
+            },
+            "version": {
+              "N": "1"
+            },
+            "isActive": {
+              "BOOL": true
+            }
+          }
+        }
+      },
+      {
+        "PutRequest": {
+          "Item": {
+            "facilityId": {
+              "S": "test-dev"
+            },
+            "entityKey": {
+              "S": "LINE#floor02#line02#2026-01-01T00:00:00Z"
+            },
+            "createdAt": {
+              "S": "2026-02-26T00:00:00Z"
+            },
+            "createdBy": {
+              "S": "seed-script"
+            },
+            "effectiveEnd": {
+              "S": "2099-12-31T23:59:59Z"
+            },
+            "effectiveStart": {
+              "S": "2026-01-01T00:00:00Z"
+            },
+            "entityId": {
+              "S": "floor02#line02"
+            },
+            "entityType": {
+              "S": "LINE"
+            },
+            "entityTypeSortKey": {
+              "S": "LINE#0002#LINE#floor02#line02"
+            },
+            "floorId": {
+              "S": "floor02"
+            },
+            "lineId": {
+              "S": "line02"
+            },
+            "lineName": {
+              "S": "line02"
+            },
+            "parentKey": {
+              "S": "FLOOR#floor02"
+            },
+            "releaseId": {
+              "S": "REL#SEED-20260226-TESTDEV"
+            },
+            "remark": {
+              "S": "seed line"
+            },
+            "source": {
+              "S": "web"
+            },
+            "updatedAt": {
+              "S": "2026-02-26T00:00:00Z"
+            },
+            "updatedBy": {
+              "S": "seed-script"
+            },
+            "schemaVersion": {
+              "N": "1"
+            },
+            "sortOrder": {
+              "N": "2"
+            },
+            "version": {
+              "N": "1"
+            },
+            "isActive": {
+              "BOOL": true
+            }
+          }
+        }
+      },
+      {
+        "PutRequest": {
+          "Item": {
+            "facilityId": {
+              "S": "test-dev"
+            },
+            "entityKey": {
+              "S": "LINE#floor03#line03#2026-01-01T00:00:00Z"
+            },
+            "createdAt": {
+              "S": "2026-02-26T00:00:00Z"
+            },
+            "createdBy": {
+              "S": "seed-script"
+            },
+            "effectiveEnd": {
+              "S": "2099-12-31T23:59:59Z"
+            },
+            "effectiveStart": {
+              "S": "2026-01-01T00:00:00Z"
+            },
+            "entityId": {
+              "S": "floor03#line03"
+            },
+            "entityType": {
+              "S": "LINE"
+            },
+            "entityTypeSortKey": {
+              "S": "LINE#0003#LINE#floor03#line03"
+            },
+            "floorId": {
+              "S": "floor03"
+            },
+            "lineId": {
+              "S": "line03"
+            },
+            "lineName": {
+              "S": "line03"
+            },
+            "parentKey": {
+              "S": "FLOOR#floor03"
+            },
+            "releaseId": {
+              "S": "REL#SEED-20260226-TESTDEV"
+            },
+            "remark": {
+              "S": "seed line"
+            },
+            "source": {
+              "S": "web"
+            },
+            "updatedAt": {
+              "S": "2026-02-26T00:00:00Z"
+            },
+            "updatedBy": {
+              "S": "seed-script"
+            },
+            "schemaVersion": {
+              "N": "1"
+            },
+            "sortOrder": {
+              "N": "3"
+            },
+            "version": {
+              "N": "1"
+            },
+            "isActive": {
+              "BOOL": true
+            }
+          }
+        }
+      },
+      {
+        "PutRequest": {
+          "Item": {
+            "facilityId": {
+              "S": "test-dev"
+            },
+            "entityKey": {
+              "S": "LINE#floor04#line04#2026-01-01T00:00:00Z"
+            },
+            "createdAt": {
+              "S": "2026-02-26T00:00:00Z"
+            },
+            "createdBy": {
+              "S": "seed-script"
+            },
+            "effectiveEnd": {
+              "S": "2099-12-31T23:59:59Z"
+            },
+            "effectiveStart": {
+              "S": "2026-01-01T00:00:00Z"
+            },
+            "entityId": {
+              "S": "floor04#line04"
+            },
+            "entityType": {
+              "S": "LINE"
+            },
+            "entityTypeSortKey": {
+              "S": "LINE#0004#LINE#floor04#line04"
+            },
+            "floorId": {
+              "S": "floor04"
+            },
+            "lineId": {
+              "S": "line04"
+            },
+            "lineName": {
+              "S": "line04"
+            },
+            "parentKey": {
+              "S": "FLOOR#floor04"
+            },
+            "releaseId": {
+              "S": "REL#SEED-20260226-TESTDEV"
+            },
+            "remark": {
+              "S": "seed line"
+            },
+            "source": {
+              "S": "web"
+            },
+            "updatedAt": {
+              "S": "2026-02-26T00:00:00Z"
+            },
+            "updatedBy": {
+              "S": "seed-script"
+            },
+            "schemaVersion": {
+              "N": "1"
+            },
+            "sortOrder": {
+              "N": "4"
+            },
+            "version": {
+              "N": "1"
+            },
+            "isActive": {
+              "BOOL": true
+            }
+          }
+        }
+      },
+      {
+        "PutRequest": {
+          "Item": {
+            "facilityId": {
+              "S": "matsuo_1"
+            },
+            "entityKey": {
+              "S": "FACILITY#matsuo_1#2026-01-01T00:00:00Z"
+            },
+            "createdAt": {
+              "S": "2026-02-26T00:00:00Z"
+            },
+            "createdBy": {
+              "S": "seed-script"
+            },
+            "effectiveEnd": {
+              "S": "2099-12-31T23:59:59Z"
+            },
+            "effectiveStart": {
+              "S": "2026-01-01T00:00:00Z"
+            },
+            "entityId": {
+              "S": "matsuo_1"
+            },
+            "entityType": {
+              "S": "FACILITY"
+            },
+            "entityTypeSortKey": {
+              "S": "FACILITY#0000#FACILITY#matsuo_1"
+            },
+            "facilityIdValue": {
+              "S": "matsuo_1"
+            },
+            "facilityName": {
+              "S": "松尾工場"
+            },
+            "parentKey": {
+              "S": "ROOT"
+            },
+            "releaseId": {
+              "S": "REL#SEED-20260226-01"
+            },
+            "remark": {
+              "S": "seed for mobile/export"
+            },
+            "source": {
+              "S": "web"
+            },
+            "updatedAt": {
+              "S": "2026-02-26T00:00:00Z"
+            },
+            "updatedBy": {
+              "S": "seed-script"
+            },
+            "schemaVersion": {
+              "N": "1"
+            },
+            "sortOrder": {
+              "N": "0"
+            },
+            "version": {
+              "N": "1"
+            },
+            "isActive": {
+              "BOOL": true
+            }
+          }
+        }
+      },
+      {
+        "PutRequest": {
+          "Item": {
+            "facilityId": {
+              "S": "matsuo_1"
+            },
+            "entityKey": {
+              "S": "FLOOR#1F#2026-01-01T00:00:00Z"
+            },
+            "createdAt": {
+              "S": "2026-02-26T00:00:00Z"
+            },
+            "createdBy": {
+              "S": "seed-script"
+            },
+            "effectiveEnd": {
+              "S": "2099-12-31T23:59:59Z"
+            },
+            "effectiveStart": {
+              "S": "2026-01-01T00:00:00Z"
+            },
+            "entityId": {
+              "S": "1F"
+            },
+            "entityType": {
+              "S": "FLOOR"
+            },
+            "entityTypeSortKey": {
+              "S": "FLOOR#0001#FLOOR#1F"
+            },
+            "floorId": {
+              "S": "1F"
+            },
+            "floorName": {
+              "S": "1F"
+            },
+            "parentKey": {
+              "S": "FACILITY#matsuo_1"
+            },
+            "releaseId": {
+              "S": "REL#SEED-20260226-01"
+            },
+            "remark": {
+              "S": "seed floor"
+            },
+            "source": {
+              "S": "web"
+            },
+            "updatedAt": {
+              "S": "2026-02-26T00:00:00Z"
+            },
+            "updatedBy": {
+              "S": "seed-script"
+            },
+            "schemaVersion": {
+              "N": "1"
+            },
+            "sortOrder": {
+              "N": "1"
+            },
+            "version": {
+              "N": "1"
+            },
+            "isActive": {
+              "BOOL": true
+            }
+          }
+        }
+      },
+      {
+        "PutRequest": {
+          "Item": {
+            "facilityId": {
+              "S": "matsuo_1"
+            },
+            "entityKey": {
+              "S": "LINE#1F#line01#2026-01-01T00:00:00Z"
+            },
+            "createdAt": {
+              "S": "2026-02-26T00:00:00Z"
+            },
+            "createdBy": {
+              "S": "seed-script"
+            },
+            "effectiveEnd": {
+              "S": "2099-12-31T23:59:59Z"
+            },
+            "effectiveStart": {
+              "S": "2026-01-01T00:00:00Z"
+            },
+            "entityId": {
+              "S": "1F#line01"
+            },
+            "entityType": {
+              "S": "LINE"
+            },
+            "entityTypeSortKey": {
+              "S": "LINE#0001#LINE#1F#line01"
+            },
+            "floorId": {
+              "S": "1F"
+            },
+            "lineId": {
+              "S": "line01"
+            },
+            "lineName": {
+              "S": "line01"
+            },
+            "parentKey": {
+              "S": "FLOOR#1F"
+            },
+            "releaseId": {
+              "S": "REL#SEED-20260226-01"
+            },
+            "remark": {
+              "S": "seed line"
+            },
+            "source": {
+              "S": "web"
+            },
+            "updatedAt": {
+              "S": "2026-02-26T00:00:00Z"
+            },
+            "updatedBy": {
+              "S": "seed-script"
+            },
+            "schemaVersion": {
+              "N": "1"
+            },
+            "sortOrder": {
+              "N": "1"
+            },
+            "version": {
+              "N": "1"
+            },
+            "isActive": {
+              "BOOL": true
+            }
+          }
+        }
+      },
+      {
+        "PutRequest": {
+          "Item": {
+            "facilityId": {
+              "S": "matsuo_1"
+            },
+            "entityKey": {
+              "S": "LINE#1F#line02#2026-01-01T00:00:00Z"
+            },
+            "createdAt": {
+              "S": "2026-02-26T00:00:00Z"
+            },
+            "createdBy": {
+              "S": "seed-script"
+            },
+            "effectiveEnd": {
+              "S": "2099-12-31T23:59:59Z"
+            },
+            "effectiveStart": {
+              "S": "2026-01-01T00:00:00Z"
+            },
+            "entityId": {
+              "S": "1F#line02"
+            },
+            "entityType": {
+              "S": "LINE"
+            },
+            "entityTypeSortKey": {
+              "S": "LINE#0002#LINE#1F#line02"
+            },
+            "floorId": {
+              "S": "1F"
+            },
+            "lineId": {
+              "S": "line02"
+            },
+            "lineName": {
+              "S": "line02"
+            },
+            "parentKey": {
+              "S": "FLOOR#1F"
+            },
+            "releaseId": {
+              "S": "REL#SEED-20260226-01"
+            },
+            "remark": {
+              "S": "seed line"
+            },
+            "source": {
+              "S": "web"
+            },
+            "updatedAt": {
+              "S": "2026-02-26T00:00:00Z"
+            },
+            "updatedBy": {
+              "S": "seed-script"
+            },
+            "schemaVersion": {
+              "N": "1"
+            },
+            "sortOrder": {
+              "N": "2"
+            },
+            "version": {
+              "N": "1"
+            },
+            "isActive": {
+              "BOOL": true
+            }
+          }
+        }
+      }
+    ]
+  }
+}

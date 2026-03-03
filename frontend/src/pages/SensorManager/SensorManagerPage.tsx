@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import Modal from "../../components/ui/Modal";
 import "./sensor-manager.css";
 
 type MeasurementMode = "SIMPLE" | "DETAIL";
@@ -13,6 +14,7 @@ type Circuit = {
   powerPhase: Phase;
   powerFactor: number; // 0-100
   ct: CT;
+  installationName: string;
 };
 
 type SensorRow = {
@@ -66,6 +68,7 @@ function makeDefaultCircuit(target: CircuitTarget): Circuit {
     powerPhase: PHASE_OPTIONS[target][0],
     powerFactor: 100,
     ct: "600A",
+    installationName: "",
   };
 }
 
@@ -76,7 +79,10 @@ function toCsv(rows: SensorRow[]): string {
     "lineName",
     "modelId",
     "sensorId",
-    "deviceName",
+    "A_installationName",
+    "B_installationName",
+    "C_installationName",
+    "D_installationName",
     "measurementMode",
     "frequency",
     "A_target",
@@ -122,7 +128,10 @@ function toCsv(rows: SensorRow[]): string {
       r.lineName,
       r.modelId,
       r.sensorId,
-      r.deviceName,
+      a.installationName,
+      b.installationName,
+      c.installationName,
+      d.installationName,
       r.measurementMode,
       r.frequency,
       a.target,
@@ -173,6 +182,7 @@ type ApiCircuit = {
   powerPhase: Phase;
   powerFactor: number;
   ctConnection: CT;
+  installationName?: string;
 };
 
 type ApiSensorItem = {
@@ -209,7 +219,19 @@ type ApiMastersEntity = {
   description?: string;
 };
 
-type ApiMastersResponse = { items?: ApiMastersEntity[]; factories?: ApiMastersEntity[]; areas?: ApiMastersEntity[]; lines?: ApiMastersEntity[] } | ApiMastersEntity[];
+type PlainFacility = { facilityId?: string; facilityName?: string; name?: string };
+type PlainArea = { facilityId?: string; areaId?: string; areaName?: string; name?: string };
+type PlainLine = { facilityId?: string; areaId?: string; lineId?: string; lineName?: string; name?: string };
+
+type ApiMastersResponse =
+  | {
+      items?: ApiMastersEntity[];
+      factories?: ApiMastersEntity[];
+      facilities?: PlainFacility[];
+      areas?: ApiMastersEntity[] | PlainArea[];
+      lines?: ApiMastersEntity[] | PlainLine[];
+    }
+  | ApiMastersEntity[];
 
 function getAuthToken(): string {
   // Login.tsx が saveTokens() で保存している前提（accessToken / idToken のどちらでも通るように）
@@ -328,6 +350,35 @@ function normalizeMasters(resp: ApiMastersResponse): { facilities: Facility[]; a
     }
   }
 
+  // current backend (/sensors/masters) plain format fallback
+  if (!Array.isArray(resp)) {
+    const plainFacilities = (resp.facilities as PlainFacility[]) ?? [];
+    const plainAreas = (resp.areas as PlainArea[]) ?? [];
+    const plainLines = (resp.lines as PlainLine[]) ?? [];
+
+    for (const f of plainFacilities) {
+      const facilityId = String(f.facilityId || "").trim();
+      const facilityName = String(f.facilityName || f.name || "").trim();
+      if (!facilityId) continue;
+      facilities.push({ facilityId, facilityName: facilityName || facilityId });
+    }
+    for (const a of plainAreas) {
+      const facilityId = String(a.facilityId || "").trim();
+      const areaId = String(a.areaId || "").trim();
+      const areaName = String(a.areaName || a.name || "").trim();
+      if (!facilityId || !areaId) continue;
+      areas.push({ facilityId, areaId, areaName: areaName || areaId });
+    }
+    for (const l of plainLines) {
+      const facilityId = String(l.facilityId || "").trim();
+      const areaId = String(l.areaId || "").trim();
+      const lineId = String(l.lineId || "").trim();
+      const lineName = String(l.lineName || l.name || "").trim();
+      if (!facilityId || !areaId || !lineId) continue;
+      lines.push({ facilityId, areaId, lineId, lineName: lineName || lineId });
+    }
+  }
+
   // 重複排除
   const uniq = <T,>(arr: T[], keyFn: (x: T) => string) => {
     const m = new Map<string, T>();
@@ -357,6 +408,7 @@ function apiToRow(it: ApiSensorItem): SensorRow {
     powerPhase: c.powerPhase,
     powerFactor: clampPF(Number(c.powerFactor)),
     ct: c.ctConnection,
+    installationName: (c.installationName || "").trim(),
   });
 
   return {
@@ -389,6 +441,7 @@ function rowToApi(r: SensorRow): ApiSensorItem {
     powerPhase: c.powerPhase,
     powerFactor: clampPF(Number(c.powerFactor)),
     ctConnection: c.ct,
+    installationName: c.installationName.trim(),
   });
 
   return {
@@ -444,11 +497,11 @@ async function deleteSensorApi(sensorId: string) {
 
 // ===== CSV 一括登録（指定ヘッダー） =====
 const BULK_HEADERS = [
-  "facilitySensorId","facilityId","facilityName","areaId","areaName","lineId","lineName","sensorId","modelId","deviceName","measurementMode","frequency",
-  "circuitA_target","circuitA_phaseSelectEnabled","circuitA_powerPhase","circuitA_powerFactor","circuitA_ctConnection",
-  "circuitB_target","circuitB_phaseSelectEnabled","circuitB_powerPhase","circuitB_powerFactor","circuitB_ctConnection",
-  "circuitC_target","circuitC_phaseSelectEnabled","circuitC_powerPhase","circuitC_powerFactor","circuitC_ctConnection",
-  "circuitD_target","circuitD_phaseSelectEnabled","circuitD_powerPhase","circuitD_powerFactor","circuitD_ctConnection",
+  "facilitySensorId","facilityId","facilityName","areaId","areaName","lineId","lineName","sensorId","modelId","measurementMode","frequency",
+  "circuitA_installationName","circuitA_target","circuitA_phaseSelectEnabled","circuitA_powerPhase","circuitA_powerFactor","circuitA_ctConnection",
+  "circuitB_installationName","circuitB_target","circuitB_phaseSelectEnabled","circuitB_powerPhase","circuitB_powerFactor","circuitB_ctConnection",
+  "circuitC_installationName","circuitC_target","circuitC_phaseSelectEnabled","circuitC_powerPhase","circuitC_powerFactor","circuitC_ctConnection",
+  "circuitD_installationName","circuitD_target","circuitD_phaseSelectEnabled","circuitD_powerPhase","circuitD_powerFactor","circuitD_ctConnection",
 ] as const;
 
 function parseCsvLoose(text: string) {
@@ -497,11 +550,12 @@ function csvRowToSensorRow(row: Record<string, string>): SensorRow {
 
   const mk = (prefix: "A"|"B"|"C"|"D"): Circuit => {
     const target = row[`circuit${prefix}_target`] as CircuitTarget;
+    const installationName = (row[`circuit${prefix}_installationName`] ?? "").trim();
     const phaseEnabled = toBool(row[`circuit${prefix}_phaseSelectEnabled`]);
     const powerPhase = row[`circuit${prefix}_powerPhase`] as Phase;
     const powerFactor = clampPF(toNum(row[`circuit${prefix}_powerFactor`]));
     const ct = row[`circuit${prefix}_ctConnection`] as CT;
-    return { target, phaseEnabled, powerPhase, powerFactor, ct };
+    return { target, installationName, phaseEnabled, powerPhase, powerFactor, ct };
   };
 
   return {
@@ -514,7 +568,7 @@ function csvRowToSensorRow(row: Record<string, string>): SensorRow {
     lineName: row["lineName"],
     modelId: row["modelId"],
     sensorId: row["sensorId"],
-    deviceName: row["deviceName"],
+    deviceName: (row["circuitA_installationName"] || "").trim(),
     measurementMode: (row["measurementMode"] as MeasurementMode) || "DETAIL",
     frequency: (row["frequency"] as Frequency) || "50Hz",
     updatedAt: nowLike(),
@@ -533,10 +587,14 @@ function validateRowForBulk(r: SensorRow) {
     ["lineName", r.lineName],
     ["sensorId", r.sensorId],
     ["modelId", r.modelId],
-    ["deviceName", r.deviceName],
     ["measurementMode", r.measurementMode],
     ["frequency", r.frequency],
   ];
+  // 設置場所名は「電源相選択有効=true」の回路のみ必須
+  if (r.circuits.A.phaseEnabled) required.push(["circuitA_installationName", r.circuits.A.installationName]);
+  if (r.circuits.B.phaseEnabled) required.push(["circuitB_installationName", r.circuits.B.installationName]);
+  if (r.circuits.C.phaseEnabled) required.push(["circuitC_installationName", r.circuits.C.installationName]);
+  if (r.circuits.D.phaseEnabled) required.push(["circuitD_installationName", r.circuits.D.installationName]);
   const missing = required.filter(([, v]) => !String(v ?? "").trim()).map(([k]) => k);
   if (missing.length) throw new Error(`必須項目不足: ${missing.join(", ")}`);
 
@@ -581,17 +639,18 @@ export default function SensorManagerPage() {
   const [qDeviceName, setQDeviceName] = useState("");
 
   const [rows, setRows] = useState<SensorRow[]>([]); // default 0件
-
-// CSV一括登録（レイアウトは変えずに hidden input で実装）
-const bulkFileRef = useRef<HTMLInputElement | null>(null);
+  const [csvModalOpen, setCsvModalOpen] = useState(false);
+  const [csvText, setCsvText] = useState("");
+  const [csvError, setCsvError] = useState("");
 
 function onBulkClick() {
-  bulkFileRef.current?.click();
+  setCsvModalOpen(true);
+  setCsvText("");
+  setCsvError("");
 }
 
-async function handleBulkFile(file: File) {
+async function applyBulkText(text: string) {
   try {
-    const text = await file.text();
     const { header, rows: csvRows } = parseCsvLoose(text);
 
     if (!ensureBulkHeader(header)) {
@@ -607,19 +666,12 @@ async function handleBulkFile(file: File) {
     }
 
     window.alert(`CSV一括登録が完了しました（${items.length}件）`);
+    setCsvModalOpen(false);
     await onSearch();
   } catch (e: any) {
     console.error("bulk upload failed:", e);
-    window.alert(e?.message || "CSV一括登録に失敗しました。");
-  } finally {
-    if (bulkFileRef.current) bulkFileRef.current.value = "";
+    setCsvError(e?.message || "CSV一括登録に失敗しました。");
   }
-}
-
-function onBulkFileChange(e: React.ChangeEvent<HTMLInputElement>) {
-  const f = e.target.files?.[0];
-  if (!f) return;
-  handleBulkFile(f);
 }
 
   const filteredRows = useMemo(() => {
@@ -631,12 +683,20 @@ function onBulkFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const q5 = f(qDeviceName);
 
     return rows.filter((r) => {
+      const installNames = [
+        r.circuits.A.installationName,
+        r.circuits.B.installationName,
+        r.circuits.C.installationName,
+        r.circuits.D.installationName,
+      ]
+        .join(" ")
+        .toLowerCase();
       return (
         (!q1 || r.facilityName.toLowerCase().includes(q1)) &&
         (!q2 || r.areaName.toLowerCase().includes(q2)) &&
         (!q3 || r.lineName.toLowerCase().includes(q3)) &&
         (!q4 || r.sensorId.toLowerCase().includes(q4)) &&
-        (!q5 || r.deviceName.toLowerCase().includes(q5))
+        (!q5 || installNames.includes(q5) || r.deviceName.toLowerCase().includes(q5))
       );
     });
   }, [rows, qFacilityName, qAreaName, qLineName, qSensorId, qDeviceName]);
@@ -713,13 +773,12 @@ function onBulkFileChange(e: React.ChangeEvent<HTMLInputElement>) {
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<SensorRow | null>(null);
 
-  // basic info order: 工場名, エリア名 / ライン名, 型番 / センサーID, 機器名称
+  // basic info order: 工場名, エリア名 / ライン名, 型番 / センサーID
   const [mFacilityName, setMFacilityName] = useState("");
   const [mAreaName, setMAreaName] = useState("");
   const [mLineName, setMLineName] = useState("");
   const [mModelId, setMModelId] = useState("");
   const [mSensorId, setMSensorId] = useState("");
-  const [mDeviceName, setMDeviceName] = useState("");
 
   const [mMeasurementMode, setMMeasurementMode] = useState<MeasurementMode>("DETAIL");
   const [mFrequency, setMFrequency] = useState<Frequency>("50Hz");
@@ -741,7 +800,6 @@ function onBulkFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     setMLineName("");
     setMModelId("");
     setMSensorId("");
-    setMDeviceName("");
     setMMeasurementMode("DETAIL");
     setMFrequency("50Hz");
 
@@ -765,7 +823,6 @@ function onBulkFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     setMLineName(row.lineName);
     setMModelId(row.modelId);
     setMSensorId(row.sensorId);
-    setMDeviceName(row.deviceName);
     setMMeasurementMode(row.measurementMode);
     setMFrequency(row.frequency);
 
@@ -852,14 +909,18 @@ function onBulkFileChange(e: React.ChangeEvent<HTMLInputElement>) {
   }
 
   async function onSave() {
-    const required = [
+    const required: Array<[string, string]> = [
       ["工場名", mFacilityName],
       ["エリア名", mAreaName],
       ["ライン名", mLineName],
       ["型番", mModelId],
       ["センサーID", mSensorId],
-      ["機器名称", mDeviceName],
-    ] as const;
+    ];
+    // 設置場所名は「電源相選択有効=true」の回路のみ必須
+    if (a.phaseEnabled) required.push(["回路A 設置場所名", a.installationName]);
+    if (b.phaseEnabled) required.push(["回路B 設置場所名", b.installationName]);
+    if (c.phaseEnabled) required.push(["回路C 設置場所名", c.installationName]);
+    if (d.phaseEnabled) required.push(["回路D 設置場所名", d.installationName]);
 
     const missing = required.filter(([, v]) => !v.trim()).map(([k]) => k);
     if (missing.length) {
@@ -898,7 +959,8 @@ function onBulkFileChange(e: React.ChangeEvent<HTMLInputElement>) {
       lineName: mLineName.trim(),
       modelId: mModelId.trim(),
       sensorId: mSensorId.trim(),
-      deviceName: mDeviceName.trim(),
+      // 互換のため代表値を残す（UI上は回路ごとの設置場所名を使用）
+      deviceName: aFixed.installationName.trim(),
       measurementMode: mMeasurementMode,
       frequency: mFrequency,
       updatedAt: nowLike(),
@@ -935,12 +997,16 @@ try {
 
   return (
     <div className="smPage">
-      <h1 className="smH1">センサー設定管理</h1>
+      <h1 className="smH1">【稼働中】センサーマスタ管理</h1>
 
       <section className="smCard">
         <div className="smCardTitleRow">
           <div className="smCardTitle">検索</div>
-          <div className="smCardHint">{mastersLoaded ? "マスタ取得済（ダミー）" : "マスタ読込中（ダミー）..."}</div>
+          <div className="smCardHint">
+            {mastersLoaded
+              ? `マスタ取得済（工場:${facilities.length} / エリア:${areas.length} / ライン:${lines.length}）`
+              : "マスタ読込中..."}
+          </div>
         </div>
 
         <div className="smFiltersGrid3">
@@ -999,18 +1065,18 @@ try {
             <input value={qSensorId} onChange={(e) => setQSensorId(e.target.value)} placeholder="例：SENSOR-0001" />
           </div>
           <div className="smField">
-            <label>機器名称（deviceName）</label>
-            <input value={qDeviceName} onChange={(e) => setQDeviceName(e.target.value)} placeholder="例：プレス機①" />
+            <label>設置場所名（A/B/C/D）</label>
+            <input value={qDeviceName} onChange={(e) => setQDeviceName(e.target.value)} placeholder="例：Aライン主盤" />
           </div>
         </div>
 
         {/* 添付2枚目のように右寄せ */}
         <div className="smFiltersActions">
-          <button className="smBtn smBtnGhost" type="button" onClick={onClear}>
+          <button className="smBtn smBtnSecondary" type="button" onClick={onClear}>
             クリア
           </button>
           <button className="smBtn smBtnPrimary" type="button" onClick={onSearch}>
-            再検索
+            検索
           </button>
         </div>
       </section>
@@ -1019,21 +1085,13 @@ try {
         <button className="smBtn smBtnSecondary" type="button" onClick={onExportCsv}>
           CSV出力
         </button>
-        <button className="smBtn smBtnSecondary" type="button" onClick={onBulkClick}>
+        <button className="smBtn smBtnPrimary" type="button" onClick={onBulkClick}>
           CSV一括登録
         </button>
         <button className="smBtn smBtnPrimary" type="button" onClick={openNew}>
           ＋ 新規登録
         </button>
       </div>
-
-      <input
-        ref={bulkFileRef}
-        type="file"
-        accept=".csv,text/csv"
-        style={{ display: "none" }}
-        onChange={onBulkFileChange}
-      />
 
       <section>
         <h2 className="smSectionTitle">一覧</h2>
@@ -1046,7 +1104,7 @@ try {
                 <th>ライン</th>
                 <th>型番</th>
                 <th>sensorId</th>
-                <th>機器名称</th>
+                <th>設置場所名（A/B/C/D）</th>
                 <th>測定方式</th>
                 <th>周波数</th>
                 <th>更新日時</th>
@@ -1068,7 +1126,9 @@ try {
                     <td>{r.lineName}</td>
                     <td>{r.modelId}</td>
                     <td>{r.sensorId}</td>
-                    <td>{r.deviceName}</td>
+                    <td>
+                      A:{r.circuits.A.installationName || "-"} / B:{r.circuits.B.installationName || "-"} / C:{r.circuits.C.installationName || "-"} / D:{r.circuits.D.installationName || "-"}
+                    </td>
                     <td>{r.measurementMode}</td>
                     <td>{r.frequency}</td>
                     <td>{r.updatedAt}</td>
@@ -1090,13 +1150,7 @@ try {
         </div>
       </section>
 
-      {modalOpen && (
-        <div className="smModalBackdrop" onMouseDown={(e) => e.target === e.currentTarget && setModalOpen(false)}>
-          <div className="smModal" role="dialog" aria-modal="true" onMouseDown={(e) => e.stopPropagation()}>
-            <div className="smModalHeader">
-              <h3 className="smModalTitle">センサー登録／編集</h3>
-            </div>
-
+      <Modal open={modalOpen} title="センサー登録／編集" onClose={() => setModalOpen(false)}>
             <div className="smModalBody">
               <div className="smFormGrid3">
                 <div className="smField smCombo">
@@ -1152,12 +1206,6 @@ try {
                   <input value={mSensorId} onChange={(e) => setMSensorId(e.target.value)} placeholder="例：SENSOR-0001" />
                 </div>
 
-                <div className="smField">
-                  <label>
-                    機器名称（deviceName）<span className="smReq">*</span>
-                  </label>
-                  <input value={mDeviceName} onChange={(e) => setMDeviceName(e.target.value)} placeholder="例：射出成型" />
-                </div>
               </div>
 
               <hr className="smDivider" />
@@ -1226,7 +1274,58 @@ try {
                 キャンセル
               </button>
               <button className="smBtn smBtnPrimary" type="button" onClick={onSave}>
-                登録（ダミー）
+                {editing ? "更新" : "登録"}
+              </button>
+            </div>
+      </Modal>
+
+      {csvModalOpen && (
+        <div className="smModalBackdrop" onMouseDown={(e) => e.target === e.currentTarget && setCsvModalOpen(false)}>
+          <div className="smModal" role="dialog" aria-modal="true" onMouseDown={(e) => e.stopPropagation()}>
+            <div className="smModalHeader">
+              <h3 className="smModalTitle">CSV一括登録</h3>
+            </div>
+            <div className="smModalBody">
+              <div className="smField">
+                <label>CSVファイル</label>
+                <input
+                  type="file"
+                  accept=".csv,text/csv"
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    try {
+                      const text = await file.text();
+                      setCsvText(text);
+                      setCsvError("");
+                    } catch {
+                      setCsvError("CSVファイルの読み込みに失敗しました。");
+                    }
+                  }}
+                />
+              </div>
+              <div className="smField">
+                <label>CSVテキスト</label>
+                <div className="smCsvHelp" style={{ marginBottom: 8 }}>
+                  ヘッダー: <code>{BULK_HEADERS.join(",")}</code>
+                </div>
+                <textarea
+                  className="smCsvText"
+                  value={csvText}
+                  onChange={(e) => {
+                    setCsvText(e.target.value);
+                    setCsvError("");
+                  }}
+                />
+              </div>
+              {csvError ? <div className="smError">{csvError}</div> : null}
+            </div>
+            <div className="smModalActions">
+              <button className="smBtn smBtnSecondary" type="button" onClick={() => setCsvModalOpen(false)}>
+                キャンセル
+              </button>
+              <button className="smBtn smBtnPrimary" type="button" onClick={() => applyBulkText(csvText)}>
+                一括追加実行
               </button>
             </div>
           </div>
@@ -1286,6 +1385,30 @@ function CircuitPairBlock(props: {
           <div>項目</div>
           <div>{leftLabel}</div>
           <div>{rightLabel}</div>
+        </div>
+
+        <div className="smPairTableRow">
+          <div className="smPairLabel">
+            設置場所名<span className="smReq">*</span>
+          </div>
+          <div>
+            <input
+              value={left.installationName}
+              onChange={(e) =>
+                setLeft((p) => ({ ...p, installationName: e.target.value }))
+              }
+              placeholder={`${leftLabel}の設置場所名`}
+            />
+          </div>
+          <div>
+            <input
+              value={right.installationName}
+              onChange={(e) =>
+                setRight((p) => ({ ...p, installationName: e.target.value }))
+              }
+              placeholder={`${rightLabel}の設置場所名`}
+            />
+          </div>
         </div>
 
         <div className="smPairTableRow">

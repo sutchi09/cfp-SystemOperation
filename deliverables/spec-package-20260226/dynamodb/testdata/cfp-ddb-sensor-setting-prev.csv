@@ -1,0 +1,2 @@
+﻿facilityId,facilitySensorId,sensorId,modelId,sensorCode,measurementMode,frequency,isActive,version,releaseId,updatedAt,updatedBy,source,schemaVersion
+matsuo_1,matsuo_1#SENSOR-0001,SENSOR-0001,EM-B01T,250900108,DETAIL,50Hz,true,2,REL#20260220-01,2026-02-20T09:00:00Z,web-admin,web,1

@@ -1,0 +1,1270 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>マスタ管理（工場・エリア・ライン）デモ</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --panel:#0f1a33;
+      --panel2:#111f3d;
+      --text:#e9f0ff;
+      --muted:#a9b7d6;
+      --line:rgba(255,255,255,.08);
+      --accent:#25E352;
+      --brand:#355c9c;
+      --danger:#ff5b6b;
+      --warn:#ffcc66;
+      --shadow:0 12px 30px rgba(0,0,0,.35);
+      --radius:16px;
+      --radius2:22px;
+      --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", Arial, sans-serif;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:var(--font);
+      background: radial-gradient(1200px 700px at 20% 10%, rgba(53,92,156,.45), transparent 55%),
+                  radial-gradient(900px 600px at 80% 20%, rgba(37,227,82,.18), transparent 55%),
+                  var(--bg);
+      color:var(--text);
+    }
+    a{color:inherit}
+    .app{
+      max-width:1200px;
+      margin: 22px auto;
+      padding: 0 14px 22px;
+    }
+    header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      padding:14px 14px;
+      border:1px solid var(--line);
+      background:linear-gradient(180deg, rgba(17,31,61,.92), rgba(15,26,51,.92));
+      border-radius:var(--radius2);
+      box-shadow:var(--shadow);
+      position:sticky;
+      top:12px;
+      z-index:2;
+      backdrop-filter: blur(6px);
+    }
+    .title{
+      display:flex; align-items:center; gap:12px;
+      min-width:260px;
+    }
+    .badge{
+      width:44px; height:44px;
+      border-radius:14px;
+      background: linear-gradient(135deg, rgba(37,227,82,.95), rgba(53,92,156,.95));
+      display:grid; place-items:center;
+      box-shadow:0 12px 24px rgba(0,0,0,.3);
+      flex:0 0 auto;
+    }
+    .badge svg{opacity:.95}
+    .hgroup h1{margin:0; font-size:16px; letter-spacing:.02em;}
+    .hgroup p{margin:2px 0 0; font-size:12px; color:var(--muted);}
+    .help{
+      display:flex; align-items:center; gap:10px;
+      color:var(--muted);
+      font-size:12px;
+      white-space:nowrap;
+    }
+    .help .dot{
+      width:8px;height:8px;border-radius:99px;background:var(--accent);
+      box-shadow:0 0 0 4px rgba(37,227,82,.15);
+    }
+
+    .layout{
+      margin-top:14px;
+      display:grid;
+      grid-template-columns: 360px 1fr;
+      gap:14px;
+    }
+    @media (max-width: 980px){
+      .layout{grid-template-columns: 1fr; }
+      header{position:relative; top:0;}
+    }
+
+    .card{
+      border:1px solid var(--line);
+      background:linear-gradient(180deg, rgba(17,31,61,.92), rgba(15,26,51,.92));
+      border-radius:var(--radius2);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+    .card h2{
+      font-size:14px;
+      margin:0;
+      padding:14px 14px 10px;
+      border-bottom:1px solid var(--line);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .subtle{
+      font-size:12px;color:var(--muted);
+      font-weight:500;
+    }
+
+    /* Search bar */
+    .searchWrap{
+      padding:14px;
+      display:grid;
+      grid-template-columns: 1.2fr .7fr .7fr auto;
+      gap:10px;
+      align-items:end;
+      border-bottom:1px solid var(--line);
+      background:linear-gradient(180deg, rgba(15,26,51,.7), rgba(15,26,51,.0));
+    }
+    @media (max-width: 980px){
+      .searchWrap{
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    label{
+      display:block;
+      font-size:12px;
+      color:var(--muted);
+      margin:0 0 6px;
+    }
+    input[type="text"], select{
+      width:100%;
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px solid var(--line);
+      background: rgba(0,0,0,.18);
+      color:var(--text);
+      outline:none;
+    }
+    input::placeholder{color:rgba(233,240,255,.35)}
+    .btnRow{
+      display:flex;
+      gap:8px;
+      justify-content:flex-end;
+      flex-wrap:wrap;
+    }
+    button{
+      cursor:pointer;
+      border:1px solid var(--line);
+      background: rgba(0,0,0,.18);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius:14px;
+      font-weight:700;
+      font-size:12px;
+      transition: transform .04s ease, border-color .15s ease, background .15s ease;
+      user-select:none;
+    }
+    button:active{transform:scale(.99)}
+    .primary{
+      border-color: rgba(37,227,82,.45);
+      background: rgba(37,227,82,.12);
+    }
+    .danger{
+      border-color: rgba(255,91,107,.5);
+      background: rgba(255,91,107,.12);
+    }
+    .ghost{
+      background: transparent;
+    }
+    .mini{padding:8px 10px; border-radius:12px}
+    .rightTools{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+      padding:12px 14px;
+      border-bottom:1px solid var(--line);
+    }
+
+    /* Tree */
+    .treeWrap{padding:12px 14px 14px;}
+    .treeHint{
+      font-size:12px; color:var(--muted);
+      margin:0 0 10px;
+      line-height:1.5;
+    }
+    .tree{
+      border:1px solid var(--line);
+      border-radius:18px;
+      overflow:hidden;
+      background: rgba(0,0,0,.16);
+    }
+    .treeItem{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding:12px 12px;
+      border-top:1px solid var(--line);
+      cursor:pointer;
+    }
+    .treeItem:first-child{border-top:none;}
+    .treeItem:hover{background: rgba(255,255,255,.03);}
+    .treeItem.active{
+      background: rgba(53,92,156,.25);
+      outline: 1px solid rgba(53,92,156,.35);
+    }
+    .treeItem .pill{
+      font-size:11px;
+      padding:4px 8px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      color:var(--muted);
+      flex:0 0 auto;
+    }
+    .treeItem .name{font-weight:800;}
+    .treeItem .meta{font-size:12px;color:var(--muted)}
+    .indent1{padding-left:26px;}
+    .indent2{padding-left:46px;}
+    .status{
+      margin-left:auto;
+      font-size:11px;
+      padding:4px 8px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      color:var(--muted);
+    }
+    .status.on{border-color: rgba(37,227,82,.35); color: rgba(37,227,82,.9); background: rgba(37,227,82,.08);}
+    .status.off{border-color: rgba(255,91,107,.35); color: rgba(255,91,107,.9); background: rgba(255,91,107,.08);}
+
+    /* Table */
+    .tableWrap{padding: 0 14px 14px;}
+    table{
+      width:100%;
+      border-collapse:separate;
+      border-spacing:0;
+      overflow:hidden;
+      border:1px solid var(--line);
+      border-radius:18px;
+      background: rgba(0,0,0,.16);
+    }
+    thead th{
+      text-align:left;
+      font-size:12px;
+      color:var(--muted);
+      padding:12px 12px;
+      border-bottom:1px solid var(--line);
+      background: rgba(0,0,0,.10);
+      position:sticky;
+      top:0;
+      z-index:1;
+    }
+    tbody td{
+      padding:12px 12px;
+      border-bottom:1px solid var(--line);
+      vertical-align:top;
+      font-size:13px;
+    }
+    tbody tr:hover{background: rgba(255,255,255,.03);}
+    tbody tr:last-child td{border-bottom:none;}
+    .muted{color:var(--muted); font-size:12px;}
+    .nowrap{white-space:nowrap}
+    .actions{
+      display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;
+    }
+
+    /* Footer summary */
+    .summary{
+      padding: 12px 14px 14px;
+      color:var(--muted);
+      font-size:12px;
+      border-top:1px solid var(--line);
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:space-between;
+    }
+    .chips{display:flex; gap:8px; flex-wrap:wrap; align-items:center;}
+    .chip{
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background: rgba(0,0,0,.12);
+    }
+
+    /* Modal */
+    .modalBack{
+      position:fixed; inset:0;
+      background: rgba(0,0,0,.55);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding:16px;
+      z-index:50;
+    }
+    .modal{
+      width:min(720px, 100%);
+      border:1px solid var(--line);
+      background: linear-gradient(180deg, rgba(17,31,61,.98), rgba(15,26,51,.98));
+      border-radius:22px;
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+    .modal header{
+      position:relative;
+      top:0;
+      border:none;
+      border-radius:0;
+      box-shadow:none;
+      border-bottom:1px solid var(--line);
+      padding:14px 14px;
+      background: rgba(0,0,0,.10);
+    }
+    .modal header .hgroup p{margin-top:4px}
+    .modalBody{
+      padding:14px;
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+    }
+    @media (max-width: 720px){
+      .modalBody{grid-template-columns: 1fr;}
+    }
+    .modalFooter{
+      padding:14px;
+      border-top:1px solid var(--line);
+      display:flex;
+      justify-content:flex-end;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+    .noteBox{
+      margin: 12px 14px 0;
+      padding:10px 12px;
+      border-radius:16px;
+      border:1px dashed rgba(255,255,255,.18);
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.55;
+      background: rgba(0,0,0,.10);
+    }
+    .toast{
+      position: fixed;
+      right: 14px;
+      bottom: 14px;
+      z-index: 80;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      pointer-events:none;
+    }
+    .toastItem{
+      pointer-events:none;
+      border:1px solid var(--line);
+      background: rgba(17,31,61,.95);
+      padding:10px 12px;
+      border-radius:16px;
+      box-shadow:var(--shadow);
+      font-size:12px;
+      color:var(--text);
+      max-width: 420px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <header>
+      <div class="title">
+        <div class="badge" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M4 19V9a2 2 0 0 1 2-2h3V5h6v2h3a2 2 0 0 1 2 2v10" stroke="white" stroke-width="2" stroke-linecap="round"/>
+            <path d="M8 19v-6h8v6" stroke="white" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="hgroup">
+          <h1>マスタ管理（工場 / エリア / ライン）</h1>
+          <p>センサー管理の前段：工場構造を分かりやすく登録・検索・一覧化</p>
+        </div>
+      </div>
+
+      <div class="help">
+        <span class="dot"></span>
+        <span>左のツリーをクリックすると、右の一覧が自動で絞り込まれます</span>
+      </div>
+    </header>
+
+    <div class="layout">
+      <!-- Left: Tree -->
+      <section class="card">
+        <h2>
+          <span>工場構造（ツリー）</span>
+          <span class="subtle" id="treeCount">—</span>
+        </h2>
+        <div class="treeWrap">
+          <p class="treeHint">
+            迷わないように<strong>階層で表示</strong>しています。<br/>
+            右側の「新規追加」から登録した内容も、ここに反映されます。
+          </p>
+          <div class="tree" id="tree"></div>
+          <div class="noteBox">
+            💡運用イメージ：<br/>
+            ① まず工場を登録 → ② 工場にエリアを追加 → ③ エリアにラインを追加 → ④ センサー管理画面で「ライン」に紐付ける
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: List -->
+      <section class="card">
+        <h2>
+          <span>マスタ一覧</span>
+          <span class="subtle" id="scopeLabel">表示対象：すべて</span>
+        </h2>
+
+        <div class="searchWrap">
+          <div>
+            <label>検索（名称 / コード / メモ）</label>
+            <input id="q" type="text" placeholder="例）東日本、A-01、検査、夜勤…" />
+          </div>
+          <div>
+            <label>種別</label>
+            <select id="type">
+              <option value="all">すべて</option>
+              <option value="factory">工場</option>
+              <option value="area">エリア</option>
+              <option value="line">ライン</option>
+            </select>
+          </div>
+          <div>
+            <label>状態</label>
+            <select id="status">
+              <option value="all">すべて</option>
+              <option value="on">稼働</option>
+              <option value="off">停止</option>
+            </select>
+          </div>
+          <div class="btnRow">
+            <button class="primary" id="btnSearch">検索</button>
+            <button id="btnClear">クリア</button>
+          </div>
+        </div>
+
+        <div class="rightTools">
+          <button class="ghost" id="btnExport">CSV出力（デモ）</button>
+          <button class="ghost" id="btnBulk">CSV一括登録（デモ）</button>
+          <button class="primary" id="btnAdd">新規追加</button>
+        </div>
+
+        <div class="tableWrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="nowrap">種別</th>
+                <th>名称</th>
+                <th class="nowrap">コード</th>
+                <th>所属（工場 / エリア）</th>
+                <th class="nowrap">状態</th>
+                <th>メモ</th>
+                <th class="nowrap" style="text-align:right;">操作</th>
+              </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="summary">
+          <div class="chips" id="chips"></div>
+          <div id="resultCount">—</div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Modal -->
+    <div class="modalBack" id="modalBack" role="dialog" aria-modal="true">
+      <div class="modal">
+        <header>
+          <div class="title" style="padding:0;">
+            <div class="badge" aria-hidden="true" style="width:40px;height:40px;border-radius:14px;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M12 5v14M5 12h14" stroke="white" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="hgroup">
+              <h1 id="modalTitle" style="font-size:15px;">新規追加</h1>
+              <p id="modalSub" style="font-size:12px;">必要最低限の入力で登録できます</p>
+            </div>
+          </div>
+          <button class="mini" id="btnClose">閉じる</button>
+        </header>
+
+        <div class="modalBody">
+          <div>
+            <label>種別（工場 / エリア / ライン）</label>
+            <select id="mType">
+              <option value="factory">工場</option>
+              <option value="area">エリア</option>
+              <option value="line">ライン</option>
+            </select>
+          </div>
+          <div>
+            <label>状態</label>
+            <select id="mStatus">
+              <option value="on">稼働</option>
+              <option value="off">停止</option>
+            </select>
+          </div>
+
+          <div>
+            <label>名称（必須）</label>
+            <input id="mName" type="text" placeholder="例）東日本第1工場 / 塗装エリア / 組立ラインA" />
+          </div>
+          <div>
+            <label>コード（任意）</label>
+            <input id="mCode" type="text" placeholder="例）F-001 / A-PAINT / L-ASSEMBLY-A" />
+          </div>
+
+          <div>
+            <label>所属工場（エリア/ラインのみ）</label>
+            <select id="mFactory"></select>
+          </div>
+          <div>
+            <label>所属エリア（ラインのみ）</label>
+            <select id="mArea"></select>
+          </div>
+
+          <div style="grid-column: 1 / -1;">
+            <label>メモ（任意）</label>
+            <input id="mNote" type="text" placeholder="例）夜勤あり / 温湿度センサー設置 / 24時間稼働 など" />
+          </div>
+        </div>
+
+        <div class="modalFooter">
+          <button id="btnDelete" class="danger" style="display:none;">削除</button>
+          <button id="btnSave" class="primary">保存</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script>
+    // =========================
+    // Demo data
+    // =========================
+    const db = {
+      factories: [
+        { id:"F001", name:"東日本第1工場", code:"F-001", status:"on",  note:"本社管轄 / 24時間稼働" },
+        { id:"F002", name:"西日本第2工場", code:"F-002", status:"on",  note:"大型設備あり" },
+        { id:"F003", name:"試作センター",   code:"F-003", status:"off", note:"現在停止（設備更新中）" },
+      ],
+      areas: [
+        { id:"A101", factoryId:"F001", name:"原料受入エリア", code:"A-IN",     status:"on",  note:"入荷・検品" },
+        { id:"A102", factoryId:"F001", name:"組立エリア",     code:"A-ASM",    status:"on",  note:"ライン多数" },
+        { id:"A103", factoryId:"F001", name:"検査エリア",     code:"A-QC",     status:"on",  note:"温湿度に注意" },
+
+        { id:"A201", factoryId:"F002", name:"塗装エリア",     code:"A-PAINT",  status:"on",  note:"VOC管理" },
+        { id:"A202", factoryId:"F002", name:"出荷エリア",     code:"A-SHIP",   status:"on",  note:"ピーク時混雑" },
+
+        { id:"A301", factoryId:"F003", name:"試作エリア",     code:"A-RND",    status:"off", note:"停止中" },
+      ],
+      lines: [
+        { id:"L1001", areaId:"A102", factoryId:"F001", name:"組立ラインA", code:"L-ASM-A", status:"on",  note:"主要ライン" },
+        { id:"L1002", areaId:"A102", factoryId:"F001", name:"組立ラインB", code:"L-ASM-B", status:"on",  note:"夜勤あり" },
+        { id:"L1003", areaId:"A103", factoryId:"F001", name:"外観検査ライン", code:"L-QC-VIS", status:"on", note:"カメラ設置" },
+
+        { id:"L2001", areaId:"A201", factoryId:"F002", name:"塗装ライン1", code:"L-P-1", status:"on", note:"乾燥工程あり" },
+        { id:"L2002", areaId:"A202", factoryId:"F002", name:"梱包ライン",   code:"L-PACK", status:"on", note:"出荷直前" },
+
+        { id:"L3001", areaId:"A301", factoryId:"F003", name:"試作ライン",   code:"L-RND", status:"off", note:"停止中" },
+      ]
+    };
+
+    // =========================
+    // State
+    // =========================
+    const state = {
+      scope: { type:"all", id:null }, // selected tree item
+      filters: { q:"", type:"all", status:"all" },
+      edit: null, // {type,id}
+    };
+
+    // =========================
+    // Helpers
+    // =========================
+    const $ = (id)=>document.getElementById(id);
+
+    function toast(msg){
+      const wrap = $("toast");
+      const el = document.createElement("div");
+      el.className = "toastItem";
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(()=>{ el.style.opacity="0"; el.style.transform="translateY(6px)"; }, 1700);
+      setTimeout(()=>{ el.remove(); }, 2300);
+    }
+
+    function typeLabel(t){
+      return t==="factory" ? "工場" : t==="area" ? "エリア" : "ライン";
+    }
+    function statusLabel(s){ return s==="on" ? "稼働" : "停止"; }
+
+    function getFactoryName(factoryId){
+      const f = db.factories.find(x=>x.id===factoryId);
+      return f ? f.name : "-";
+    }
+    function getAreaName(areaId){
+      const a = db.areas.find(x=>x.id===areaId);
+      return a ? a.name : "-";
+    }
+
+    function allRows(){
+      const rows = [];
+      db.factories.forEach(f=> rows.push({ type:"factory", ...f }));
+      db.areas.forEach(a=> rows.push({ type:"area", ...a }));
+      db.lines.forEach(l=> rows.push({ type:"line", ...l }));
+      return rows;
+    }
+
+    function applyScope(rows){
+      const {type, id} = state.scope;
+      if(type==="all" || !id) return rows;
+
+      if(type==="factory"){
+        return rows.filter(r=>{
+          if(r.type==="factory") return r.id===id;
+          if(r.type==="area") return r.factoryId===id;
+          if(r.type==="line") return r.factoryId===id;
+          return false;
+        });
+      }
+      if(type==="area"){
+        return rows.filter(r=>{
+          if(r.type==="area") return r.id===id;
+          if(r.type==="line") return r.areaId===id;
+          return false;
+        });
+      }
+      if(type==="line"){
+        return rows.filter(r=> r.type==="line" && r.id===id);
+      }
+      return rows;
+    }
+
+    function applyFilters(rows){
+      const q = (state.filters.q||"").trim().toLowerCase();
+      const t = state.filters.type;
+      const s = state.filters.status;
+
+      return rows.filter(r=>{
+        if(t!=="all" && r.type!==t) return false;
+        if(s!=="all" && r.status!==s) return false;
+        if(q){
+          const blob = [
+            r.name, r.code, r.note,
+            r.type==="area" ? getFactoryName(r.factoryId) : "",
+            r.type==="line" ? getFactoryName(r.factoryId) + " " + getAreaName(r.areaId) : ""
+          ].join(" ").toLowerCase();
+          if(!blob.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    // =========================
+    // Render: Tree
+    // =========================
+    function renderTree(){
+      const tree = $("tree");
+      tree.innerHTML = "";
+
+      const total = db.factories.length + db.areas.length + db.lines.length;
+      $("treeCount").textContent = `登録数：${total}`;
+
+      // All button
+      tree.appendChild(makeTreeItem({
+        id:"ALL", type:"all", indent:0,
+        name:"すべて表示", meta:"全工場・全エリア・全ライン",
+        status:"on", statusText:""
+      }));
+
+      db.factories.forEach(f=>{
+        tree.appendChild(makeTreeItem({
+          id:f.id, type:"factory", indent:0,
+          name:f.name, meta:`工場コード：${f.code || "-"}`,
+          status:f.status
+        }));
+
+        const areas = db.areas.filter(a=>a.factoryId===f.id);
+        areas.forEach(a=>{
+          tree.appendChild(makeTreeItem({
+            id:a.id, type:"area", indent:1,
+            name:a.name, meta:`エリアコード：${a.code || "-"} / ${f.name}`,
+            status:a.status
+          }));
+
+          const lines = db.lines.filter(l=>l.areaId===a.id);
+          lines.forEach(l=>{
+            tree.appendChild(makeTreeItem({
+              id:l.id, type:"line", indent:2,
+              name:l.name, meta:`ラインコード：${l.code || "-"} / ${a.name}`,
+              status:l.status
+            }));
+          });
+        });
+      });
+
+      // active highlight
+      [...tree.querySelectorAll(".treeItem")].forEach(el=>{
+        const t = el.dataset.type;
+        const id = el.dataset.id;
+        const active = (state.scope.type===t && state.scope.id===id) || (t==="all" && state.scope.type==="all");
+        if(active) el.classList.add("active");
+      });
+    }
+
+    function makeTreeItem({id,type,indent,name,meta,status}){
+      const el = document.createElement("div");
+      el.className = "treeItem " + (indent===1 ? "indent1" : indent===2 ? "indent2" : "");
+      el.dataset.type = type;
+      el.dataset.id = (type==="all" ? null : id);
+
+      const pill = document.createElement("div");
+      pill.className = "pill";
+      pill.textContent = type==="all" ? "全体" : typeLabel(type);
+
+      const main = document.createElement("div");
+      main.style.display="flex";
+      main.style.flexDirection="column";
+      main.style.gap="2px";
+
+      const n = document.createElement("div");
+      n.className = "name";
+      n.textContent = name;
+
+      const m = document.createElement("div");
+      m.className = "meta";
+      m.textContent = meta;
+
+      main.appendChild(n);
+      main.appendChild(m);
+
+      const st = document.createElement("div");
+      st.className = "status " + (status==="on" ? "on" : "off");
+      st.textContent = status==="on" ? "稼働" : "停止";
+
+      el.appendChild(pill);
+      el.appendChild(main);
+      el.appendChild(st);
+
+      el.addEventListener("click", ()=>{
+        if(type==="all"){
+          state.scope = { type:"all", id:null };
+        }else{
+          state.scope = { type, id };
+        }
+        renderAll();
+      });
+
+      return el;
+    }
+
+    // =========================
+    // Render: Table
+    // =========================
+    function renderTable(){
+      const tbody = $("tbody");
+      tbody.innerHTML = "";
+
+      let rows = allRows();
+      rows = applyScope(rows);
+      rows = applyFilters(rows);
+
+      // scope label
+      $("scopeLabel").textContent = scopeText();
+
+      // chips summary
+      $("chips").innerHTML = "";
+      const chips = [
+        { label: `スコープ：${scopeText().replace("表示対象：","")}` },
+        { label: `種別：${state.filters.type==="all" ? "すべて" : typeLabel(state.filters.type)}` },
+        { label: `状態：${state.filters.status==="all" ? "すべて" : statusLabel(state.filters.status)}` },
+      ];
+      if(state.filters.q.trim()) chips.push({ label: `検索：「${state.filters.q.trim()}」` });
+      chips.forEach(c=>{
+        const el = document.createElement("div");
+        el.className = "chip";
+        el.textContent = c.label;
+        $("chips").appendChild(el);
+      });
+
+      $("resultCount").textContent = `検索結果：${rows.length} 件`;
+
+      if(rows.length===0){
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 7;
+        td.style.padding = "16px 12px";
+        td.innerHTML = `<div style="font-weight:800;margin-bottom:4px;">該当データがありません</div>
+                        <div class="muted">検索条件を変えるか、クリアしてみてください。</div>`;
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+        return;
+      }
+
+      rows.forEach(r=>{
+        const tr = document.createElement("tr");
+
+        // type
+        tr.appendChild(tdText(typeLabel(r.type), "nowrap"));
+
+        // name
+        const tdName = document.createElement("td");
+        tdName.innerHTML = `<div style="font-weight:900">${escapeHtml(r.name)}</div>
+                            <div class="muted">ID: ${escapeHtml(r.id)}</div>`;
+        tr.appendChild(tdName);
+
+        // code
+        tr.appendChild(tdText(r.code || "-", "nowrap"));
+
+        // belongs
+        const belongs = (()=>{
+          if(r.type==="factory") return "-";
+          if(r.type==="area") return `${getFactoryName(r.factoryId)}`;
+          if(r.type==="line") return `${getFactoryName(r.factoryId)} / ${getAreaName(r.areaId)}`;
+          return "-";
+        })();
+        tr.appendChild(tdText(belongs));
+
+        // status
+        const tdSt = document.createElement("td");
+        tdSt.className = "nowrap";
+        tdSt.innerHTML = `<span class="status ${r.status==="on"?"on":"off"}" style="margin-left:0;display:inline-block;">
+          ${r.status==="on"?"稼働":"停止"}
+        </span>`;
+        tr.appendChild(tdSt);
+
+        // note
+        tr.appendChild(tdText(r.note || "-", ""));
+
+        // actions
+        const tdAct = document.createElement("td");
+        tdAct.style.textAlign = "right";
+        const wrap = document.createElement("div");
+        wrap.className = "actions";
+
+        const btnEdit = document.createElement("button");
+        btnEdit.className = "mini";
+        btnEdit.textContent = "編集";
+        btnEdit.addEventListener("click", ()=> openModal("edit", r.type, r.id));
+
+        const btnDel = document.createElement("button");
+        btnDel.className = "mini danger";
+        btnDel.textContent = "削除";
+        btnDel.addEventListener("click", ()=> openModal("delete", r.type, r.id));
+
+        wrap.appendChild(btnEdit);
+        wrap.appendChild(btnDel);
+        tdAct.appendChild(wrap);
+        tr.appendChild(tdAct);
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    function tdText(text, cls=""){
+      const td = document.createElement("td");
+      td.textContent = text;
+      if(cls) td.className = cls;
+      return td;
+    }
+
+    function scopeText(){
+      const s = state.scope;
+      if(s.type==="all" || !s.id) return "表示対象：すべて";
+      if(s.type==="factory"){
+        const f = db.factories.find(x=>x.id===s.id);
+        return `表示対象：工場「${f?f.name:s.id}」配下`;
+      }
+      if(s.type==="area"){
+        const a = db.areas.find(x=>x.id===s.id);
+        return `表示対象：エリア「${a?a.name:s.id}」配下`;
+      }
+      if(s.type==="line"){
+        const l = db.lines.find(x=>x.id===s.id);
+        return `表示対象：ライン「${l?l.name:s.id}」`;
+      }
+      return "表示対象：すべて";
+    }
+
+    function escapeHtml(str){
+      return (str??"").toString()
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
+    }
+
+    // =========================
+    // Modal logic
+    // =========================
+    function openModal(mode, type=null, id=null){
+      state.edit = (mode==="edit"||mode==="delete") ? {mode,type,id} : {mode:"add",type:null,id:null};
+
+      const isEdit = mode==="edit" || mode==="delete";
+      const isDelete = mode==="delete";
+
+      $("modalTitle").textContent = isEdit ? "編集" : "新規追加";
+      $("modalSub").textContent = isDelete
+        ? "削除の前に内容を確認してください（保存は行いません）"
+        : "必要最低限の入力で登録できます（所属は自動で候補が出ます）";
+
+      $("btnDelete").style.display = isEdit ? "inline-block" : "none";
+      $("btnDelete").textContent = isDelete ? "この内容を削除" : "削除";
+
+      // fill dropdowns
+      fillFactoryOptions();
+      fillAreaOptions();
+
+      if(!isEdit){
+        // defaults
+        $("mType").value = guessAddTypeByScope();
+        $("mStatus").value = "on";
+        $("mName").value = "";
+        $("mCode").value = "";
+        $("mNote").value = "";
+        // preselect belongs
+        preselectBelongsForAdd();
+      }else{
+        const r = findRow(type,id);
+        $("mType").value = r.type;
+        $("mStatus").value = r.status;
+        $("mName").value = r.name;
+        $("mCode").value = r.code || "";
+        $("mNote").value = r.note || "";
+        // belongs
+        $("mFactory").value = r.type==="factory" ? "" : (r.factoryId || "");
+        fillAreaOptions();
+        $("mArea").value = r.type==="line" ? (r.areaId || "") : "";
+      }
+
+      syncBelongsEnable();
+      $("modalBack").style.display = "flex";
+    }
+
+    function closeModal(){
+      $("modalBack").style.display = "none";
+      state.edit = null;
+    }
+
+    function findRow(type,id){
+      if(type==="factory") return {type, ...db.factories.find(x=>x.id===id)};
+      if(type==="area") return {type, ...db.areas.find(x=>x.id===id)};
+      if(type==="line") return {type, ...db.lines.find(x=>x.id===id)};
+      throw new Error("not found");
+    }
+
+    function fillFactoryOptions(){
+      const sel = $("mFactory");
+      sel.innerHTML = "";
+      const opt0 = document.createElement("option");
+      opt0.value = "";
+      opt0.textContent = "（未選択）";
+      sel.appendChild(opt0);
+      db.factories.forEach(f=>{
+        const o = document.createElement("option");
+        o.value = f.id;
+        o.textContent = `${f.name} (${f.code||"-"})`;
+        sel.appendChild(o);
+      });
+    }
+
+    function fillAreaOptions(){
+      const sel = $("mArea");
+      const factoryId = $("mFactory").value;
+      sel.innerHTML = "";
+      const opt0 = document.createElement("option");
+      opt0.value = "";
+      opt0.textContent = "（未選択）";
+      sel.appendChild(opt0);
+
+      const areas = db.areas.filter(a=> !factoryId || a.factoryId===factoryId);
+      areas.forEach(a=>{
+        const o = document.createElement("option");
+        o.value = a.id;
+        o.textContent = `${a.name} (${a.code||"-"})`;
+        sel.appendChild(o);
+      });
+    }
+
+    function syncBelongsEnable(){
+      const t = $("mType").value;
+      $("mFactory").disabled = (t==="factory");
+      $("mArea").disabled = (t!=="line");
+
+      // If switching type: clear invalid belongs
+      if(t==="factory"){
+        $("mFactory").value = "";
+        $("mArea").value = "";
+      }
+      if(t==="area"){
+        $("mArea").value = "";
+      }
+    }
+
+    function guessAddTypeByScope(){
+      // If user selected factory in tree -> likely add area
+      if(state.scope.type==="factory") return "area";
+      if(state.scope.type==="area") return "line";
+      return "factory";
+    }
+
+    function preselectBelongsForAdd(){
+      if(state.scope.type==="factory"){
+        $("mFactory").value = state.scope.id;
+        fillAreaOptions();
+      }else if(state.scope.type==="area"){
+        const a = db.areas.find(x=>x.id===state.scope.id);
+        if(a){
+          $("mFactory").value = a.factoryId;
+          fillAreaOptions();
+          $("mArea").value = a.id;
+        }
+      }else if(state.scope.type==="line"){
+        const l = db.lines.find(x=>x.id===state.scope.id);
+        if(l){
+          $("mFactory").value = l.factoryId;
+          fillAreaOptions();
+          $("mArea").value = l.areaId;
+        }
+      }
+      syncBelongsEnable();
+    }
+
+    function saveModal(){
+      const mode = state.edit?.mode || "add";
+      const isEdit = mode==="edit";
+      const t = $("mType").value;
+      const status = $("mStatus").value;
+      const name = $("mName").value.trim();
+      const code = $("mCode").value.trim();
+      const note = $("mNote").value.trim();
+      const factoryId = $("mFactory").value;
+      const areaId = $("mArea").value;
+
+      // validation (simple & friendly)
+      if(!name){
+        toast("名称は必須です（入力してください）");
+        $("mName").focus();
+        return;
+      }
+      if(t==="area" && !factoryId){
+        toast("エリアは「所属工場」が必須です");
+        $("mFactory").focus();
+        return;
+      }
+      if(t==="line" && (!factoryId || !areaId)){
+        toast("ラインは「所属工場」「所属エリア」が必須です");
+        $("mFactory").focus();
+        return;
+      }
+
+      if(isEdit){
+        const {type,id} = state.edit;
+        if(type!==t){
+          // allow changing type in demo, but it is risky in real; here we block for simplicity
+          toast("種別の変更はできません（デモ仕様）");
+          $("mType").value = type;
+          return;
+        }
+        updateRow(type,id,{ status,name,code,note,factoryId,areaId });
+        toast("更新しました");
+      }else{
+        createRow(t,{ status,name,code,note,factoryId,areaId });
+        toast("追加しました");
+      }
+
+      closeModal();
+      renderAll();
+    }
+
+    function createRow(type, payload){
+      if(type==="factory"){
+        const id = "F" + String(Math.floor(Math.random()*900)+100) + String(Date.now()).slice(-2);
+        db.factories.unshift({ id, name:payload.name, code:payload.code, status:payload.status, note:payload.note });
+        // auto scope to new factory
+        state.scope = { type:"factory", id };
+      }
+      if(type==="area"){
+        const id = "A" + String(Math.floor(Math.random()*900)+100) + String(Date.now()).slice(-2);
+        db.areas.unshift({ id, factoryId:payload.factoryId, name:payload.name, code:payload.code, status:payload.status, note:payload.note });
+        state.scope = { type:"factory", id:payload.factoryId };
+      }
+      if(type==="line"){
+        const id = "L" + String(Math.floor(Math.random()*9000)+1000) + String(Date.now()).slice(-1);
+        db.lines.unshift({ id, factoryId:payload.factoryId, areaId:payload.areaId, name:payload.name, code:payload.code, status:payload.status, note:payload.note });
+        state.scope = { type:"area", id:payload.areaId };
+      }
+    }
+
+    function updateRow(type,id, payload){
+      if(type==="factory"){
+        const i = db.factories.findIndex(x=>x.id===id);
+        if(i>=0){
+          db.factories[i] = { ...db.factories[i], name:payload.name, code:payload.code, status:payload.status, note:payload.note };
+        }
+      }
+      if(type==="area"){
+        const i = db.areas.findIndex(x=>x.id===id);
+        if(i>=0){
+          // Keep belongs stable in real; demo allows changing factory if provided
+          db.areas[i] = { ...db.areas[i], factoryId:payload.factoryId || db.areas[i].factoryId, name:payload.name, code:payload.code, status:payload.status, note:payload.note };
+          // ensure lines factoryId stays consistent when area factory changes
+          const newF = db.areas[i].factoryId;
+          db.lines.forEach(l=>{
+            if(l.areaId===id) l.factoryId = newF;
+          });
+        }
+      }
+      if(type==="line"){
+        const i = db.lines.findIndex(x=>x.id===id);
+        if(i>=0){
+          db.lines[i] = { ...db.lines[i], factoryId:payload.factoryId || db.lines[i].factoryId, areaId:payload.areaId || db.lines[i].areaId,
+            name:payload.name, code:payload.code, status:payload.status, note:payload.note };
+        }
+      }
+    }
+
+    function deleteRow(type,id){
+      if(type==="factory"){
+        // delete cascade
+        const areasToDelete = db.areas.filter(a=>a.factoryId===id).map(a=>a.id);
+        db.lines = db.lines.filter(l=>l.factoryId!==id);
+        db.areas = db.areas.filter(a=>a.factoryId!==id);
+        db.factories = db.factories.filter(f=>f.id!==id);
+        state.scope = {type:"all", id:null};
+        toast("工場配下（エリア・ライン）も含めて削除しました");
+        return;
+      }
+      if(type==="area"){
+        db.lines = db.lines.filter(l=>l.areaId!==id);
+        const a = db.areas.find(x=>x.id===id);
+        const fId = a?.factoryId;
+        db.areas = db.areas.filter(a=>a.id!==id);
+        state.scope = fId ? {type:"factory", id:fId} : {type:"all", id:null};
+        toast("エリア配下（ライン）も含めて削除しました");
+        return;
+      }
+      if(type==="line"){
+        const l = db.lines.find(x=>x.id===id);
+        const aId = l?.areaId;
+        db.lines = db.lines.filter(l=>l.id!==id);
+        state.scope = aId ? {type:"area", id:aId} : {type:"all", id:null};
+        toast("ラインを削除しました");
+        return;
+      }
+    }
+
+    // =========================
+    // Events
+    // =========================
+    $("btnSearch").addEventListener("click", ()=>{
+      state.filters.q = $("q").value;
+      state.filters.type = $("type").value;
+      state.filters.status = $("status").value;
+      renderAll();
+    });
+
+    $("btnClear").addEventListener("click", ()=>{
+      $("q").value = "";
+      $("type").value = "all";
+      $("status").value = "all";
+      state.filters = { q:"", type:"all", status:"all" };
+      state.scope = { type:"all", id:null };
+      renderAll();
+      toast("検索条件をクリアしました");
+    });
+
+    $("btnAdd").addEventListener("click", ()=> openModal("add"));
+    $("btnClose").addEventListener("click", closeModal);
+    $("modalBack").addEventListener("click", (e)=>{ if(e.target===e.currentTarget) closeModal(); });
+
+    $("mType").addEventListener("change", ()=>{
+      syncBelongsEnable();
+      // when type changes, adjust belongs selections for add
+      if(!state.edit || state.edit.mode==="add"){
+        preselectBelongsForAdd();
+      }
+    });
+    $("mFactory").addEventListener("change", ()=>{
+      fillAreaOptions();
+      if($("mType").value!=="line"){
+        $("mArea").value="";
+      }
+    });
+
+    $("btnSave").addEventListener("click", saveModal);
+
+    $("btnDelete").addEventListener("click", ()=>{
+      if(!state.edit) return;
+      const {type,id} = state.edit;
+      // simple confirm
+      const ok = confirm("本当に削除しますか？（元に戻せません：デモ）");
+      if(!ok) return;
+      deleteRow(type,id);
+      closeModal();
+      renderAll();
+    });
+
+    $("btnExport").addEventListener("click", ()=>{
+      // Demo: export filtered result as CSV file download
+      let rows = allRows();
+      rows = applyScope(rows);
+      rows = applyFilters(rows);
+
+      const header = ["type","id","name","code","factory","area","status","note"];
+      const lines = [header.join(",")];
+
+      rows.forEach(r=>{
+        const factory = (r.type==="factory") ? "" : getFactoryName(r.factoryId);
+        const area = (r.type==="line") ? getAreaName(r.areaId) : "";
+        const cols = [
+          r.type, r.id, r.name, r.code||"",
+          factory, area, r.status, (r.note||"")
+        ].map(v => `"${String(v).replaceAll('"','""')}"`);
+        lines.push(cols.join(","));
+      });
+
+      const blob = new Blob([lines.join("\n")], {type:"text/csv;charset=utf-8"});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "master_export_demo.csv";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+
+      toast("CSV出力しました（デモ）");
+    });
+
+    $("btnBulk").addEventListener("click", ()=>{
+      alert("CSV一括登録はデモ表示です。\n実装時は、テンプレCSVダウンロード＋ドラッグ&ドロップアップロードが分かりやすいです。");
+    });
+
+    // Enter key search
+    $("q").addEventListener("keydown", (e)=>{
+      if(e.key==="Enter"){
+        $("btnSearch").click();
+      }
+    });
+
+    // =========================
+    // Render all
+    // =========================
+    function renderAll(){
+      renderTree();
+      renderTable();
+    }
+
+    // Init
+    renderAll();
+  </script>
+</body>
+</html>

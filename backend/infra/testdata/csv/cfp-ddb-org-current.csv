@@ -1,0 +1,4 @@
+﻿facilityId,entityKey,entityType,entityTypeSortKey,facilityName,parentKey,sortOrder,isActive,remark,releaseId,version,updatedAt,updatedBy,source,schemaVersion,floorId,floorName,lineId,lineName
+matsuo_1,FACILITY#matsuo_1,FACILITY,FACILITY#0000#FACILITY#matsuo_1,松尾工場,ROOT,0,true,本社管轄,REL#20260226-01,1,2026-02-26T09:00:00Z,web-admin,web,1,,,,
+matsuo_1,FLOOR#A-ASM,FLOOR,FLOOR#0010#FLOOR#A-ASM,,FACILITY#matsuo_1,10,true,組立工程,REL#20260226-01,1,2026-02-26T09:00:00Z,web-admin,web,1,A-ASM,組立エリア,,
+matsuo_1,LINE#A-ASM#L-ASM-A,LINE,LINE#0020#LINE#A-ASM#L-ASM-A,,FLOOR#A-ASM,20,true,主力ライン,REL#20260226-01,1,2026-02-26T09:00:00Z,web-admin,web,1,A-ASM,,L-ASM-A,組立ラインA
