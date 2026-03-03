@@ -45,7 +45,9 @@
 | GET | `/files` | JWT | ダウンロード対象ファイル一覧取得 | `FilesIndexIntegration` |
 | GET | `/downloads/file` | JWT | 単体ファイルの署名付きURL取得（`fileId`指定） | `CreateZipIntegration` |
 | POST | `/downloads/create-zip` | JWT | 選択ファイルの ZIP 作成 | `CreateZipIntegration` |
-| POST | `/v1/sensor-configs/current/export` | JWT | スマホ向け Current 設定CSVのPreSigned URL取得 | `MobileCurrentExportIntegration` |
+
+補足:
+- Web/Mobile を分けた最新ルート一覧は `docs/backend/api-route-list.md` を参照。
 
 ## 6. ログイン API 詳細 (`POST /auth/login`)
 ### 6.1 実装配置
@@ -263,28 +265,40 @@
 ### 11.1 方針
 - 1センサーを1行で管理する（回路A/B/C/Dは同一行の `circuits` Map に保持）。
 - A-B / C-D の相関制約は保存時にサーバー側で同時検証する。
-- Current は最新値のみ保持し、1つ前は Prev テーブル、全履歴は S3 スナップショットで保持する。
+- Current は最新値を保持し、`effectiveFrom` で有効開始時刻を管理する。
+- 計画切替時の直前一覧は DynamoDB history に保存する。
+- 期間中の細かい変更履歴は S3（Parquet）へ出力する。
 
 ### 11.2 テーブル
 - Current: `cfp-ddb-sensor-setting-current`
   - PK: `facilityId`
   - SK: `facilitySensorId`（`{facilityId}#{sensorId}`）
-- Prev: `cfp-ddb-sensor-setting-prev`
+- History: `cfp-ddb-sensor-setting-history`
   - PK: `facilityId`
-  - SK: `facilitySensorId`
+  - SK: `historyKey`（`REL#{releaseId}#AT#{switchedAt}#SENSOR#{facilitySensorId}`）
 
 ### 11.3 主要属性（Current）
 - 基本: `facilityId`, `facilityName`, `areaId`, `areaName`, `lineId`, `lineName`, `sensorId`, `modelId`, `sensorCode`, `deviceName`, `measurementMode`, `frequency`, `isActive`
 - 回路: `circuits.A/B/C/D`  
   - `target`, `phaseSelectEnabled`, `powerPhase`, `powerFactor`, `ctConnection`, `equipmentId`, `equipmentName`
-- 監査/制御: `validFrom`, `releaseId`, `version`, `schemaVersion`, `updatedAt`, `updatedBy`, `source`
+- 監査/制御: `effectiveFrom`, `releaseId`, `version`, `schemaVersion`, `updatedAt`, `updatedBy`, `source`
 
-### 11.4 APIへの影響
+### 11.4 設定変更時の履歴ルール
+- APIはアプリ反映時刻 `appliedAt` を受ける。
+- current 更新時:
+  1. 旧currentを取得（`old.effectiveFrom`）
+  2. 旧設定の有効期間を `old.effectiveFrom ~ appliedAt` として履歴イベント化
+  3. 新設定を `effectiveFrom=appliedAt` で current 保存
+  4. 履歴イベントを S3（Parquet）へ非同期出力
+- 計画切替時:
+  - 切替直前current一覧を `sensor-setting-history` へ保存
+
+### 11.5 APIへの影響
 - スマホ向けエクスポート API `POST /v1/sensor-configs/current/export` は新Currentテーブルを参照する。
 - CSVは 1センサー1行で出力し、回路A-Dは列展開する。
 - 詳細設計は以下を参照:
   - `docs/backend/dynamodb-table-design.md`
-  - `docs/backend/mobile-current-export-api.md`
+  - `docs/backend/mobile-data-retrieval-api.md`
 
 ## 12. モバイルデータ取得 API（新設計）
 ### 12.1 対象ルート
@@ -298,3 +312,19 @@
 ### 12.3 参照ドキュメント
 - 文章仕様: `docs/backend/mobile-data-retrieval-api.md`
 - OpenAPI: `docs/backend/mobile-data-retrieval-openapi.yaml`
+- 期間版管理/反映履歴の提案: `docs/backend/master-versioning-proposal.md`
+
+## 13. 期間版管理 API（追加予定）
+### 13.1 Lambda
+- `backend/api/releases/management/lambda_function.py`
+
+### 13.2 想定ルート
+- `GET /v1/releases?facilityId=...`
+- `POST /v1/releases`
+- `POST /v1/releases/{releaseId}/mobile-applied`
+- `POST /v1/sensors/{sensorId}/applied`（または既存更新APIへ `appliedAt` を追加）
+
+### 13.3 目的
+- `cloudConfiguredAt` と `mobileAppliedAt` を同一 release レコードで管理する。
+- 先行 PLANNED 版を最大2件までに制御する。
+- センサー変更時に `appliedAt` を起点とした `effectiveFrom/effectiveTo` 履歴を作る。

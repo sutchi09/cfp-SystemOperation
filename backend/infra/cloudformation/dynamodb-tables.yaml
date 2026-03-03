@@ -1,5 +1,5 @@
 AWSTemplateFormatVersion: '2010-09-09'
-Description: CFP DynamoDB tables for org/sensor current-history-prev-release management
+Description: CFP DynamoDB tables for org/sensor current-history-release management
 
 Parameters:
   TableNameOrgCurrent:
@@ -11,12 +11,18 @@ Parameters:
   TableNameSensorSettingCurrent:
     Type: String
     Default: cfp-ddb-sensor-setting-current
+  # NOTE:
+  # Parameter name is kept for backward compatibility with existing stack updates.
+  # This now points to the sensor history snapshot table.
   TableNameSensorSettingPrev:
     Type: String
-    Default: cfp-ddb-sensor-setting-prev
+    Default: cfp-ddb-sensor-setting-history
   TableNameReleaseMeta:
     Type: String
     Default: cfp-ddb-release-meta
+  TableNameReleaseItems:
+    Type: String
+    Default: cfp-ddb-config-release-items
 
   EnablePointInTimeRecovery:
     Type: String
@@ -169,21 +175,21 @@ Resources:
       AttributeDefinitions:
         - AttributeName: facilityId
           AttributeType: S
-        - AttributeName: facilitySensorId
+        - AttributeName: historyKey
           AttributeType: S
-        - AttributeName: updatedAt
+        - AttributeName: switchedAt
           AttributeType: S
       KeySchema:
         - AttributeName: facilityId
           KeyType: HASH
-        - AttributeName: facilitySensorId
+        - AttributeName: historyKey
           KeyType: RANGE
       GlobalSecondaryIndexes:
-        - IndexName: gsi_prev_by_updated_at
+        - IndexName: gsi_history_switched_at
           KeySchema:
             - AttributeName: facilityId
               KeyType: HASH
-            - AttributeName: updatedAt
+            - AttributeName: switchedAt
               KeyType: RANGE
           Projection:
             ProjectionType: ALL
@@ -198,7 +204,7 @@ Resources:
         - Key: domain
           Value: sensor
         - Key: role
-          Value: prev
+          Value: history
 
   ReleaseMetaTable:
     Type: AWS::DynamoDB::Table
@@ -210,7 +216,9 @@ Resources:
           AttributeType: S
         - AttributeName: releaseId
           AttributeType: S
-        - AttributeName: appliedAt
+        - AttributeName: cloudConfiguredAt
+          AttributeType: S
+        - AttributeName: mobileAppliedAt
           AttributeType: S
         - AttributeName: status
           AttributeType: S
@@ -220,19 +228,27 @@ Resources:
         - AttributeName: releaseId
           KeyType: RANGE
       GlobalSecondaryIndexes:
-        - IndexName: gsi_facility_applied_at
+        - IndexName: gsi_facility_cloud_configured_at
           KeySchema:
             - AttributeName: facilityId
               KeyType: HASH
-            - AttributeName: appliedAt
+            - AttributeName: cloudConfiguredAt
               KeyType: RANGE
           Projection:
             ProjectionType: ALL
-        - IndexName: gsi_status_applied_at
+        - IndexName: gsi_facility_mobile_applied_at
+          KeySchema:
+            - AttributeName: facilityId
+              KeyType: HASH
+            - AttributeName: mobileAppliedAt
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+        - IndexName: gsi_status_cloud_configured_at
           KeySchema:
             - AttributeName: status
               KeyType: HASH
-            - AttributeName: appliedAt
+            - AttributeName: cloudConfiguredAt
               KeyType: RANGE
           Projection:
             ProjectionType: ALL
@@ -249,6 +265,45 @@ Resources:
         - Key: role
           Value: meta
 
+  ReleaseItemsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Ref TableNameReleaseItems
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: facilityId
+          AttributeType: S
+        - AttributeName: releaseItemKey
+          AttributeType: S
+        - AttributeName: releaseId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: facilityId
+          KeyType: HASH
+        - AttributeName: releaseItemKey
+          KeyType: RANGE
+      GlobalSecondaryIndexes:
+        - IndexName: gsi_release_items
+          KeySchema:
+            - AttributeName: releaseId
+              KeyType: HASH
+            - AttributeName: releaseItemKey
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+      SSESpecification:
+        SSEEnabled: true
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: !If [UsePitr, true, false]
+      DeletionProtectionEnabled: !If [UseDeletionProtection, true, false]
+      Tags:
+        - Key: system
+          Value: cfp
+        - Key: domain
+          Value: release
+        - Key: role
+          Value: items
+
 Outputs:
   OrgCurrentTableName:
     Value: !Ref OrgCurrentTable
@@ -256,7 +311,13 @@ Outputs:
     Value: !Ref OrgHistoryTable
   SensorSettingCurrentTableName:
     Value: !Ref SensorSettingCurrentTable
+  SensorSettingHistoryTableName:
+    Value: !Ref SensorSettingPrevTable
+    Description: New logical meaning of the legacy SensorSettingPrev table resource
   SensorSettingPrevTableName:
     Value: !Ref SensorSettingPrevTable
+    Description: Backward-compatible output key (same value as SensorSettingHistoryTableName)
   ReleaseMetaTableName:
     Value: !Ref ReleaseMetaTable
+  ReleaseItemsTableName:
+    Value: !Ref ReleaseItemsTable

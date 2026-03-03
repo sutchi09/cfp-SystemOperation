@@ -1,0 +1,464 @@
+{
+  "tableName": "cfp-ddb-org-current",
+  "items": [
+    {
+      "facilityId": {
+        "S": "test-dev"
+      },
+      "entityKey": {
+        "S": "FACILITY#test-dev"
+      },
+      "entityType": {
+        "S": "FACILITY"
+      },
+      "entityTypeSortKey": {
+        "S": "FACILITY#0000#FACILITY#test-dev"
+      },
+      "facilityName": {
+        "S": "test-dev"
+      },
+      "parentKey": {
+        "S": "ROOT"
+      },
+      "sortOrder": {
+        "N": "0"
+      },
+      "isActive": {
+        "BOOL": true
+      },
+      "remark": {
+        "S": "seed for test-dev"
+      },
+      "releaseId": {
+        "S": "REL#SEED-20260226-TESTDEV"
+      },
+      "version": {
+        "N": "1"
+      },
+      "updatedAt": {
+        "S": "2026-02-26T00:00:00Z"
+      },
+      "updatedBy": {
+        "S": "seed-script"
+      },
+      "source": {
+        "S": "web"
+      },
+      "schemaVersion": {
+        "N": "1"
+      }
+    },
+    {
+      "facilityId": {
+        "S": "test-dev"
+      },
+      "entityKey": {
+        "S": "FLOOR#line01"
+      },
+      "entityType": {
+        "S": "FLOOR"
+      },
+      "entityTypeSortKey": {
+        "S": "FLOOR#0001#FLOOR#line01"
+      },
+      "floorId": {
+        "S": "line01"
+      },
+      "floorName": {
+        "S": "line01"
+      },
+      "parentKey": {
+        "S": "FACILITY#test-dev"
+      },
+      "sortOrder": {
+        "N": "1"
+      },
+      "isActive": {
+        "BOOL": true
+      },
+      "remark": {
+        "S": "seed floor"
+      },
+      "releaseId": {
+        "S": "REL#SEED-20260226-TESTDEV"
+      },
+      "version": {
+        "N": "1"
+      },
+      "updatedAt": {
+        "S": "2026-02-26T00:00:00Z"
+      },
+      "updatedBy": {
+        "S": "seed-script"
+      },
+      "source": {
+        "S": "web"
+      },
+      "schemaVersion": {
+        "N": "1"
+      }
+    },
+    {
+      "facilityId": {
+        "S": "test-dev"
+      },
+      "entityKey": {
+        "S": "LINE#line01#line01"
+      },
+      "entityType": {
+        "S": "LINE"
+      },
+      "entityTypeSortKey": {
+        "S": "LINE#0001#LINE#line01#line01"
+      },
+      "floorId": {
+        "S": "line01"
+      },
+      "lineId": {
+        "S": "line01"
+      },
+      "lineName": {
+        "S": "line01"
+      },
+      "parentKey": {
+        "S": "FLOOR#line01"
+      },
+      "sortOrder": {
+        "N": "1"
+      },
+      "isActive": {
+        "BOOL": true
+      },
+      "remark": {
+        "S": "seed line"
+      },
+      "releaseId": {
+        "S": "REL#SEED-20260226-TESTDEV"
+      },
+      "version": {
+        "N": "1"
+      },
+      "updatedAt": {
+        "S": "2026-02-26T00:00:00Z"
+      },
+      "updatedBy": {
+        "S": "seed-script"
+      },
+      "source": {
+        "S": "web"
+      },
+      "schemaVersion": {
+        "N": "1"
+      }
+    },
+    {
+      "facilityId": {
+        "S": "test-dev"
+      },
+      "entityKey": {
+        "S": "FLOOR#line02"
+      },
+      "entityType": {
+        "S": "FLOOR"
+      },
+      "entityTypeSortKey": {
+        "S": "FLOOR#0002#FLOOR#line02"
+      },
+      "floorId": {
+        "S": "line02"
+      },
+      "floorName": {
+        "S": "line02"
+      },
+      "parentKey": {
+        "S": "FACILITY#test-dev"
+      },
+      "sortOrder": {
+        "N": "2"
+      },
+      "isActive": {
+        "BOOL": true
+      },
+      "remark": {
+        "S": "seed floor"
+      },
+      "releaseId": {
+        "S": "REL#SEED-20260226-TESTDEV"
+      },
+      "version": {
+        "N": "1"
+      },
+      "updatedAt": {
+        "S": "2026-02-26T00:00:00Z"
+      },
+      "updatedBy": {
+        "S": "seed-script"
+      },
+      "source": {
+        "S": "web"
+      },
+      "schemaVersion": {
+        "N": "1"
+      }
+    },
+    {
+      "facilityId": {
+        "S": "test-dev"
+      },
+      "entityKey": {
+        "S": "LINE#line02#line02"
+      },
+      "entityType": {
+        "S": "LINE"
+      },
+      "entityTypeSortKey": {
+        "S": "LINE#0002#LINE#line02#line02"
+      },
+      "floorId": {
+        "S": "line02"
+      },
+      "lineId": {
+        "S": "line02"
+      },
+      "lineName": {
+        "S": "line02"
+      },
+      "parentKey": {
+        "S": "FLOOR#line02"
+      },
+      "sortOrder": {
+        "N": "2"
+      },
+      "isActive": {
+        "BOOL": true
+      },
+      "remark": {
+        "S": "seed line"
+      },
+      "releaseId": {
+        "S": "REL#SEED-20260226-TESTDEV"
+      },
+      "version": {
+        "N": "1"
+      },
+      "updatedAt": {
+        "S": "2026-02-26T00:00:00Z"
+      },
+      "updatedBy": {
+        "S": "seed-script"
+      },
+      "source": {
+        "S": "web"
+      },
+      "schemaVersion": {
+        "N": "1"
+      }
+    },
+    {
+      "facilityId": {
+        "S": "test-dev"
+      },
+      "entityKey": {
+        "S": "FLOOR#line03"
+      },
+      "entityType": {
+        "S": "FLOOR"
+      },
+      "entityTypeSortKey": {
+        "S": "FLOOR#0003#FLOOR#line03"
+      },
+      "floorId": {
+        "S": "line03"
+      },
+      "floorName": {
+        "S": "line03"
+      },
+      "parentKey": {
+        "S": "FACILITY#test-dev"
+      },
+      "sortOrder": {
+        "N": "3"
+      },
+      "isActive": {
+        "BOOL": true
+      },
+      "remark": {
+        "S": "seed floor"
+      },
+      "releaseId": {
+        "S": "REL#SEED-20260226-TESTDEV"
+      },
+      "version": {
+        "N": "1"
+      },
+      "updatedAt": {
+        "S": "2026-02-26T00:00:00Z"
+      },
+      "updatedBy": {
+        "S": "seed-script"
+      },
+      "source": {
+        "S": "web"
+      },
+      "schemaVersion": {
+        "N": "1"
+      }
+    },
+    {
+      "facilityId": {
+        "S": "test-dev"
+      },
+      "entityKey": {
+        "S": "LINE#line03#line03"
+      },
+      "entityType": {
+        "S": "LINE"
+      },
+      "entityTypeSortKey": {
+        "S": "LINE#0003#LINE#line03#line03"
+      },
+      "floorId": {
+        "S": "line03"
+      },
+      "lineId": {
+        "S": "line03"
+      },
+      "lineName": {
+        "S": "line03"
+      },
+      "parentKey": {
+        "S": "FLOOR#line03"
+      },
+      "sortOrder": {
+        "N": "3"
+      },
+      "isActive": {
+        "BOOL": true
+      },
+      "remark": {
+        "S": "seed line"
+      },
+      "releaseId": {
+        "S": "REL#SEED-20260226-TESTDEV"
+      },
+      "version": {
+        "N": "1"
+      },
+      "updatedAt": {
+        "S": "2026-02-26T00:00:00Z"
+      },
+      "updatedBy": {
+        "S": "seed-script"
+      },
+      "source": {
+        "S": "web"
+      },
+      "schemaVersion": {
+        "N": "1"
+      }
+    },
+    {
+      "facilityId": {
+        "S": "test-dev"
+      },
+      "entityKey": {
+        "S": "FLOOR#line04"
+      },
+      "entityType": {
+        "S": "FLOOR"
+      },
+      "entityTypeSortKey": {
+        "S": "FLOOR#0004#FLOOR#line04"
+      },
+      "floorId": {
+        "S": "line04"
+      },
+      "floorName": {
+        "S": "line04"
+      },
+      "parentKey": {
+        "S": "FACILITY#test-dev"
+      },
+      "sortOrder": {
+        "N": "4"
+      },
+      "isActive": {
+        "BOOL": true
+      },
+      "remark": {
+        "S": "seed floor"
+      },
+      "releaseId": {
+        "S": "REL#SEED-20260226-TESTDEV"
+      },
+      "version": {
+        "N": "1"
+      },
+      "updatedAt": {
+        "S": "2026-02-26T00:00:00Z"
+      },
+      "updatedBy": {
+        "S": "seed-script"
+      },
+      "source": {
+        "S": "web"
+      },
+      "schemaVersion": {
+        "N": "1"
+      }
+    },
+    {
+      "facilityId": {
+        "S": "test-dev"
+      },
+      "entityKey": {
+        "S": "LINE#line04#line04"
+      },
+      "entityType": {
+        "S": "LINE"
+      },
+      "entityTypeSortKey": {
+        "S": "LINE#0004#LINE#line04#line04"
+      },
+      "floorId": {
+        "S": "line04"
+      },
+      "lineId": {
+        "S": "line04"
+      },
+      "lineName": {
+        "S": "line04"
+      },
+      "parentKey": {
+        "S": "FLOOR#line04"
+      },
+      "sortOrder": {
+        "N": "4"
+      },
+      "isActive": {
+        "BOOL": true
+      },
+      "remark": {
+        "S": "seed line"
+      },
+      "releaseId": {
+        "S": "REL#SEED-20260226-TESTDEV"
+      },
+      "version": {
+        "N": "1"
+      },
+      "updatedAt": {
+        "S": "2026-02-26T00:00:00Z"
+      },
+      "updatedBy": {
+        "S": "seed-script"
+      },
+      "source": {
+        "S": "web"
+      },
+      "schemaVersion": {
+        "N": "1"
+      }
+    }
+  ]
+}

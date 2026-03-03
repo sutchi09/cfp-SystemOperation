@@ -1,6 +1,7 @@
 // import { ReactNode } from "react";
 import React from "react";
 import type { ReactNode } from "react";
+import { useEffect, useRef } from "react";
 
 type Props = {
   open: boolean;
@@ -10,6 +11,14 @@ type Props = {
 };
 
 export default function Modal({ open, title, children, onClose }: Props) {
+  const bodyRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    // Always show modal from top when opened
+    if (bodyRef.current) bodyRef.current.scrollTop = 0;
+  }, [open]);
+
   if (!open) return null;
 
   return (
@@ -19,7 +28,7 @@ export default function Modal({ open, title, children, onClose }: Props) {
           <div style={styles.title}>{title}</div>
           <button style={styles.close} onClick={onClose} type="button">×</button>
         </div>
-        <div style={styles.body}>{children}</div>
+        <div ref={bodyRef} style={styles.body}>{children}</div>
       </div>
     </div>
   );
@@ -31,18 +40,22 @@ const styles: Record<string, React.CSSProperties> = {
     inset: 0,
     background: "rgba(0,0,0,0.35)",
     display: "flex",
-    alignItems: "center",
+    alignItems: "flex-start",
     justifyContent: "center",
-    padding: 16,
+    padding: "20px 16px",
+    overflowY: "auto",
     zIndex: 50,
   },
   panel: {
     width: "min(820px, 100%)",
+    maxHeight: "calc(100vh - 32px)",
     background: "#fff",
     borderRadius: 16,
     border: "1px solid #e6e8ef",
     boxShadow: "0 20px 60px rgba(0,0,0,0.2)",
     overflow: "hidden",
+    display: "flex",
+    flexDirection: "column",
   },
   header: {
     display: "flex",
@@ -60,6 +73,8 @@ const styles: Record<string, React.CSSProperties> = {
     cursor: "pointer",
     lineHeight: 1,
   },
-  body: { padding: 14 },
+  body: {
+    padding: 14,
+    overflowY: "auto",
+  },
 };
-

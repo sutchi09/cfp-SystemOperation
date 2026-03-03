@@ -1,136 +1,138 @@
+# -*- coding: utf-8 -*-
+import base64
+import csv
+import hashlib
+import hmac
+import io
 import json
 import os
-from datetime import datetime, timezone
-from typing import Any, Dict, Optional, Tuple, List
+from datetime import datetime, timedelta, timezone
+from typing import Any, Dict, List, Optional, Tuple
 
 import boto3
 from botocore.exceptions import ClientError
 
+
 ddb = boto3.client("dynamodb")
 
-# ---- Env ----
-SENSORS_TABLE = os.environ.get("SENSORS_TABLE_NAME", "cfp-dynamodb-sensors-master-v2")
-FACILITY_TABLE = os.environ.get("FACILITY_TABLE_NAME", "cfp-dynamodb-facility-master")
-AREA_TABLE = os.environ.get("AREA_TABLE_NAME", "cfp-dynamodb-area-master")
-LINE_TABLE = os.environ.get("LINE_TABLE_NAME", "cfp-dynamodb-line-master")
-
-# API Gateway stage prefix (optional). Example: prod
+SENSOR_CURRENT_TABLE = os.environ.get("SENSOR_CURRENT_TABLE_NAME", "cfp-ddb-sensor-setting-current")
+ORG_CURRENT_TABLE = os.environ.get("ORG_CURRENT_TABLE_NAME", "cfp-ddb-org-current")
 STAGE_PREFIX = os.environ.get("STAGE_PREFIX", "").strip("/")
-
-# CORS
 ALLOW_ORIGIN = os.environ.get("ALLOW_ORIGIN", "*")
 ALLOW_HEADERS = os.environ.get("ALLOW_HEADERS", "authorization,content-type")
 ALLOW_METHODS = os.environ.get("ALLOW_METHODS", "OPTIONS,GET,POST,PUT,DELETE")
+SCHEMA_VERSION = int(os.environ.get("SCHEMA_VERSION", "1"))
+PREVIEW_TOKEN_SECRET = os.environ.get("PREVIEW_TOKEN_SECRET", "sensor-preview-token-secret")
+PREVIEW_TOKEN_TTL_SEC = int(os.environ.get("PREVIEW_TOKEN_TTL_SEC", "900"))
+PREVIEW_MAX_ROWS = int(os.environ.get("PREVIEW_MAX_ROWS", "1000"))
+
+CSV_HEADERS = [
+    "facilitySensorId", "facilityId", "facilityName", "areaId", "areaName", "lineId", "lineName", "sensorId", "modelId", "measurementMode", "frequency",
+    "circuitA_installationName", "circuitA_target", "circuitA_phaseSelectEnabled", "circuitA_powerPhase", "circuitA_powerFactor", "circuitA_ctConnection",
+    "circuitB_installationName", "circuitB_target", "circuitB_phaseSelectEnabled", "circuitB_powerPhase", "circuitB_powerFactor", "circuitB_ctConnection",
+    "circuitC_installationName", "circuitC_target", "circuitC_phaseSelectEnabled", "circuitC_powerPhase", "circuitC_powerFactor", "circuitC_ctConnection",
+    "circuitD_installationName", "circuitD_target", "circuitD_phaseSelectEnabled", "circuitD_powerPhase", "circuitD_powerFactor", "circuitD_ctConnection",
+]
 
 
-# ============================================================
-# Utils
-# ============================================================
-def _now_iso() -> str:
-    return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+class HttpError(Exception):
+    def __init__(self, status: int, code: str, message: str):
+        super().__init__(message)
+        self.status = status
+        self.code = code
+        self.message = message
 
 
-def _resp(status: int, body: Any = None, headers: Optional[Dict[str, str]] = None) -> Dict[str, Any]:
-    h = {
-        "Content-Type": "application/json; charset=utf-8",
-        "Access-Control-Allow-Origin": ALLOW_ORIGIN,
-        "Access-Control-Allow-Headers": ALLOW_HEADERS,
-        "Access-Control-Allow-Methods": ALLOW_METHODS,
-    }
-    if headers:
-        h.update(headers)
+def _now_utc() -> datetime:
+    return datetime.now(timezone.utc)
 
+
+def _iso_now() -> str:
+    return _now_utc().replace(microsecond=0).isoformat().replace("+00:00", "Z")
+
+
+def _resp(status: int, data: Any = None, err: Optional[Dict[str, str]] = None, request_id: str = "") -> Dict[str, Any]:
     return {
         "statusCode": status,
-        "headers": h,
-        "body": "" if body is None else json.dumps(body, ensure_ascii=False),
+        "headers": {
+            "Content-Type": "application/json; charset=utf-8",
+            "Access-Control-Allow-Origin": ALLOW_ORIGIN,
+            "Access-Control-Allow-Headers": ALLOW_HEADERS,
+            "Access-Control-Allow-Methods": ALLOW_METHODS,
+            "Cache-Control": "no-store",
+        },
+        "body": json.dumps({"requestId": request_id, "data": data if err is None else None, "error": err}, ensure_ascii=False),
     }
-
-
-def _bad(msg: str, extra: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
-    payload = {"message": msg}
-    if extra:
-        payload["detail"] = extra
-    return _resp(400, payload)
-
-
-def _not_found(msg: str) -> Dict[str, Any]:
-    return _resp(404, {"message": msg})
-
-
-def _server_error(msg: str, err: Exception) -> Dict[str, Any]:
-    return _resp(500, {"message": msg, "error": str(err)})
-
-
-def _parse_json_body(event: Dict[str, Any]) -> Tuple[Optional[Dict[str, Any]], Optional[Dict[str, Any]]]:
-    body = event.get("body")
-    if not body:
-        return None, None
-    try:
-        if event.get("isBase64Encoded"):
-            import base64
-            body = base64.b64decode(body).decode("utf-8")
-        return json.loads(body), None
-    except Exception as e:
-        return None, {"message": "Invalid JSON body", "error": str(e)}
 
 
 def _normalize_path(path: str) -> str:
-    """
-    API Gateway の stage が path に含まれる場合に除去する。
-    """
     if not path:
         return "/"
-
-    # 1) stage prefix specified
     if STAGE_PREFIX:
-        prefix = f"/{STAGE_PREFIX}"
-        if path == prefix:
+        p = f"/{STAGE_PREFIX}"
+        if path == p:
             return "/"
-        if path.startswith(prefix + "/"):
-            return path[len(prefix):] or "/"
-
-    # 2) fallback normalize: /{stage}/sensors... -> /sensors...
-    parts = [p for p in path.split("/") if p]
-    if len(parts) >= 2 and parts[1] in ("sensors",):
-        return "/" + "/".join(parts[1:])
-
-    return path
+        if path.startswith(p + "/"):
+            path = path[len(p):]
+    parts = [x for x in path.split("/") if x]
+    if len(parts) >= 2 and parts[0] != "v1" and parts[1] == "v1":
+        path = "/" + "/".join(parts[1:])
+    path = path.rstrip("/")
+    return path if path else "/"
 
 
-def _get_method_path(event: Dict[str, Any]) -> Tuple[str, str]:
-    """
-    HTTP API(v2) / REST API(v1) のイベント差を吸収して method/path を安定取得する
-    """
+def _method_path(event: Dict[str, Any]) -> Tuple[str, str]:
     rc = event.get("requestContext") or {}
     http = rc.get("http") or {}
-
     method = (http.get("method") or event.get("httpMethod") or "").upper()
-    raw_path = (
-        http.get("path")
-        or event.get("rawPath")
-        or rc.get("path")
-        or event.get("path")
-        or ""
-    )
-    return method, _normalize_path(raw_path)
+    path = http.get("path") or event.get("rawPath") or event.get("resource") or rc.get("path") or event.get("path") or ""
+    return method, _normalize_path(path)
 
 
-def _q(event: Dict[str, Any], key: str) -> Optional[str]:
+def _request_id(event: Dict[str, Any], context: Any) -> str:
+    rc = event.get("requestContext") or {}
+    return str(rc.get("requestId") or getattr(context, "aws_request_id", ""))
+
+
+def _actor(event: Dict[str, Any]) -> str:
+    rc = event.get("requestContext") or {}
+    auth = rc.get("authorizer") or {}
+    claims = auth.get("claims") or auth.get("jwt", {}).get("claims") or {}
+    return str(claims.get("cognito:username") or claims.get("username") or claims.get("sub") or "unknown")
+
+
+def _parse_body(event: Dict[str, Any]) -> Dict[str, Any]:
+    body = event.get("body")
+    if body is None:
+        return {}
+    if event.get("isBase64Encoded"):
+        body = base64.b64decode(body).decode("utf-8", errors="replace")
+    if isinstance(body, dict):
+        return body
+    if not isinstance(body, str):
+        raise HttpError(400, "VALIDATION_ERROR", "body must be json object")
+    t = body.strip()
+    if not t:
+        return {}
+    try:
+        d = json.loads(t)
+    except json.JSONDecodeError:
+        raise HttpError(400, "VALIDATION_ERROR", "invalid JSON body")
+    if not isinstance(d, dict):
+        raise HttpError(400, "VALIDATION_ERROR", "body must be object")
+    return d
+
+
+def _q(event: Dict[str, Any], key: str, default: Optional[str] = None) -> Optional[str]:
     qs = event.get("queryStringParameters") or {}
     v = qs.get(key)
-    return v if v not in ("", None) else None
-
-
-def _path_param_sensor_id(path: str) -> Optional[str]:
-    parts = [p for p in path.split("/") if p]
-    if len(parts) >= 2 and parts[0] == "sensors":
-        return parts[1]
-    return None
+    if v in ("", None):
+        return default
+    return str(v)
 
 
 def _av_s(v: str) -> Dict[str, str]:
-    return {"S": v}
+    return {"S": str(v)}
 
 
 def _av_n(v: int) -> Dict[str, str]:
@@ -141,523 +143,603 @@ def _av_bool(v: bool) -> Dict[str, bool]:
     return {"BOOL": bool(v)}
 
 
-def _item_to_plain(item: Dict[str, Any]) -> Dict[str, Any]:
+def _to_plain(item: Dict[str, Any]) -> Dict[str, Any]:
     out: Dict[str, Any] = {}
     for k, av in item.items():
         if "S" in av:
             out[k] = av["S"]
         elif "N" in av:
             n = av["N"]
-            out[k] = int(n) if n.isdigit() else float(n)
+            out[k] = int(n) if n.lstrip("-").isdigit() else float(n)
         elif "BOOL" in av:
             out[k] = av["BOOL"]
         elif "NULL" in av:
             out[k] = None
         elif "M" in av:
-            out[k] = _item_to_plain(av["M"])
+            out[k] = _to_plain(av["M"])
         elif "L" in av:
-            out[k] = [_item_to_plain(x["M"]) if "M" in x else x for x in av["L"]]
+            out[k] = [_to_plain(x["M"]) if isinstance(x, dict) and "M" in x else x for x in av["L"]]
         else:
             out[k] = av
     return out
 
 
+def _bool_any(v: Any, default: bool = True) -> bool:
+    if isinstance(v, bool):
+        return v
+    if v is None:
+        return default
+    s = str(v).strip().lower()
+    if s in ("true", "1", "yes", "y"):
+        return True
+    if s in ("false", "0", "no", "n"):
+        return False
+    return default
+
+
 def _facility_sensor_id(facility_id: str, sensor_id: str) -> str:
-    # facilityId#sensorId
     return f"{facility_id}#{sensor_id}"
 
 
-def _scan_all_pages(table_name: str, limit: int = 1000) -> List[Dict[str, Any]]:
+def _query_sensor_items(facility_id: str) -> List[Dict[str, Any]]:
     items: List[Dict[str, Any]] = []
-    last_key = None
-    while True:
-        kwargs: Dict[str, Any] = {"TableName": table_name, "Limit": limit}
-        if last_key:
-            kwargs["ExclusiveStartKey"] = last_key
-        r = ddb.scan(**kwargs)
-        items.extend(r.get("Items") or [])
-        last_key = r.get("LastEvaluatedKey")
-        if not last_key:
-            break
-    return items
-
-
-def _line_pk(facility_id: str, area_id: str) -> str:
-    # 指定通り：facilityId-areaId
-    return f"{facility_id}-{area_id}"
-
-
-# ============================================================
-# DynamoDB Ops (masters)
-# ============================================================
-def _facility_exists(facility_id: str) -> bool:
-    try:
-        r = ddb.get_item(
-            TableName=FACILITY_TABLE,
-            Key={"facilityId": _av_s(facility_id)},
-            ConsistentRead=True,
-        )
-        return "Item" in r
-    except ClientError:
-        return False
-
-
-def _area_exists(facility_id: str, area_id: str) -> bool:
-    try:
-        r = ddb.get_item(
-            TableName=AREA_TABLE,
-            Key={"facilityId": _av_s(facility_id), "areaId": _av_s(area_id)},
-            ConsistentRead=True,
-        )
-        return "Item" in r
-    except ClientError:
-        return False
-
-
-def _line_exists(facility_id: str, area_id: str, line_id: str) -> bool:
-    pk = _line_pk(facility_id, area_id)  # matsuo_1-1F
-    try:
-        r = ddb.get_item(
-            TableName=LINE_TABLE,
-            Key={
-                "facilityId-areaId": _av_s(pk),  # ★ここを facilityAreaKey → facilityId-areaId
-                "lineId": _av_s(line_id),
-            },
-            ConsistentRead=True,
-        )
-        return "Item" in r
-    except ClientError:
-        return False
-
-
-def _get_masters_all() -> Dict[str, Any]:
-    facilities = [_item_to_plain(x) for x in _scan_all_pages(FACILITY_TABLE)]
-    areas = [_item_to_plain(x) for x in _scan_all_pages(AREA_TABLE)]
-    lines_raw = [_item_to_plain(x) for x in _scan_all_pages(LINE_TABLE)]
-
-    lines: List[Dict[str, Any]] = []
-    for l in lines_raw:
-        # ★実データは facilityId-areaId
-        fa = str(l.get("facilityId-areaId") or l.get("facilityAreaKey") or "")
-        if fa and "-" in fa:
-            fid, aid = fa.split("-", 1)
-            l.setdefault("facilityId", fid)
-            l.setdefault("areaId", aid)
-        lines.append(l)
-
-    facilities.sort(key=lambda x: (x.get("sortOrder", 999), x.get("facilityId", "")))
-    areas.sort(key=lambda x: (x.get("facilityId", ""), x.get("sortOrder", 999), x.get("areaId", "")))
-    lines.sort(key=lambda x: (x.get("facilityId", ""), x.get("areaId", ""), x.get("sortOrder", 999), x.get("lineId", "")))
-
-    return {"facilities": facilities, "areas": areas, "lines": lines}
-
-
-# ============================================================
-# DynamoDB Ops (sensors)
-# ============================================================
-def _get_item_by_pk(fsid: str, section_id: int) -> Optional[Dict[str, Any]]:
-    r = ddb.get_item(
-        TableName=SENSORS_TABLE,
-        Key={"facilitySensorId": _av_s(fsid), "sensorsectionId": _av_n(section_id)},
-        ConsistentRead=True,
-    )
-    return r.get("Item")
-
-
-def _query_all_by_fsid(fsid: str) -> List[Dict[str, Any]]:
-    r = ddb.query(
-        TableName=SENSORS_TABLE,
-        KeyConditionExpression="facilitySensorId = :pk",
-        ExpressionAttributeValues={":pk": _av_s(fsid)},
-    )
-    return r.get("Items") or []
-
-
-def _scan_search_sensors(
-    facility_id: str,
-    area_id: Optional[str],
-    line_id: Optional[str],
-    sensor_id_contains: Optional[str],
-    equipment_name_contains: Optional[str],
-    only_root: bool = True,
-) -> List[Dict[str, Any]]:
-    expr_names: Dict[str, str] = {
-        "#facilityId": "facilityId",
-    }
-    expr_vals: Dict[str, Any] = {
-        ":facilityId": _av_s(facility_id),
-    }
-
-    filters = ["#facilityId = :facilityId"]
-
-    # ✅ areaId / lineId は任意
-    if area_id:
-        expr_names["#areaId"] = "areaId"
-        expr_vals[":areaId"] = _av_s(area_id)
-        filters.append("#areaId = :areaId")
-
-    if line_id:
-        expr_names["#lineId"] = "lineId"
-        expr_vals[":lineId"] = _av_s(line_id)
-        filters.append("#lineId = :lineId")
-
-    # ✅ 共通センサーだけに絞るかどうか
-    if only_root:
-        expr_names["#sensorsectionId"] = "sensorsectionId"
-        expr_vals[":root"] = _av_n(0)
-        filters.append("#sensorsectionId = :root")
-
-    if sensor_id_contains:
-        expr_names["#sensorId"] = "sensorId"
-        expr_vals[":sensorIdLike"] = _av_s(sensor_id_contains)
-        filters.append("contains(#sensorId, :sensorIdLike)")
-
-    if equipment_name_contains:
-        expr_names["#deviceName"] = "deviceName"
-        expr_names["#equipmentName"] = "equipmentName"
-        expr_vals[":eqLike"] = _av_s(equipment_name_contains)
-        filters.append("(contains(#deviceName, :eqLike) OR contains(#equipmentName, :eqLike))")
-
-    fe = " AND ".join(filters)
-
-    items: List[Dict[str, Any]] = []
-    last_key = None
+    token = None
     while True:
         kwargs: Dict[str, Any] = {
-            "TableName": SENSORS_TABLE,
-            "FilterExpression": fe,
-            "ExpressionAttributeNames": expr_names,
-            "ExpressionAttributeValues": expr_vals,
-            "Limit": 1000,
+            "TableName": SENSOR_CURRENT_TABLE,
+            "KeyConditionExpression": "facilityId = :pk",
+            "ExpressionAttributeValues": {":pk": _av_s(facility_id)},
         }
-        if last_key:
-            kwargs["ExclusiveStartKey"] = last_key
-
-        r = ddb.scan(**kwargs)
+        if token:
+            kwargs["ExclusiveStartKey"] = token
+        r = ddb.query(**kwargs)
         items.extend(r.get("Items") or [])
-        last_key = r.get("LastEvaluatedKey")
-        if not last_key:
+        token = r.get("LastEvaluatedKey")
+        if not token:
             break
+    plain = [_to_plain(x) for x in items]
+    plain.sort(key=lambda x: str(x.get("facilitySensorId") or ""))
+    return plain
 
-    return items
+
+def _get_sensor_item(facility_id: str, sensor_id: str) -> Optional[Dict[str, Any]]:
+    fsid = _facility_sensor_id(facility_id, sensor_id)
+    r = ddb.get_item(
+        TableName=SENSOR_CURRENT_TABLE,
+        Key={"facilityId": _av_s(facility_id), "facilitySensorId": _av_s(fsid)},
+        ConsistentRead=True,
+    )
+    it = r.get("Item")
+    return _to_plain(it) if it else None
 
 
-# ============================================================
-# Handlers
-# ============================================================
-def handle_get_masters(event: Dict[str, Any]) -> Dict[str, Any]:
-    """
-    GET /sensors/masters
-      - ページ遷移時に呼ぶ想定（工場/エリア/ラインを返す）
-    """
+def _query_org_items(facility_id: Optional[str] = None) -> List[Dict[str, Any]]:
+    items: List[Dict[str, Any]] = []
+    if facility_id:
+        token = None
+        while True:
+            kwargs: Dict[str, Any] = {
+                "TableName": ORG_CURRENT_TABLE,
+                "KeyConditionExpression": "facilityId = :pk",
+                "ExpressionAttributeValues": {":pk": _av_s(facility_id)},
+            }
+            if token:
+                kwargs["ExclusiveStartKey"] = token
+            r = ddb.query(**kwargs)
+            items.extend(r.get("Items") or [])
+            token = r.get("LastEvaluatedKey")
+            if not token:
+                break
+    else:
+        token = None
+        while True:
+            kwargs: Dict[str, Any] = {"TableName": ORG_CURRENT_TABLE}
+            if token:
+                kwargs["ExclusiveStartKey"] = token
+            r = ddb.scan(**kwargs)
+            items.extend(r.get("Items") or [])
+            token = r.get("LastEvaluatedKey")
+            if not token:
+                break
+    return [_to_plain(x) for x in items]
+
+
+def _alive_org_item(x: Dict[str, Any], as_of: datetime) -> bool:
+    s = str(x.get("effectiveStart") or "")
+    e = str(x.get("effectiveEnd") or "")
+    if not s or not e:
+        return False
     try:
-        masters = _get_masters_all()
-        return _resp(200, masters)
-    except ClientError as e:
-        return _server_error("Failed to get masters", e)
+        ds = datetime.fromisoformat(s.replace("Z", "+00:00")).astimezone(timezone.utc)
+        de = datetime.fromisoformat(e.replace("Z", "+00:00")).astimezone(timezone.utc)
+    except Exception:
+        return False
+    return ds <= as_of < de and bool(x.get("isActive", True))
 
 
-def handle_get_sensors(event: Dict[str, Any]) -> Dict[str, Any]:
-    """
-    GET /sensors
-      - 初期表示でScanを走らせないため、空配列を返す（要件通り）
-    """
-    return _resp(200, {"items": [], "note": "初期表示は空。検索は POST /sensors/search を使用してください。"})
+def _get_org_masters(facility_id: Optional[str], release_id: Optional[str]) -> Dict[str, Any]:
+    as_of = _now_utc()
+    items = _query_org_items(facility_id)
+    out = []
+    for x in items:
+        if release_id and str(x.get("releaseId") or "") != release_id:
+            continue
+        if _alive_org_item(x, as_of):
+            out.append(x)
 
+    facilities = [x for x in out if x.get("entityType") == "FACILITY"]
+    areas = [x for x in out if x.get("entityType") == "FLOOR"]
+    lines = [x for x in out if x.get("entityType") == "LINE"]
 
-def handle_search_sensors(event: Dict[str, Any]) -> Dict[str, Any]:
-    body, err = _parse_json_body(event)
-    if err:
-        return _bad(err["message"], {"error": err["error"]})
-    if not body:
-        return _bad("Body is required")
+    facilities.sort(key=lambda x: (x.get("sortOrder", 0), x.get("facilityId", "")))
+    areas.sort(key=lambda x: (x.get("facilityId", ""), x.get("sortOrder", 0), x.get("floorId", "")))
+    lines.sort(key=lambda x: (x.get("facilityId", ""), x.get("floorId", ""), x.get("sortOrder", 0), x.get("lineId", "")))
 
-    facility_id = body.get("facilityId")
-    area_id = body.get("areaId")
-    line_id = body.get("lineId")
-    sensor_id = body.get("sensorId")
-    equipment_name = body.get("equipmentName")
-
-    # ✅ 必須は facilityId のみ
-    missing = [k for k in ["facilityId"] if not body.get(k)]
-    if missing:
-        return _bad("Missing required fields", {"missing": missing})
-
-    # ✅ マスタ整合性（段階的）
-    if not _facility_exists(str(facility_id)):
-        return _bad("facilityId not found in facility master", {"facilityId": facility_id})
-
-    if area_id:
-        if not _area_exists(str(facility_id), str(area_id)):
-            return _bad("areaId not found in area master", {"facilityId": facility_id, "areaId": area_id})
-
-    if line_id:
-        # lineId があるなら areaId も必須（facilityIdだけだと line の所属が確定できない）
-        if not area_id:
-            return _bad("areaId is required when lineId is provided", {"facilityId": facility_id, "lineId": line_id})
-
-        if not _line_exists(str(facility_id), str(area_id), str(line_id)):
-            return _bad("lineId not found in line master", {"facilityId": facility_id, "areaId": area_id, "lineId": line_id})
-
-    try:
-        items = _scan_search_sensors(
-            facility_id=str(facility_id),
-            area_id=str(area_id).strip() if area_id else None,
-            line_id=str(line_id).strip() if line_id else None,
-            sensor_id_contains=str(sensor_id).strip() if sensor_id else None,
-            equipment_name_contains=str(equipment_name).strip() if equipment_name else None,
-            only_root=True,
-        )
-        plain = [_item_to_plain(i) for i in items]
-        plain.sort(key=lambda x: (x.get("facilitySensorId", ""), x.get("sensorId", ""), int(x.get("sensorsectionId", 0) or 0)))
-        return _resp(200, {"items": plain, "note": " "})
-    except ClientError as e:
-        return _server_error("Failed to search sensors", e)
-
-
-def handle_create_sensor(event: Dict[str, Any]) -> Dict[str, Any]:
-    """
-    POST /sensors
-    body required:
-      facilityId, areaId, lineId, sensorId
-    optional:
-      deviceName, description, isActive, modelId, sensorCode, equipmentName
-    """
-    body, err = _parse_json_body(event)
-    if err:
-        return _bad(err["message"], {"error": err["error"]})
-    if not body:
-        return _bad("Body is required")
-
-    facility_id = body.get("facilityId")
-    area_id = body.get("areaId")
-    line_id = body.get("lineId")
-    sensor_id = body.get("sensorId")
-
-    device_name = body.get("deviceName", "")
-    equipment_name = body.get("equipmentName", "")
-    description = body.get("description", "")
-    is_active = body.get("isActive", True)
-
-    # 既存項目も受けられるように（テーブルに無くても保存可能）
-    model_id = body.get("modelId", "")
-    sensor_code = body.get("sensorCode", "")
-
-    missing = [k for k in ["facilityId", "areaId", "lineId"] if not body.get(k)]
-    if missing:
-        return _bad("Missing required fields", {"missing": missing})
-
-    # マスタ整合性
-    if not _facility_exists(str(facility_id)):
-        return _bad("facilityId not found in facility master", {"facilityId": facility_id})
-    if not _area_exists(str(facility_id), str(area_id)):
-        return _bad("areaId not found in area master", {"facilityId": facility_id, "areaId": area_id})
-    if not _line_exists(str(facility_id), str(area_id), str(line_id)):
-        return _bad("lineId not found in line master", {"facilityId": facility_id, "areaId": area_id, "lineId": line_id})
-
-    now = _now_iso()
-    fsid = _facility_sensor_id(str(facility_id), str(sensor_id))
-
-    item = {
-        "facilitySensorId": _av_s(fsid),
-        "sensorsectionId": _av_n(0),
-        "facilityId": _av_s(str(facility_id)),
-        "areaId": _av_s(str(area_id)),
-        "lineId": _av_s(str(line_id)),
-        "sensorId": _av_s(str(sensor_id)),
-        "deviceName": _av_s(str(device_name)),
-        "equipmentName": _av_s(str(equipment_name)),
-        "description": _av_s(str(description)),
-        "modelId": _av_s(str(model_id)),
-        "sensorCode": _av_s(str(sensor_code)),
-        "isActive": _av_bool(bool(is_active)),
-        "createdAt": _av_s(now),
-        "updatedAt": _av_s(now),
+    return {
+        "facilities": [{"facilityId": x.get("facilityId", ""), "facilityName": x.get("facilityName", x.get("entityId", ""))} for x in facilities],
+        "areas": [{"facilityId": x.get("facilityId", ""), "areaId": x.get("floorId", ""), "areaName": x.get("floorName", x.get("entityId", ""))} for x in areas],
+        "lines": [{"facilityId": x.get("facilityId", ""), "areaId": x.get("floorId", ""), "lineId": x.get("lineId", ""), "lineName": x.get("lineName", x.get("entityId", ""))} for x in lines],
     }
 
-    try:
-        ddb.put_item(
-            TableName=SENSORS_TABLE,
-            Item=item,
-            ConditionExpression="attribute_not_exists(facilitySensorId) AND attribute_not_exists(sensorsectionId)",
-        )
-        return _resp(201, {"message": "created", "item": _item_to_plain(item)})
-    except ClientError as e:
-        if e.response["Error"]["Code"] == "ConditionalCheckFailedException":
-            return _bad("Sensor already exists (same facilitySensorId + sensorsectionId=0)")
-        return _server_error("Failed to create sensor", e)
+
+def _normalize_circuit(raw: Dict[str, Any], old: Optional[Dict[str, Any]], key: str) -> Dict[str, Any]:
+    base = (old or {}).get(key, {}) if isinstance(old, dict) else {}
+    return {
+        "target": _bool_any(raw.get("target"), _bool_any(base.get("target"), True)),
+        "phaseSelectEnabled": _bool_any(raw.get("phaseSelectEnabled"), _bool_any(base.get("phaseSelectEnabled"), True)),
+        "powerPhase": str(raw.get("powerPhase", base.get("powerPhase", ""))),
+        "powerFactor": int(raw.get("powerFactor", base.get("powerFactor", 0)) or 0),
+        "ctConnection": str(raw.get("ctConnection", base.get("ctConnection", ""))),
+        "equipmentId": str(raw.get("equipmentId", base.get("equipmentId", ""))),
+        "equipmentName": str(raw.get("equipmentName", raw.get("installationName", base.get("equipmentName", "")))),
+    }
 
 
-def handle_update_sensor(event: Dict[str, Any], path_sensor_id: str) -> Dict[str, Any]:
-    """
-    PUT /sensors/{sensorId}
-      - facilityId 必須（GSIなし前提）
-    updatable:
-      areaId, lineId, deviceName, equipmentName, description, isActive, modelId, sensorCode
-    """
-    body, err = _parse_json_body(event)
-    if err:
-        return _bad(err["message"], {"error": err["error"]})
-    if not body:
-        return _bad("Body is required")
+def _normalize_sensor_input(body: Dict[str, Any], release_id: Optional[str], old: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    facility_id = str(body.get("facilityId") or (old or {}).get("facilityId") or "").strip()
+    sensor_id = str(body.get("sensorId") or (old or {}).get("sensorId") or "").strip()
+    if not facility_id or not sensor_id:
+        raise HttpError(400, "VALIDATION_ERROR", "facilityId and sensorId are required")
 
-    facility_id = _q(event, "facilityId") or body.get("facilityId")
+    model_id = str(body.get("modelId") or body.get("sensorModel") or (old or {}).get("modelId") or "").strip()
+    if not model_id:
+        raise HttpError(400, "VALIDATION_ERROR", "modelId is required")
+
+    circuits_in = body.get("circuits") or {}
+    old_circuits = (old or {}).get("circuits") if isinstance((old or {}).get("circuits"), dict) else {}
+
+    if not isinstance(circuits_in, dict):
+        raise HttpError(400, "VALIDATION_ERROR", "circuits must be object")
+
+    circuits = {
+        "A": _normalize_circuit(circuits_in.get("A", {}), old_circuits, "A"),
+        "B": _normalize_circuit(circuits_in.get("B", {}), old_circuits, "B"),
+        "C": _normalize_circuit(circuits_in.get("C", {}), old_circuits, "C"),
+        "D": _normalize_circuit(circuits_in.get("D", {}), old_circuits, "D"),
+    }
+
+    facility_sensor_id = str(body.get("facilitySensorId") or (old or {}).get("facilitySensorId") or _facility_sensor_id(facility_id, sensor_id))
+
+    return {
+        "facilityId": facility_id,
+        "facilitySensorId": facility_sensor_id,
+        "sensorId": sensor_id,
+        "modelId": model_id,
+        "sensorModel": str(body.get("sensorModel") or (old or {}).get("sensorModel") or model_id),
+        "sensorCode": str(body.get("sensorCode") or (old or {}).get("sensorCode") or sensor_id),
+        "facilityName": str(body.get("facilityName") or (old or {}).get("facilityName") or facility_id),
+        "areaId": str(body.get("areaId") or (old or {}).get("areaId") or ""),
+        "areaName": str(body.get("areaName") or (old or {}).get("areaName") or ""),
+        "lineId": str(body.get("lineId") or (old or {}).get("lineId") or ""),
+        "lineName": str(body.get("lineName") or (old or {}).get("lineName") or ""),
+        "floorId": str(body.get("floorId") or (old or {}).get("floorId") or body.get("areaId") or (old or {}).get("areaId") or ""),
+        "floorName": str(body.get("floorName") or (old or {}).get("floorName") or body.get("areaName") or (old or {}).get("areaName") or ""),
+        "measurementMode": str(body.get("measurementMode") or (old or {}).get("measurementMode") or "DETAIL"),
+        "frequency": str(body.get("frequency") or (old or {}).get("frequency") or "50Hz"),
+        "deviceName": str(body.get("deviceName") or (old or {}).get("deviceName") or ""),
+        "description": str(body.get("description") or (old or {}).get("description") or ""),
+        "isActive": _bool_any(body.get("isActive"), _bool_any((old or {}).get("isActive"), True)),
+        "circuits": circuits,
+        "validFrom": str(body.get("validFrom") or body.get("appliedAt") or (old or {}).get("validFrom") or _iso_now()),
+        "releaseId": str(release_id or body.get("releaseId") or (old or {}).get("releaseId") or ""),
+    }
+
+
+def _build_item(norm: Dict[str, Any], actor: str, old: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+    now_iso = _iso_now()
+    version = int((old or {}).get("version") or 0) + 1
+    created_at = str((old or {}).get("createdAt") or now_iso)
+    created_by = str((old or {}).get("createdBy") or actor)
+
+    item = {
+        "facilityId": _av_s(norm["facilityId"]),
+        "facilitySensorId": _av_s(norm["facilitySensorId"]),
+        "sensorId": _av_s(norm["sensorId"]),
+        "modelId": _av_s(norm["modelId"]),
+        "sensorModel": _av_s(norm["sensorModel"]),
+        "sensorCode": _av_s(norm["sensorCode"]),
+        "facilityName": _av_s(norm["facilityName"]),
+        "areaId": _av_s(norm["areaId"]),
+        "areaName": _av_s(norm["areaName"]),
+        "lineId": _av_s(norm["lineId"]),
+        "lineName": _av_s(norm["lineName"]),
+        "floorId": _av_s(norm["floorId"]),
+        "floorName": _av_s(norm["floorName"]),
+        "measurementMode": _av_s(norm["measurementMode"]),
+        "frequency": _av_s(norm["frequency"]),
+        "deviceName": _av_s(norm["deviceName"]),
+        "description": _av_s(norm["description"]),
+        "isActive": _av_bool(norm["isActive"]),
+        "circuits": {"M": {k: {"M": {
+            "target": _av_bool(v.get("target", True)),
+            "phaseSelectEnabled": _av_bool(v.get("phaseSelectEnabled", True)),
+            "powerPhase": _av_s(v.get("powerPhase", "")),
+            "powerFactor": _av_n(int(v.get("powerFactor", 0) or 0)),
+            "ctConnection": _av_s(v.get("ctConnection", "")),
+            "equipmentId": _av_s(v.get("equipmentId", "")),
+            "equipmentName": _av_s(v.get("equipmentName", "")),
+        }} for k, v in norm["circuits"].items()}},
+        "validFrom": _av_s(norm["validFrom"]),
+        "releaseId": _av_s(norm["releaseId"]),
+        "version": _av_n(version),
+        "schemaVersion": _av_n(SCHEMA_VERSION),
+        "createdAt": _av_s(created_at),
+        "createdBy": _av_s(created_by),
+        "updatedAt": _av_s(now_iso),
+        "updatedBy": _av_s(actor),
+        "source": _av_s("web"),
+    }
+    return item
+
+
+def _search_items(body: Dict[str, Any], release_id: Optional[str]) -> List[Dict[str, Any]]:
+    facility_id = str(body.get("facilityId") or "").strip()
     if not facility_id:
-        return _bad("facilityId is required (query or body) for update without GSI")
+        raise HttpError(400, "VALIDATION_ERROR", "facilityId is required")
 
-    updatable = ["areaId", "lineId", "deviceName", "equipmentName", "description", "isActive", "modelId", "sensorCode"]
-    updates = {k: body.get(k) for k in updatable if k in body}
-    if not updates:
-        return _bad("No updatable fields provided", {"allowed": updatable})
+    area_id = str(body.get("areaId") or "").strip()
+    line_id = str(body.get("lineId") or "").strip()
+    sensor_id_like = str(body.get("sensorId") or "").strip()
+    device_name_like = str(body.get("deviceName") or body.get("equipmentName") or "").strip()
 
-    # area/line が更新される場合はマスタ整合性もチェック
-    area_id = updates.get("areaId")
-    line_id = updates.get("lineId")
-    if area_id is not None:
-        if not _area_exists(str(facility_id), str(area_id)):
-            return _bad("areaId not found in area master", {"facilityId": facility_id, "areaId": area_id})
-    if line_id is not None:
-        effective_area = str(area_id) if area_id is not None else str(body.get("areaId") or "")
-        if not effective_area:
-            return _bad("areaId is required when updating lineId", {"hint": "include areaId in body when updating lineId"})
-        if not _line_exists(str(facility_id), effective_area, str(line_id)):
-            return _bad("lineId not found in line master", {"facilityId": facility_id, "areaId": effective_area, "lineId": line_id})
+    items = _query_sensor_items(facility_id)
+    out: List[Dict[str, Any]] = []
+    for x in items:
+        if release_id and str(x.get("releaseId") or "") != release_id:
+            continue
+        if area_id and area_id not in (str(x.get("areaId") or ""), str(x.get("floorId") or "")):
+            continue
+        if line_id and line_id != str(x.get("lineId") or ""):
+            continue
+        if sensor_id_like and sensor_id_like not in str(x.get("sensorId") or ""):
+            continue
+        if device_name_like:
+            dn = str(x.get("deviceName") or "")
+            c = x.get("circuits") if isinstance(x.get("circuits"), dict) else {}
+            eqs = []
+            for ck in ("A", "B", "C", "D"):
+                v = c.get(ck) if isinstance(c.get(ck), dict) else {}
+                eqs.append(str(v.get("equipmentName") or ""))
+            if not (device_name_like in dn or any(device_name_like in e for e in eqs)):
+                continue
+        out.append(x)
+    out.sort(key=lambda y: (str(y.get("facilitySensorId") or ""), str(y.get("updatedAt") or "")))
+    return out
 
-    expr_names: Dict[str, str] = {}
-    expr_values: Dict[str, Any] = {}
-    set_exprs: List[str] = []
 
-    for k, v in updates.items():
-        nk = f"#{k}"
-        vk = f":{k}"
-        expr_names[nk] = k
-        if k == "isActive":
-            expr_values[vk] = _av_bool(bool(v))
-        else:
-            expr_values[vk] = _av_s(str(v))
-        set_exprs.append(f"{nk} = {vk}")
+def _b64url(data: bytes) -> str:
+    return base64.urlsafe_b64encode(data).decode("utf-8").rstrip("=")
 
-    expr_names["#updatedAt"] = "updatedAt"
-    expr_values[":updatedAt"] = _av_s(_now_iso())
-    set_exprs.append("#updatedAt = :updatedAt")
 
-    fsid = _facility_sensor_id(str(facility_id), str(path_sensor_id))
+def _b64url_decode(s: str) -> bytes:
+    return base64.urlsafe_b64decode(s + "=" * (-len(s) % 4))
 
+
+def _make_preview_token(rows: List[Dict[str, Any]]) -> str:
+    payload = {"exp": int((_now_utc() + timedelta(seconds=PREVIEW_TOKEN_TTL_SEC)).timestamp()), "rows": rows}
+    payload_bytes = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    sig = hmac.new(PREVIEW_TOKEN_SECRET.encode("utf-8"), payload_bytes, hashlib.sha256).digest()
+    return f"{_b64url(payload_bytes)}.{_b64url(sig)}"
+
+
+def _read_preview_token(token: str) -> List[Dict[str, Any]]:
     try:
-        r = ddb.update_item(
-            TableName=SENSORS_TABLE,
-            Key={"facilitySensorId": _av_s(fsid), "sensorsectionId": _av_n(0)},
-            UpdateExpression="SET " + ", ".join(set_exprs),
-            ExpressionAttributeNames=expr_names,
-            ExpressionAttributeValues=expr_values,
-            ConditionExpression="attribute_exists(facilitySensorId) AND attribute_exists(sensorsectionId)",
-            ReturnValues="ALL_NEW",
-        )
-        return _resp(200, {"message": "updated", "item": _item_to_plain(r["Attributes"])})
-    except ClientError as e:
-        if e.response["Error"]["Code"] == "ConditionalCheckFailedException":
-            return _not_found("Sensor not found")
-        return _server_error("Failed to update sensor", e)
+        p, s = token.split(".", 1)
+        pb = _b64url_decode(p)
+        sig = _b64url_decode(s)
+    except Exception:
+        raise HttpError(400, "VALIDATION_ERROR", "invalid previewToken format")
+    expected = hmac.new(PREVIEW_TOKEN_SECRET.encode("utf-8"), pb, hashlib.sha256).digest()
+    if not hmac.compare_digest(sig, expected):
+        raise HttpError(400, "VALIDATION_ERROR", "invalid previewToken signature")
+    payload = json.loads(pb.decode("utf-8"))
+    if int(payload.get("exp") or 0) < int(_now_utc().timestamp()):
+        raise HttpError(400, "VALIDATION_ERROR", "previewToken expired")
+    rows = payload.get("rows")
+    if not isinstance(rows, list):
+        raise HttpError(400, "VALIDATION_ERROR", "invalid previewToken rows")
+    return rows
 
 
-def handle_delete_sensor(event: Dict[str, Any], path_sensor_id: str) -> Dict[str, Any]:
-    """
-    DELETE /sensors/{sensorId}
-      - facilityId 必須（GSIなし前提）
-      - PK配下（本体+計測点）をまとめて削除
-    """
-    body, _ = _parse_json_body(event)
-    facility_id = _q(event, "facilityId") or (body.get("facilityId") if body else None)
-    if not facility_id:
-        return _bad("facilityId is required (query or body) for delete without GSI")
+def _parse_csv_rows(csv_text: str) -> List[Dict[str, Any]]:
+    f = io.StringIO(csv_text)
+    reader = csv.DictReader(f)
+    if reader.fieldnames != CSV_HEADERS:
+        raise HttpError(400, "VALIDATION_ERROR", f"CSV header must be exactly: {','.join(CSV_HEADERS)}")
+    rows: List[Dict[str, Any]] = []
+    for i, r in enumerate(reader, start=2):
+        d = {k: (r.get(k) or "").strip() for k in CSV_HEADERS}
+        d["_rowNo"] = i
+        rows.append(d)
+    if len(rows) > PREVIEW_MAX_ROWS:
+        raise HttpError(400, "VALIDATION_ERROR", f"CSV rows exceeded limit: {PREVIEW_MAX_ROWS}")
+    return rows
 
-    fsid = _facility_sensor_id(str(facility_id), str(path_sensor_id))
 
-    try:
-        items = _query_all_by_fsid(fsid)
-        if not items:
-            return _not_found("Sensor not found")
+def _row_to_sensor_body(r: Dict[str, Any]) -> Dict[str, Any]:
+    def c(prefix: str) -> Dict[str, Any]:
+        return {
+            "installationName": r[f"circuit{prefix}_installationName"],
+            "target": _bool_any(r[f"circuit{prefix}_target"], True),
+            "phaseSelectEnabled": _bool_any(r[f"circuit{prefix}_phaseSelectEnabled"], True),
+            "powerPhase": r[f"circuit{prefix}_powerPhase"],
+            "powerFactor": int(float(r[f"circuit{prefix}_powerFactor"] or 0)),
+            "ctConnection": r[f"circuit{prefix}_ctConnection"],
+        }
 
-        delete_reqs = []
-        for it in items:
-            p = _item_to_plain(it)
-            delete_reqs.append(
-                {
-                    "DeleteRequest": {
-                        "Key": {
-                            "facilitySensorId": _av_s(p["facilitySensorId"]),
-                            "sensorsectionId": _av_n(int(p["sensorsectionId"])),
-                        }
-                    }
+    return {
+        "facilitySensorId": r["facilitySensorId"],
+        "facilityId": r["facilityId"],
+        "facilityName": r["facilityName"],
+        "areaId": r["areaId"],
+        "areaName": r["areaName"],
+        "lineId": r["lineId"],
+        "lineName": r["lineName"],
+        "sensorId": r["sensorId"],
+        "modelId": r["modelId"],
+        "measurementMode": r["measurementMode"],
+        "frequency": r["frequency"],
+        "circuits": {"A": c("A"), "B": c("B"), "C": c("C"), "D": c("D")},
+    }
+
+
+def _sensor_csv_preview(body: Dict[str, Any], request_id: str, release_id: Optional[str]) -> Dict[str, Any]:
+    csv_text = body.get("csvText")
+    if not isinstance(csv_text, str) or not csv_text.strip():
+        raise HttpError(400, "VALIDATION_ERROR", "csvText is required")
+
+    rows = _parse_csv_rows(csv_text)
+    to_create: List[Dict[str, Any]] = []
+    to_update: List[Dict[str, Any]] = []
+    unchanged: List[Dict[str, Any]] = []
+    invalid: List[Dict[str, Any]] = []
+    apply_rows: List[Dict[str, Any]] = []
+
+    for r in rows:
+        row_no = int(r["_rowNo"])
+        try:
+            body_row = _row_to_sensor_body(r)
+            facility_id = str(body_row.get("facilityId") or "")
+            sensor_id = str(body_row.get("sensorId") or "")
+            old = _get_sensor_item(facility_id, sensor_id)
+            n = _normalize_sensor_input(body_row, release_id=release_id, old=old)
+            if old is None:
+                to_create.append({"rowNo": row_no, "facilityId": facility_id, "sensorId": sensor_id, "reason": "new"})
+                apply_rows.append(n)
+            else:
+                # compare essential fields
+                old_cmp = {
+                    "areaId": old.get("areaId"), "lineId": old.get("lineId"), "modelId": old.get("modelId"),
+                    "measurementMode": old.get("measurementMode"), "frequency": old.get("frequency"),
+                    "circuits": old.get("circuits"),
                 }
-            )
+                new_cmp = {
+                    "areaId": n.get("areaId"), "lineId": n.get("lineId"), "modelId": n.get("modelId"),
+                    "measurementMode": n.get("measurementMode"), "frequency": n.get("frequency"),
+                    "circuits": n.get("circuits"),
+                }
+                if old_cmp == new_cmp:
+                    unchanged.append({"rowNo": row_no, "facilityId": facility_id, "sensorId": sensor_id, "reason": "no changes"})
+                else:
+                    to_update.append({"rowNo": row_no, "facilityId": facility_id, "sensorId": sensor_id, "reason": "update existing"})
+                    apply_rows.append(n)
+        except Exception as e:
+            invalid.append({"rowNo": row_no, "reason": str(e)})
 
-        for i in range(0, len(delete_reqs), 25):
-            chunk = delete_reqs[i: i + 25]
-            ddb.batch_write_item(RequestItems={SENSORS_TABLE: chunk})
-
-        return _resp(200, {"message": "deleted", "facilitySensorId": fsid, "deletedCount": len(delete_reqs)})
-    except ClientError as e:
-        return _server_error("Failed to delete sensor", e)
+    preview_token = _make_preview_token(apply_rows)
+    return _resp(200, data={"previewToken": preview_token, "toCreate": to_create, "toUpdate": to_update, "unchanged": unchanged, "invalid": invalid}, request_id=request_id)
 
 
-# ============================================================
-# Main entry
-# ============================================================
-def lambda_handler(event, context):
-    print(event)
-    method, path = _get_method_path(event)
+def _sensor_csv_apply(body: Dict[str, Any], actor: str, request_id: str, release_id: Optional[str]) -> Dict[str, Any]:
+    token = str(body.get("previewToken") or "")
+    if not token:
+        raise HttpError(400, "VALIDATION_ERROR", "previewToken is required")
 
-    # CORS preflight
-    if method == "OPTIONS":
-        return _resp(204, None)
+    rows = _read_preview_token(token)
+    affected = 0
+    for n in rows:
+        if release_id:
+            n["releaseId"] = release_id
+        old = _get_sensor_item(str(n.get("facilityId") or ""), str(n.get("sensorId") or ""))
+        item = _build_item(n, actor, old)
+        ddb.put_item(TableName=SENSOR_CURRENT_TABLE, Item=item)
+        affected += 1
+
+    return _resp(200, data={"affectedCount": affected, "message": "applied"}, request_id=request_id)
+
+
+def _create_or_update_sensor(body: Dict[str, Any], actor: str, request_id: str, release_id: Optional[str], create_only: bool) -> Dict[str, Any]:
+    sensor_id = str(body.get("sensorId") or "").strip()
+    facility_id = str(body.get("facilityId") or "").strip()
+    old = _get_sensor_item(facility_id, sensor_id) if facility_id and sensor_id else None
+    if create_only and old is not None:
+        raise HttpError(409, "CONFLICT", "sensor already exists")
+    if (not create_only) and old is None:
+        raise HttpError(404, "NOT_FOUND", "sensor not found")
+
+    norm = _normalize_sensor_input(body, release_id=release_id, old=old)
+    item = _build_item(norm, actor, old)
+    ddb.put_item(TableName=SENSOR_CURRENT_TABLE, Item=item)
+    return _resp(200 if old else 201, data={"item": _to_plain(item), "message": "updated" if old else "created"}, request_id=request_id)
+
+
+def _delete_sensor(body: Dict[str, Any], request_id: str, release_id: Optional[str]) -> Dict[str, Any]:
+    facility_id = str(body.get("facilityId") or "").strip()
+    sensor_id = str(body.get("sensorId") or "").strip()
+    if not facility_id or not sensor_id:
+        raise HttpError(400, "VALIDATION_ERROR", "facilityId and sensorId are required")
+
+    old = _get_sensor_item(facility_id, sensor_id)
+    if not old:
+        raise HttpError(404, "NOT_FOUND", "sensor not found")
+    if release_id and str(old.get("releaseId") or "") != release_id:
+        raise HttpError(404, "NOT_FOUND", "sensor not found in this release")
+
+    ddb.delete_item(
+        TableName=SENSOR_CURRENT_TABLE,
+        Key={"facilityId": _av_s(facility_id), "facilitySensorId": _av_s(_facility_sensor_id(facility_id, sensor_id))},
+    )
+    return _resp(200, data={"message": "deleted", "facilityId": facility_id, "sensorId": sensor_id}, request_id=request_id)
+
+
+def _mark_sensor_applied(sensor_id: str, body: Dict[str, Any], actor: str, request_id: str) -> Dict[str, Any]:
+    facility_id = str(body.get("facilityId") or "").strip()
+    applied_at = str(body.get("appliedAt") or _iso_now())
+    if not facility_id:
+        raise HttpError(400, "VALIDATION_ERROR", "facilityId is required")
+
+    old = _get_sensor_item(facility_id, sensor_id)
+    if not old:
+        raise HttpError(404, "NOT_FOUND", "sensor not found")
+
+    body2 = dict(old)
+    body2["validFrom"] = applied_at
+    if body.get("releaseId"):
+        body2["releaseId"] = str(body.get("releaseId"))
+    norm = _normalize_sensor_input(body2, release_id=None, old=old)
+    item = _build_item(norm, actor, old)
+    ddb.put_item(TableName=SENSOR_CURRENT_TABLE, Item=item)
+    return _resp(200, data={"item": _to_plain(item), "message": "applied"}, request_id=request_id)
+
+
+def lambda_handler(event: Dict[str, Any], context: Any) -> Dict[str, Any]:
+    method, path = _method_path(event)
+    request_id = _request_id(event, context)
+    actor = _actor(event)
 
     try:
-        # ---- masters (NEW) ----
-        if path == "/sensors/masters":
+        if method == "OPTIONS":
+            return _resp(200, data={"ok": True}, request_id=request_id)
+
+        # release scoped routes
+        release_id: Optional[str] = None
+        route_kind: Optional[str] = None
+        parts = [p for p in path.split("/") if p]
+        # /v1/releases/{releaseId}/sensor-masters[/csv/preview|apply]
+        if len(parts) >= 4 and parts[0] == "v1" and parts[1] == "releases" and parts[3] == "sensor-masters":
+            release_id = parts[2]
+            route_kind = "base"
+            if len(parts) == 6 and parts[4] == "csv" and parts[5] in ("preview", "apply"):
+                route_kind = parts[5]
+
+        # /v1/sensors/{sensorId}/applied
+        if len(parts) == 4 and parts[0] == "v1" and parts[1] == "sensors" and parts[3] == "applied":
+            if method != "POST":
+                return _resp(405, err={"code": "METHOD_NOT_ALLOWED", "message": "not allowed"}, request_id=request_id)
+            body = _parse_body(event)
+            return _mark_sensor_applied(parts[2], body, actor, request_id)
+
+        if route_kind == "base":
             if method == "GET":
-                return handle_get_masters(event)
-            return _resp(405, {"message": "Method Not Allowed"})
-
-        # ---- search (NEW) ----
-        if path == "/sensors/search":
+                masters = _get_org_masters(_q(event, "facilityId"), release_id)
+                sensors: List[Dict[str, Any]] = []
+                f = _q(event, "facilityId")
+                if f:
+                    payload = {
+                        "facilityId": f,
+                        "areaId": _q(event, "areaId", "") or "",
+                        "lineId": _q(event, "lineId", "") or "",
+                        "sensorId": _q(event, "sensorId", "") or "",
+                        "deviceName": _q(event, "deviceName", "") or "",
+                    }
+                    sensors = _search_items(payload, release_id)
+                return _resp(200, data={"masters": masters, "items": sensors}, request_id=request_id)
+            body = _parse_body(event)
             if method == "POST":
-                return handle_search_sensors(event)
-            return _resp(405, {"message": "Method Not Allowed"})
+                return _create_or_update_sensor(body, actor, request_id, release_id, create_only=True)
+            if method == "PUT":
+                return _create_or_update_sensor(body, actor, request_id, release_id, create_only=False)
+            if method == "DELETE":
+                return _delete_sensor(body, request_id, release_id)
+            return _resp(405, err={"code": "METHOD_NOT_ALLOWED", "message": "not allowed"}, request_id=request_id)
 
-        # ---- /sensors ----
+        if route_kind == "preview":
+            if method != "POST":
+                return _resp(405, err={"code": "METHOD_NOT_ALLOWED", "message": "not allowed"}, request_id=request_id)
+            body = _parse_body(event)
+            return _sensor_csv_preview(body, request_id, release_id)
+
+        if route_kind == "apply":
+            if method != "POST":
+                return _resp(405, err={"code": "METHOD_NOT_ALLOWED", "message": "not allowed"}, request_id=request_id)
+            body = _parse_body(event)
+            return _sensor_csv_apply(body, actor, request_id, release_id)
+
+        # backward compatible old routes
+        if path == "/sensors/masters":
+            if method != "GET":
+                return _resp(405, err={"code": "METHOD_NOT_ALLOWED", "message": "not allowed"}, request_id=request_id)
+            masters = _get_org_masters(None, None)
+            return _resp(200, data=masters, request_id=request_id)
+
         if path == "/sensors":
             if method == "GET":
-                return handle_get_sensors(event)
+                return _resp(200, data={"items": [], "note": "初期表示は空。検索は POST /sensors/search を使用してください。"}, request_id=request_id)
             if method == "POST":
-                return handle_create_sensor(event)
-            return _resp(405, {"message": "Method Not Allowed"})
+                body = _parse_body(event)
+                return _create_or_update_sensor(body, actor, request_id, None, create_only=True)
+            return _resp(405, err={"code": "METHOD_NOT_ALLOWED", "message": "not allowed"}, request_id=request_id)
 
-        # ---- /sensors/{sensorId} ----
+        if path == "/sensors/search":
+            if method != "POST":
+                return _resp(405, err={"code": "METHOD_NOT_ALLOWED", "message": "not allowed"}, request_id=request_id)
+            body = _parse_body(event)
+            # frontend compatibility: facilityName is effectively facilityId selector
+            if not body.get("facilityId") and body.get("facilityName"):
+                body["facilityId"] = body.get("facilityName")
+            if not body.get("areaId") and body.get("areaName"):
+                body["areaId"] = body.get("areaName")
+            if not body.get("lineId") and body.get("lineName"):
+                body["lineId"] = body.get("lineName")
+            items = _search_items(body, None)
+            return _resp(200, data={"items": items}, request_id=request_id)
+
         if path.startswith("/sensors/"):
-            sid = _path_param_sensor_id(path)
-            if not sid:
-                return _resp(404, {"message": "Not Found"})
-
+            sid = [p for p in path.split("/") if p][1] if len([p for p in path.split("/") if p]) >= 2 else ""
+            body = _parse_body(event)
             if method == "PUT":
-                return handle_update_sensor(event, sid)
+                body["sensorId"] = sid
+                if not body.get("facilityId"):
+                    body["facilityId"] = _q(event, "facilityId") or ""
+                return _create_or_update_sensor(body, actor, request_id, None, create_only=False)
             if method == "DELETE":
-                return handle_delete_sensor(event, sid)
-
-            # API Gateway に無くても害はない（必要になったらRoute追加で使える）
+                req = {"sensorId": sid, "facilityId": body.get("facilityId") or _q(event, "facilityId") or ""}
+                return _delete_sensor(req, request_id, None)
             if method == "GET":
-                facility_id = _q(event, "facilityId")
+                facility_id = _q(event, "facilityId") or str(body.get("facilityId") or "")
                 if not facility_id:
-                    return _bad("facilityId is required (query) without GSI", {"example": f"/sensors/{sid}?facilityId=matsuo_1"})
-                fsid = _facility_sensor_id(str(facility_id), str(sid))
-                item = _get_item_by_pk(fsid, 0)
-                if not item:
-                    return _not_found("Sensor not found")
-                return _resp(200, {"item": _item_to_plain(item)})
+                    raise HttpError(400, "VALIDATION_ERROR", "facilityId is required")
+                it = _get_sensor_item(facility_id, sid)
+                if not it:
+                    raise HttpError(404, "NOT_FOUND", "sensor not found")
+                return _resp(200, data={"item": it}, request_id=request_id)
+            return _resp(405, err={"code": "METHOD_NOT_ALLOWED", "message": "not allowed"}, request_id=request_id)
 
-            return _resp(405, {"message": "Method Not Allowed"})
+        return _resp(404, err={"code": "NOT_FOUND", "message": "not found"}, request_id=request_id)
 
-        return _resp(404, {"message": "Not Found"})
-
+    except HttpError as e:
+        return _resp(e.status, err={"code": e.code, "message": e.message}, request_id=request_id)
+    except ClientError as e:
+        return _resp(500, err={"code": "DDB_ERROR", "message": str(e)}, request_id=request_id)
     except Exception as e:
-        return _server_error("Unhandled error", e)
+        return _resp(500, err={"code": "INTERNAL_ERROR", "message": str(e)}, request_id=request_id)

@@ -1,0 +1,681 @@
+{
+  "tableName": "cfp-ddb-sensor-setting-current",
+  "items": [
+    {
+      "facilityId": {
+        "S": "test-dev"
+      },
+      "facilitySensorId": {
+        "S": "test-dev#251100012"
+      },
+      "sensorId": {
+        "S": "251100012"
+      },
+      "modelId": {
+        "S": "EM-B01T"
+      },
+      "sensorModel": {
+        "S": "EM-B01T"
+      },
+      "sensorCode": {
+        "S": "251100012"
+      },
+      "facilityName": {
+        "S": "test-dev"
+      },
+      "floorId": {
+        "S": "line01"
+      },
+      "floorName": {
+        "S": "line01"
+      },
+      "areaId": {
+        "S": "line01"
+      },
+      "areaName": {
+        "S": "line01"
+      },
+      "lineId": {
+        "S": "line01"
+      },
+      "lineName": {
+        "S": "line01"
+      },
+      "measurementMode": {
+        "S": "DETAIL"
+      },
+      "frequency": {
+        "S": "50Hz"
+      },
+      "deviceName": {
+        "S": "設備_251100012"
+      },
+      "description": {
+        "S": "seed data for test-dev"
+      },
+      "isActive": {
+        "BOOL": true
+      },
+      "circuits": {
+        "M": {
+          "A": {
+            "M": {
+              "target": {
+                "BOOL": true
+              },
+              "powerPhase": {
+                "S": "RS_200V"
+              },
+              "powerFactor": {
+                "N": "100"
+              },
+              "ctConnection": {
+                "S": "600A"
+              },
+              "equipmentId": {
+                "S": "251100012-A"
+              },
+              "equipmentName": {
+                "S": "設置場所A_251100012"
+              }
+            }
+          },
+          "B": {
+            "M": {
+              "target": {
+                "BOOL": true
+              },
+              "powerPhase": {
+                "S": "RS_200V"
+              },
+              "powerFactor": {
+                "N": "100"
+              },
+              "ctConnection": {
+                "S": "600A"
+              },
+              "equipmentId": {
+                "S": "251100012-B"
+              },
+              "equipmentName": {
+                "S": "設置場所B_251100012"
+              }
+            }
+          },
+          "C": {
+            "M": {
+              "target": {
+                "BOOL": false
+              },
+              "powerPhase": {
+                "S": ""
+              },
+              "powerFactor": {
+                "N": "0"
+              },
+              "ctConnection": {
+                "S": ""
+              },
+              "equipmentId": {
+                "S": ""
+              },
+              "equipmentName": {
+                "S": ""
+              }
+            }
+          },
+          "D": {
+            "M": {
+              "target": {
+                "BOOL": false
+              },
+              "powerPhase": {
+                "S": ""
+              },
+              "powerFactor": {
+                "N": "0"
+              },
+              "ctConnection": {
+                "S": ""
+              },
+              "equipmentId": {
+                "S": ""
+              },
+              "equipmentName": {
+                "S": ""
+              }
+            }
+          }
+        }
+      },
+      "validFrom": {
+        "S": "2026-02-26T00:00:00Z"
+      },
+      "releaseId": {
+        "S": "REL#SEED-20260226-TESTDEV"
+      },
+      "version": {
+        "N": "1"
+      },
+      "updatedAt": {
+        "S": "2026-02-26T00:00:00Z"
+      },
+      "updatedBy": {
+        "S": "seed-script"
+      },
+      "source": {
+        "S": "web"
+      },
+      "schemaVersion": {
+        "N": "1"
+      }
+    },
+    {
+      "facilityId": {
+        "S": "test-dev"
+      },
+      "facilitySensorId": {
+        "S": "test-dev#251100016"
+      },
+      "sensorId": {
+        "S": "251100016"
+      },
+      "modelId": {
+        "S": "EM-B01T"
+      },
+      "sensorModel": {
+        "S": "EM-B01T"
+      },
+      "sensorCode": {
+        "S": "251100016"
+      },
+      "facilityName": {
+        "S": "test-dev"
+      },
+      "floorId": {
+        "S": "line02"
+      },
+      "floorName": {
+        "S": "line02"
+      },
+      "areaId": {
+        "S": "line02"
+      },
+      "areaName": {
+        "S": "line02"
+      },
+      "lineId": {
+        "S": "line02"
+      },
+      "lineName": {
+        "S": "line02"
+      },
+      "measurementMode": {
+        "S": "DETAIL"
+      },
+      "frequency": {
+        "S": "50Hz"
+      },
+      "deviceName": {
+        "S": "設備_251100016"
+      },
+      "description": {
+        "S": "seed data for test-dev"
+      },
+      "isActive": {
+        "BOOL": true
+      },
+      "circuits": {
+        "M": {
+          "A": {
+            "M": {
+              "target": {
+                "BOOL": true
+              },
+              "powerPhase": {
+                "S": "RS_200V"
+              },
+              "powerFactor": {
+                "N": "100"
+              },
+              "ctConnection": {
+                "S": "600A"
+              },
+              "equipmentId": {
+                "S": "251100016-A"
+              },
+              "equipmentName": {
+                "S": "設置場所A_251100016"
+              }
+            }
+          },
+          "B": {
+            "M": {
+              "target": {
+                "BOOL": true
+              },
+              "powerPhase": {
+                "S": "RS_200V"
+              },
+              "powerFactor": {
+                "N": "100"
+              },
+              "ctConnection": {
+                "S": "600A"
+              },
+              "equipmentId": {
+                "S": "251100016-B"
+              },
+              "equipmentName": {
+                "S": "設置場所B_251100016"
+              }
+            }
+          },
+          "C": {
+            "M": {
+              "target": {
+                "BOOL": false
+              },
+              "powerPhase": {
+                "S": ""
+              },
+              "powerFactor": {
+                "N": "0"
+              },
+              "ctConnection": {
+                "S": ""
+              },
+              "equipmentId": {
+                "S": ""
+              },
+              "equipmentName": {
+                "S": ""
+              }
+            }
+          },
+          "D": {
+            "M": {
+              "target": {
+                "BOOL": false
+              },
+              "powerPhase": {
+                "S": ""
+              },
+              "powerFactor": {
+                "N": "0"
+              },
+              "ctConnection": {
+                "S": ""
+              },
+              "equipmentId": {
+                "S": ""
+              },
+              "equipmentName": {
+                "S": ""
+              }
+            }
+          }
+        }
+      },
+      "validFrom": {
+        "S": "2026-02-26T00:00:00Z"
+      },
+      "releaseId": {
+        "S": "REL#SEED-20260226-TESTDEV"
+      },
+      "version": {
+        "N": "1"
+      },
+      "updatedAt": {
+        "S": "2026-02-26T00:00:00Z"
+      },
+      "updatedBy": {
+        "S": "seed-script"
+      },
+      "source": {
+        "S": "web"
+      },
+      "schemaVersion": {
+        "N": "1"
+      }
+    },
+    {
+      "facilityId": {
+        "S": "test-dev"
+      },
+      "facilitySensorId": {
+        "S": "test-dev#251100021"
+      },
+      "sensorId": {
+        "S": "251100021"
+      },
+      "modelId": {
+        "S": "EM-B01T"
+      },
+      "sensorModel": {
+        "S": "EM-B01T"
+      },
+      "sensorCode": {
+        "S": "251100021"
+      },
+      "facilityName": {
+        "S": "test-dev"
+      },
+      "floorId": {
+        "S": "line03"
+      },
+      "floorName": {
+        "S": "line03"
+      },
+      "areaId": {
+        "S": "line03"
+      },
+      "areaName": {
+        "S": "line03"
+      },
+      "lineId": {
+        "S": "line03"
+      },
+      "lineName": {
+        "S": "line03"
+      },
+      "measurementMode": {
+        "S": "DETAIL"
+      },
+      "frequency": {
+        "S": "50Hz"
+      },
+      "deviceName": {
+        "S": "設備_251100021"
+      },
+      "description": {
+        "S": "seed data for test-dev"
+      },
+      "isActive": {
+        "BOOL": true
+      },
+      "circuits": {
+        "M": {
+          "A": {
+            "M": {
+              "target": {
+                "BOOL": true
+              },
+              "powerPhase": {
+                "S": "RS_200V"
+              },
+              "powerFactor": {
+                "N": "100"
+              },
+              "ctConnection": {
+                "S": "600A"
+              },
+              "equipmentId": {
+                "S": "251100021-A"
+              },
+              "equipmentName": {
+                "S": "設置場所A_251100021"
+              }
+            }
+          },
+          "B": {
+            "M": {
+              "target": {
+                "BOOL": true
+              },
+              "powerPhase": {
+                "S": "RS_200V"
+              },
+              "powerFactor": {
+                "N": "100"
+              },
+              "ctConnection": {
+                "S": "600A"
+              },
+              "equipmentId": {
+                "S": "251100021-B"
+              },
+              "equipmentName": {
+                "S": "設置場所B_251100021"
+              }
+            }
+          },
+          "C": {
+            "M": {
+              "target": {
+                "BOOL": false
+              },
+              "powerPhase": {
+                "S": ""
+              },
+              "powerFactor": {
+                "N": "0"
+              },
+              "ctConnection": {
+                "S": ""
+              },
+              "equipmentId": {
+                "S": ""
+              },
+              "equipmentName": {
+                "S": ""
+              }
+            }
+          },
+          "D": {
+            "M": {
+              "target": {
+                "BOOL": false
+              },
+              "powerPhase": {
+                "S": ""
+              },
+              "powerFactor": {
+                "N": "0"
+              },
+              "ctConnection": {
+                "S": ""
+              },
+              "equipmentId": {
+                "S": ""
+              },
+              "equipmentName": {
+                "S": ""
+              }
+            }
+          }
+        }
+      },
+      "validFrom": {
+        "S": "2026-02-26T00:00:00Z"
+      },
+      "releaseId": {
+        "S": "REL#SEED-20260226-TESTDEV"
+      },
+      "version": {
+        "N": "1"
+      },
+      "updatedAt": {
+        "S": "2026-02-26T00:00:00Z"
+      },
+      "updatedBy": {
+        "S": "seed-script"
+      },
+      "source": {
+        "S": "web"
+      },
+      "schemaVersion": {
+        "N": "1"
+      }
+    },
+    {
+      "facilityId": {
+        "S": "test-dev"
+      },
+      "facilitySensorId": {
+        "S": "test-dev#251100027"
+      },
+      "sensorId": {
+        "S": "251100027"
+      },
+      "modelId": {
+        "S": "EM-B01T"
+      },
+      "sensorModel": {
+        "S": "EM-B01T"
+      },
+      "sensorCode": {
+        "S": "251100027"
+      },
+      "facilityName": {
+        "S": "test-dev"
+      },
+      "floorId": {
+        "S": "line04"
+      },
+      "floorName": {
+        "S": "line04"
+      },
+      "areaId": {
+        "S": "line04"
+      },
+      "areaName": {
+        "S": "line04"
+      },
+      "lineId": {
+        "S": "line04"
+      },
+      "lineName": {
+        "S": "line04"
+      },
+      "measurementMode": {
+        "S": "DETAIL"
+      },
+      "frequency": {
+        "S": "50Hz"
+      },
+      "deviceName": {
+        "S": "設備_251100027"
+      },
+      "description": {
+        "S": "seed data for test-dev"
+      },
+      "isActive": {
+        "BOOL": true
+      },
+      "circuits": {
+        "M": {
+          "A": {
+            "M": {
+              "target": {
+                "BOOL": true
+              },
+              "powerPhase": {
+                "S": "RS_200V"
+              },
+              "powerFactor": {
+                "N": "100"
+              },
+              "ctConnection": {
+                "S": "600A"
+              },
+              "equipmentId": {
+                "S": "251100027-A"
+              },
+              "equipmentName": {
+                "S": "設置場所A_251100027"
+              }
+            }
+          },
+          "B": {
+            "M": {
+              "target": {
+                "BOOL": true
+              },
+              "powerPhase": {
+                "S": "RS_200V"
+              },
+              "powerFactor": {
+                "N": "100"
+              },
+              "ctConnection": {
+                "S": "600A"
+              },
+              "equipmentId": {
+                "S": "251100027-B"
+              },
+              "equipmentName": {
+                "S": "設置場所B_251100027"
+              }
+            }
+          },
+          "C": {
+            "M": {
+              "target": {
+                "BOOL": false
+              },
+              "powerPhase": {
+                "S": ""
+              },
+              "powerFactor": {
+                "N": "0"
+              },
+              "ctConnection": {
+                "S": ""
+              },
+              "equipmentId": {
+                "S": ""
+              },
+              "equipmentName": {
+                "S": ""
+              }
+            }
+          },
+          "D": {
+            "M": {
+              "target": {
+                "BOOL": false
+              },
+              "powerPhase": {
+                "S": ""
+              },
+              "powerFactor": {
+                "N": "0"
+              },
+              "ctConnection": {
+                "S": ""
+              },
+              "equipmentId": {
+                "S": ""
+              },
+              "equipmentName": {
+                "S": ""
+              }
+            }
+          }
+        }
+      },
+      "validFrom": {
+        "S": "2026-02-26T00:00:00Z"
+      },
+      "releaseId": {
+        "S": "REL#SEED-20260226-TESTDEV"
+      },
+      "version": {
+        "N": "1"
+      },
+      "updatedAt": {
+        "S": "2026-02-26T00:00:00Z"
+      },
+      "updatedBy": {
+        "S": "seed-script"
+      },
+      "source": {
+        "S": "web"
+      },
+      "schemaVersion": {
+        "N": "1"
+      }
+    }
+  ]
+}

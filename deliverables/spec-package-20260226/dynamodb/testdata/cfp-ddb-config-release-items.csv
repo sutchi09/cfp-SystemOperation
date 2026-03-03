@@ -1,0 +1,2 @@
+﻿facilityId,releaseItemKey,releaseId,floorId,lineId,sensorSettingRef,validFrom,validTo,remark,schemaVersion
+matsuo_1,REL#20260226-01#FLOOR#A-ASM#LINE#L-ASM-A#SENSOR#matsuo_1#SENSOR-0001,REL#20260226-01,A-ASM,L-ASM-A,matsuo_1#SENSOR-0001,2026-03-01T00:00:00Z,2026-03-31T23:59:59Z,3月適用設定,1

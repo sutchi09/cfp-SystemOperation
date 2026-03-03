@@ -52,8 +52,10 @@ const BRAND = "#355c9c";
 const styles: Record<string, React.CSSProperties> = {
   header: {
     height: 56,
-    position: "sticky",
+    position: "fixed",
     top: 0,
+    left: 0,
+    right: 0,
     zIndex: 50,
     background: BRAND,
     color: "#fff",
@@ -147,4 +149,3 @@ const styles: Record<string, React.CSSProperties> = {
     whiteSpace: "nowrap",
   },
 };
-

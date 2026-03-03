@@ -59,7 +59,7 @@ export default function Sidebar({ collapsed, width }: SidebarProps) {
 
   return (
     <aside style={wrap} aria-hidden={collapsed}>
-      <div style={groupTitle}>{collapsed ? "DATA" : "▼ データ管理"}</div>
+      <div style={groupTitle}>{collapsed ? "DL" : "▼ センサーデータ取得"}</div>
 
       <NavLink
         to="/app/sensor-data"
@@ -74,19 +74,61 @@ export default function Sidebar({ collapsed, width }: SidebarProps) {
         <Label>センサーデータDL</Label>
       </NavLink>
 
+      <div style={groupTitle}>{collapsed ? "RUN" : "▼ 稼働中設定管理"}</div>
+
       <NavLink
-        to="/app/sensors"
+        to="/app/hierarchy"
         style={({ isActive }) => ({
           ...baseItem,
           background: isActive ? "rgba(255,255,255,.14)" : "",
           fontWeight: isActive ? 800 : 600,
         })}
-        title="センサー管理"
+        title="【稼働中】工場マスタ管理"
+      >
+        <span style={iconStyle}>🏭</span>
+        <Label>【稼働中】工場マスタ管理</Label>
+      </NavLink>
+
+      <NavLink
+        to="/app/sensors-current"
+        style={({ isActive }) => ({
+          ...baseItem,
+          background: isActive ? "rgba(255,255,255,.14)" : "",
+          fontWeight: isActive ? 800 : 600,
+        })}
+        title="【稼働中】センサーマスタ管理"
       >
         <span style={iconStyle}>⚙</span>
-        <Label>センサー管理</Label>
+        <Label>【稼働中】センサーマスタ管理</Label>
+      </NavLink>
+
+      <div style={groupTitle}>{collapsed ? "PLAN" : "▼ 計画管理"}</div>
+
+      <NavLink
+        to="/app/hierarchy-plan"
+        style={({ isActive }) => ({
+          ...baseItem,
+          background: isActive ? "rgba(255,255,255,.14)" : "",
+          fontWeight: isActive ? 800 : 600,
+        })}
+        title="【計画】工場マスタ管理"
+      >
+        <span style={iconStyle}>🗂</span>
+        <Label>【計画】工場マスタ管理</Label>
+      </NavLink>
+
+      <NavLink
+        to="/app/sensors-plan"
+        style={({ isActive }) => ({
+          ...baseItem,
+          background: isActive ? "rgba(255,255,255,.14)" : "",
+          fontWeight: isActive ? 800 : 600,
+        })}
+        title="【計画】センサーマスタ管理"
+      >
+        <span style={iconStyle}>🧩</span>
+        <Label>【計画】センサーマスタ管理</Label>
       </NavLink>
     </aside>
   );
 }
-

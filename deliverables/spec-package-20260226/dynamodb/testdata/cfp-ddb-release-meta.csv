@@ -1,0 +1,2 @@
+﻿facilityId,releaseId,status,effectiveStart,effectiveEnd,cloudConfiguredAt,mobileAppliedAt,appliedBy,source,summary,snapshotS3Key,schemaVersion
+matsuo_1,REL#20260226-01,APPLIED,2026-03-01T00:00:00Z,2026-03-31T23:59:59Z,2026-02-26T09:00:00Z,2026-02-26T10:15:00Z,mobile-app,web,"{""orgCount"":3,""sensorCount"":1}",history/releases/2026/02/26/REL#20260226-01.parquet,1

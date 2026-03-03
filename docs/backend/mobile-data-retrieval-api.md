@@ -106,6 +106,59 @@ facilityId,facilityName,areaId,areaName,lineId,lineName,facilitySensorId,sensorI
 ### 6.3 ソート順
 - `facilitySensorId` 昇順
 
+### 6.4 CSVヘッダー定義（値条件・備考）
+| CSVヘッダー一覧 | 値条件 | 備考 |
+|---|---|---|
+| `facilityId` | 文字列（必須） | 工場ID |
+| `facilityName` | 文字列 | 工場名 |
+| `areaId` | 文字列 | エリアID（現在はフロアID相当を格納する場合あり） |
+| `areaName` | 文字列 | エリア名（現在はフロア名相当を格納する場合あり） |
+| `lineId` | 文字列 | ラインID |
+| `lineName` | 文字列 | ライン名 |
+| `facilitySensorId` | 文字列（`{facilityId}#{sensorId}` 形式） | 工場内センサー一意キー |
+| `sensorId` | 文字列（必須） | センサーID |
+| `modelId` | 文字列 | 型番（`sensorModel` と同義で扱う） |
+| `sensorCode` | 文字列 | センサーコード |
+| `deviceName` | 文字列 | 機器名/設置対象の表示名 |
+| `measurementMode` | `SIMPLE` / `DETAIL` | 測定方式 |
+| `frequency` | `50Hz` / `60Hz` | 周波数 |
+| `isActive` | `true` / `false` | 有効フラグ |
+| `circuitA_target` | `THREE_PHASE_3WIRE` / `SINGLE_PHASE_3WIRE` / `SINGLE_PHASE_2WIRE` | 回路Aの計測対象 |
+| `circuitA_phaseSelectEnabled` | `true` / `false` | 回路Aの相選択可否 |
+| `circuitA_powerPhase` | `RS_200V` / `RS_100V` / `RN_100V` / `LN_200V` / `LN_100V` | 回路Aの電源相 |
+| `circuitA_powerFactor` | 整数 `0`〜`100` | 回路Aの力率 |
+| `circuitA_ctConnection` | `NONE` / `50A` / `100A` / `200A` / `400A` / `600A` | 回路AのCT接続 |
+| `circuitA_equipmentId` | 文字列 | 回路Aの設備ID |
+| `circuitA_equipmentName` | 文字列 | 回路Aの設置場所名 |
+| `circuitB_target` | `THREE_PHASE_3WIRE` / `SINGLE_PHASE_3WIRE` / `SINGLE_PHASE_2WIRE` | 回路Bの計測対象 |
+| `circuitB_phaseSelectEnabled` | `true` / `false` | 回路Bの相選択可否 |
+| `circuitB_powerPhase` | `RS_200V` / `RS_100V` / `RN_100V` / `LN_200V` / `LN_100V` | 回路Bの電源相 |
+| `circuitB_powerFactor` | 整数 `0`〜`100` | 回路Bの力率 |
+| `circuitB_ctConnection` | `NONE` / `50A` / `100A` / `200A` / `400A` / `600A` | 回路BのCT接続 |
+| `circuitB_equipmentId` | 文字列 | 回路Bの設備ID |
+| `circuitB_equipmentName` | 文字列 | 回路Bの設置場所名 |
+| `circuitC_target` | `THREE_PHASE_3WIRE` / `SINGLE_PHASE_3WIRE` / `SINGLE_PHASE_2WIRE` | 回路Cの計測対象 |
+| `circuitC_phaseSelectEnabled` | `true` / `false` | 回路Cの相選択可否 |
+| `circuitC_powerPhase` | `RS_200V` / `RS_100V` / `RN_100V` / `LN_200V` / `LN_100V` | 回路Cの電源相 |
+| `circuitC_powerFactor` | 整数 `0`〜`100` | 回路Cの力率 |
+| `circuitC_ctConnection` | `NONE` / `50A` / `100A` / `200A` / `400A` / `600A` | 回路CのCT接続 |
+| `circuitC_equipmentId` | 文字列 | 回路Cの設備ID |
+| `circuitC_equipmentName` | 文字列 | 回路Cの設置場所名 |
+| `circuitD_target` | `THREE_PHASE_3WIRE` / `SINGLE_PHASE_3WIRE` / `SINGLE_PHASE_2WIRE` | 回路Dの計測対象 |
+| `circuitD_phaseSelectEnabled` | `true` / `false` | 回路Dの相選択可否 |
+| `circuitD_powerPhase` | `RS_200V` / `RS_100V` / `RN_100V` / `LN_200V` / `LN_100V` | 回路Dの電源相 |
+| `circuitD_powerFactor` | 整数 `0`〜`100` | 回路Dの力率 |
+| `circuitD_ctConnection` | `NONE` / `50A` / `100A` / `200A` / `400A` / `600A` | 回路DのCT接続 |
+| `circuitD_equipmentId` | 文字列 | 回路Dの設備ID |
+| `circuitD_equipmentName` | 文字列 | 回路Dの設置場所名 |
+| `validFrom` | ISO8601日時（例: `2026-02-26T00:00:00Z`） | 設定有効開始日時 |
+| `updatedAt` | ISO8601日時 | 更新日時 |
+| `updatedBy` | 文字列 | 更新者 |
+| `source` | 文字列（通常: `web` / `mobile`） | 更新ソース |
+| `releaseId` | 文字列 | リリース識別子 |
+| `version` | 数値（整数） | 楽観ロック用バージョン |
+| `schemaVersion` | 数値（整数、現行 `1`） | レコードスキーマ版 |
+
 ## 7. 非機能要件
 - URL有効期限: 900秒（15分）
 - 監査ログ: `requestId`, `facilityId`, `principal`, `recordCount`, `status`

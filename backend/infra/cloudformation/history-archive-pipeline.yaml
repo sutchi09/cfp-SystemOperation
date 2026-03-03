@@ -1,0 +1,172 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: History archive pipeline (EventBridge -> SQS -> Lambda -> S3 Parquet)
+
+Parameters:
+  ProjectName:
+    Type: String
+    Default: cfp-history
+  ArchiveBucketName:
+    Type: String
+    Default: cfp-history-archive-bucket
+  ArchivePrefix:
+    Type: String
+    Default: history/release-items
+  PyarrowLayerArn:
+    Type: String
+    Default: ""
+    Description: Optional Lambda Layer ARN that contains pyarrow
+
+Conditions:
+  HasPyarrowLayer: !Not [!Equals [!Ref PyarrowLayerArn, ""]]
+
+Resources:
+  ArchiveBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Ref ArchiveBucketName
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+
+  HistoryQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !Sub "${ProjectName}-archive-queue"
+      VisibilityTimeout: 120
+      MessageRetentionPeriod: 1209600
+
+  ArchiveLambdaRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub "${ProjectName}-archive-lambda-role"
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: archive-write-s3
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - s3:PutObject
+                Resource: !Sub "${ArchiveBucket.Arn}/*"
+              - Effect: Allow
+                Action:
+                  - sqs:ReceiveMessage
+                  - sqs:DeleteMessage
+                  - sqs:GetQueueAttributes
+                Resource: !GetAtt HistoryQueue.Arn
+
+  HistoryArchiveFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub "${ProjectName}-archive-history"
+      Runtime: python3.13
+      Handler: index.lambda_handler
+      Timeout: 60
+      MemorySize: 512
+      Role: !GetAtt ArchiveLambdaRole.Arn
+      Layers: !If
+        - HasPyarrowLayer
+        - [!Ref PyarrowLayerArn]
+        - []
+      Environment:
+        Variables:
+          ARCHIVE_BUCKET: !Ref ArchiveBucket
+          ARCHIVE_PREFIX: !Ref ArchivePrefix
+      Code:
+        ZipFile: |
+          import io, json, os
+          from datetime import datetime, timezone
+          import boto3
+
+          s3 = boto3.client("s3")
+          BUCKET = os.environ["ARCHIVE_BUCKET"]
+          PREFIX = os.environ.get("ARCHIVE_PREFIX", "history/release-items")
+
+          def _parts():
+              now = datetime.now(timezone.utc)
+              return now.strftime("%Y"), now.strftime("%m"), now.strftime("%d"), now.strftime("%Y%m%dT%H%M%SZ")
+
+          def lambda_handler(event, context):
+              records = event.get("Records") or []
+              items = []
+              for r in records:
+                  try:
+                      items.append(json.loads(r.get("body") or "{}"))
+                  except Exception:
+                      pass
+              if not items:
+                  return {"statusCode": 200, "body": json.dumps({"message": "no records"})}
+
+              import pyarrow as pa
+              import pyarrow.parquet as pq
+
+              table = pa.Table.from_pylist(items)
+              buf = io.BytesIO()
+              pq.write_table(table, buf, compression="snappy")
+
+              yyyy, mm, dd, ts = _parts()
+              key = f"{PREFIX.rstrip('/')}/year={yyyy}/month={mm}/day={dd}/release-items-{ts}.parquet"
+              s3.put_object(Bucket=BUCKET, Key=key, Body=buf.getvalue(), ContentType="application/octet-stream")
+              return {"statusCode": 200, "body": json.dumps({"key": key, "count": len(items)})}
+
+  QueueEventSource:
+    Type: AWS::Lambda::EventSourceMapping
+    Properties:
+      EventSourceArn: !GetAtt HistoryQueue.Arn
+      FunctionName: !Ref HistoryArchiveFunction
+      BatchSize: 10
+      Enabled: true
+
+  HistoryEventBusRule:
+    Type: AWS::Events::Rule
+    Properties:
+      Name: !Sub "${ProjectName}-release-events-to-sqs"
+      EventPattern:
+        source:
+          - cfp.release
+        detail-type:
+          - release.changed
+          - release.applied
+      Targets:
+        - Id: toHistoryQueue
+          Arn: !GetAtt HistoryQueue.Arn
+
+  QueuePolicy:
+    Type: AWS::SQS::QueuePolicy
+    Properties:
+      Queues:
+        - !Ref HistoryQueue
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: events.amazonaws.com
+            Action: sqs:SendMessage
+            Resource: !GetAtt HistoryQueue.Arn
+            Condition:
+              ArnEquals:
+                aws:SourceArn: !GetAtt HistoryEventBusRule.Arn
+
+Outputs:
+  ArchiveBucketOut:
+    Value: !Ref ArchiveBucket
+  HistoryQueueOut:
+    Value: !Ref HistoryQueue
+  HistoryArchiveFunctionOut:
+    Value: !Ref HistoryArchiveFunction

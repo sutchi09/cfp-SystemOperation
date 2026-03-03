@@ -1,0 +1,759 @@
+.hierPage {
+  max-width: 1540px;
+  margin: 0 auto;
+  padding: 16px 18px;
+}
+
+.hierHeader {
+  margin-bottom: 12px;
+}
+
+.hierTitle {
+  margin: 0 0 4px;
+  font-size: var(--font-size-page-title);
+  font-weight: 800;
+  color: #1f2a44;
+}
+
+.hierSub {
+  margin: 0;
+  font-size: 13px;
+  color: #54607a;
+}
+
+.hierTreeCard {
+  background: #fff;
+  border: 1px solid #e3e8f4;
+  border-radius: 16px;
+  box-shadow: 0 3px 14px rgba(10, 30, 80, 0.06);
+  padding: 14px 14px 16px;
+}
+
+.hierPanelHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.hierPanelTitle {
+  margin: 0;
+  font-size: var(--font-size-panel-title);
+  font-weight: 800;
+  color: #23304f;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hierPanelCount {
+  font-size: 13px;
+  color: #4f638b;
+  font-weight: 700;
+}
+
+.hierPanelActions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.hierTreeList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.hierNodeGroup {
+  display: flex;
+  flex-direction: column;
+}
+
+.hierNode {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 12px;
+  padding: 8px 10px;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.hierNode.is-selected {
+  background: #e8f1ff;
+}
+
+.hierNodeFacility {
+  border: 1px solid #d5e1f6;
+}
+
+.hierNodeFloor {
+  margin-left: 20px;
+  border: 1px solid #e4ebf9;
+}
+
+.hierNodeLine {
+  margin-left: 40px;
+  padding-left: 8px;
+  border-top: 1px dashed #dae4f4;
+  border-bottom: 1px dashed #dae4f4;
+  border-left: 2px solid #d6e0f3;
+  background: #fbfcff;
+}
+
+.hierLeafDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #7996d2;
+  flex: 0 0 auto;
+}
+
+.hierExpandBtn {
+  border: none;
+  background: transparent;
+  color: #3a4d77;
+  cursor: pointer;
+  font-size: 12px;
+  width: 22px;
+  height: 22px;
+  border-radius: 8px;
+  transition: transform 180ms ease, background-color 160ms ease;
+}
+
+.hierExpandBtn:hover {
+  background: #f0f4fe;
+}
+
+.hierExpandBtn.is-open {
+  transform: rotate(90deg);
+}
+
+.hierNodeMain {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  width: 100%;
+  padding: 2px 0;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  align-items: center;
+  text-align: left;
+}
+
+.hierMiniActions {
+  display: flex;
+  gap: 6px;
+}
+
+.hierMiniBtn {
+  border: 1px solid #d2ddf6;
+  background: #f4f8ff;
+  color: #3d527e;
+  border-radius: 8px;
+  padding: 3px 7px;
+  min-width: 52px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  word-break: keep-all;
+  cursor: pointer;
+}
+
+.hierNodeLabel {
+  font-size: 14px;
+  font-weight: 700;
+  color: #223252;
+}
+
+.hierCountBadge {
+  font-size: 11px;
+  font-weight: 700;
+  color: #36538f;
+  background: #edf3ff;
+  border-radius: 8px;
+  padding: 4px 9px;
+}
+
+.hierCollapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transform: translateY(-2px);
+  transition: grid-template-rows 220ms ease, opacity 160ms ease, transform 220ms ease;
+}
+
+.hierCollapse.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.hierNodeChildren {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 6px;
+}
+
+.hierBtn {
+  border: none;
+  border-radius: 10px;
+  padding: 8px 11px;
+  cursor: pointer;
+  background: #e8eefc;
+  color: #12316f;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.hierBtnPrimary {
+  background: #8de6a3;
+  color: #043717;
+}
+
+.hierBtnDanger {
+  background: #ffe7e7;
+  color: #7f1d1d;
+}
+
+.hierLayout {
+  display: grid;
+  grid-template-columns: minmax(250px, 0.72fr) minmax(0, 1.9fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.hierLayout.is-tree-collapsed {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+
+.hierLayout.is-tree-collapsed .hierTreeList {
+  display: none;
+}
+
+.hierDetailPane {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.hierDetailCard {
+  border: 1px solid #dce5f8;
+  border-radius: 12px;
+  background: #f9fbff;
+  padding: 12px;
+  overflow: hidden;
+}
+
+.hierDetailTitle {
+  margin: 0 0 10px;
+  font-size: 14px;
+  color: #23365e;
+}
+
+.hierMasterHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.hierMasterScope {
+  font-size: 12px;
+  color: #4f6185;
+  background: #edf3ff;
+  border: 1px solid #d7e3f9;
+  border-radius: 999px;
+  padding: 4px 10px;
+}
+
+.hierMasterActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.hierFutureToolbar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.hierFutureList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hierFutureItem {
+  width: 100%;
+  border: 1px solid #dbe4f7;
+  border-radius: 10px;
+  background: #f9fbff;
+  padding: 9px 10px;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.hierFutureItem:hover {
+  border-color: #bfd2f3;
+}
+
+.hierFutureItem.is-selected {
+  border-color: #8fb2ec;
+  background: #eef5ff;
+}
+
+.hierFutureLine {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #29416d;
+  line-height: 1.4;
+}
+
+.hierFutureLine + .hierFutureLine {
+  margin-top: 4px;
+}
+
+.hierFutureStatus {
+  font-size: 11px;
+  font-weight: 700;
+  color: #24457c;
+  border: 1px solid #c8daf8;
+  background: #eaf2ff;
+  border-radius: 999px;
+  padding: 2px 8px;
+  white-space: nowrap;
+}
+
+.hierFilterRow {
+  display: grid;
+  grid-template-columns: minmax(220px, 1.1fr) minmax(120px, 0.5fr) minmax(120px, 0.5fr) auto;
+  gap: 8px;
+  align-items: end;
+  margin-bottom: 10px;
+  min-width: 0;
+}
+
+.hierDetailRow {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: 8px;
+  padding: 5px 0;
+  border-bottom: 1px solid #e6ecf9;
+}
+
+.hierDetailRow:last-child {
+  border-bottom: none;
+}
+
+.hierDetailKey {
+  font-size: 12px;
+  color: #5a6988;
+}
+
+.hierDetailVal {
+  font-size: 13px;
+  color: #23314e;
+  font-weight: 600;
+  word-break: break-all;
+}
+
+.hierGuideList {
+  margin: 0;
+  padding-left: 18px;
+  color: #324665;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.hierTableWrap {
+  border: 1px solid #dce5f8;
+  border-radius: 10px;
+  overflow: auto;
+  background: #fff;
+  max-width: 100%;
+}
+
+.hierTable {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.hierTable th {
+  font-size: 12px;
+  color: #4d5f84;
+  text-align: left;
+  padding: 9px 10px;
+  border-bottom: 1px solid #e4ebfb;
+  background: #f4f8ff;
+}
+
+.hierTable td {
+  font-size: 13px;
+  color: #27395f;
+  padding: 9px 10px;
+  border-bottom: 1px solid #eef3ff;
+  vertical-align: top;
+  word-break: break-word;
+}
+
+.hierTable input[type="checkbox"] {
+  width: 14px;
+  height: 14px;
+  accent-color: #2f5fb3;
+}
+
+.hierTable th:first-child,
+.hierTable td:first-child {
+  width: 34px;
+}
+
+.hierTable th:last-child,
+.hierTable td:last-child {
+  width: 126px;
+}
+
+.hierEmptyCell {
+  text-align: center;
+  color: #60739b;
+  padding: 22px 10px !important;
+}
+
+.hierRowActions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.hierSearchWrap {
+  margin-bottom: 12px;
+  border: 1px solid #dce5f8;
+  border-radius: 12px;
+  background: #f8fbff;
+  padding: 10px 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: end;
+}
+
+.hierSearchLabel {
+  font-size: 12px;
+  color: #495a7e;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.hierSearchLabelText {
+  white-space: nowrap;
+}
+
+.hierSummaryPill {
+  font-size: 12px;
+  color: #284377;
+  font-weight: 700;
+  background: #eaf1ff;
+  border: 1px solid #d2dff9;
+  padding: 7px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.hierModalBody {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.hierModalRow {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.hierModalLabelText {
+  font-size: 13px;
+  font-weight: 700;
+  color: #25385f;
+}
+
+.hierInput {
+  width: 100%;
+  border: 1px solid #d8deed;
+  border-radius: 10px;
+  padding: 9px 10px;
+  font-size: 13px;
+}
+
+.hierModalActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+
+.hierErrorText {
+  color: #9f1239;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.hierAlertText {
+  margin-top: 6px;
+  color: #8a2a00;
+  font-size: 13px;
+  font-weight: 700;
+  background: #fff2e8;
+  border: 1px solid #ffd8bf;
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+
+.hierDeletePreview {
+  border: 1px solid #e3e9f7;
+  background: #f9fbff;
+  border-radius: 10px;
+  padding: 10px;
+}
+
+.hierDeleteTitle {
+  font-size: 13px;
+  font-weight: 800;
+  color: #2a3d66;
+  margin-bottom: 6px;
+}
+
+.hierDeleteLine {
+  font-size: 13px;
+  color: #223252;
+  white-space: pre-wrap;
+  line-height: 1.45;
+}
+
+.hierCsvHelp {
+  font-size: 12px;
+  color: #3b4a6d;
+}
+
+.hierCsvHelp code {
+  display: block;
+  margin-top: 6px;
+  padding: 6px 8px;
+  border: 1px solid #dce5f8;
+  border-radius: 8px;
+  background: #f8fbff;
+  color: #203257;
+}
+
+.hierCsvText {
+  width: 100%;
+  min-height: 180px;
+  border: 1px solid #d8deed;
+  border-radius: 10px;
+  padding: 10px;
+  font-size: 13px;
+  resize: vertical;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.hierGanttWrap {
+  border: 1px solid #dce5f8;
+  border-radius: 12px;
+  background: #f9fbff;
+  padding: 12px;
+}
+
+.hierGanttHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.hierGanttMove {
+  display: flex;
+  gap: 6px;
+}
+
+.hierGanttBody {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hierGanttAxisRow {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.hierGanttAxisSpacer {
+  min-height: 1px;
+}
+
+.hierGanttAxisStack {
+  display: flex;
+  flex-direction: column;
+}
+
+.hierGanttAxisYear {
+  display: grid;
+  gap: 0;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  border: 1px solid #dbe6fb;
+  border-bottom: none;
+  border-radius: 8px 8px 0 0;
+  overflow: hidden;
+  background: #f8fbff;
+}
+
+.hierGanttAxisYearCell {
+  height: 26px;
+  border-right: 1px solid #edf2ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #4f638b;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.hierGanttAxisYearCell:last-child {
+  border-right: none;
+}
+
+.hierGanttAxisMonth {
+  display: grid;
+  gap: 0;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  border: 1px solid #dbe6fb;
+  border-radius: 0 0 8px 8px;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.hierGanttAxisMonthCell {
+  height: 30px;
+  border-right: 1px solid #edf2ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #5a6d94;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.hierGanttAxisMonthCell:last-child {
+  border-right: none;
+}
+
+.hierGanttRow {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 8px;
+  align-items: center;
+}
+
+.hierGanttLabel {
+  font-size: 12px;
+  color: #2a3d66;
+  font-weight: 700;
+}
+
+.hierGanttLane {
+  position: relative;
+  height: 12px;
+  border-radius: 999px;
+  background: #e8eefc;
+  overflow: hidden;
+}
+
+.hierGanttFocus {
+  position: absolute;
+  top: 0;
+  width: 2px;
+  height: 12px;
+  background: #d93025;
+  opacity: 0.85;
+  z-index: 2;
+}
+
+.hierGanttBar {
+  position: absolute;
+  top: 1px;
+  height: 10px;
+  border-radius: 999px;
+}
+
+.hierGanttBar.is-current {
+  background: #1f4fb0;
+}
+
+.hierGanttBar.is-plan {
+  background: #20a05e;
+}
+
+@media (max-width: 980px) {
+  .hierPanelHead {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .hierPanelActions {
+    width: 100%;
+  }
+
+  .hierBtn {
+    width: 100%;
+  }
+
+  .hierLayout {
+    grid-template-columns: 1fr;
+  }
+
+  .hierSearchWrap {
+    grid-template-columns: 1fr;
+  }
+
+  .hierSummaryPill {
+    white-space: normal;
+  }
+
+  .hierFilterRow {
+    grid-template-columns: 1fr;
+  }
+
+  .hierGanttRow {
+    grid-template-columns: 1fr;
+  }
+
+  .hierMasterActions {
+    justify-content: flex-start;
+  }
+
+  .hierSearchLabelText {
+    white-space: normal;
+  }
+}

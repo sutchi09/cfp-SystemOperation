@@ -13,3 +13,7 @@
 - ZIP生成ジョブ
 - マスタ同期ジョブ
 - 集計/アーカイブ処理
+
+## 現在の実装
+- `history_archive/lambda_function.py`
+  - SQSイベントを受けて S3 に Parquet 形式で履歴保管するバッチ

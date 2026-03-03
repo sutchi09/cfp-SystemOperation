@@ -141,6 +141,58 @@ export type DeleteSensorResponse = {
   [key: string]: any;
 };
 
+export type OrgEntityType = "FACILITY" | "FLOOR" | "LINE";
+
+export type OrgMasterItem = {
+  entityType: OrgEntityType;
+  facilityId: string;
+  facilityName?: string;
+  floorId?: string;
+  floorName?: string;
+  lineId?: string;
+  lineName?: string;
+  effectiveStart: string;
+  effectiveEnd: string;
+  isActive?: boolean;
+  sortOrder?: number;
+  remark?: string;
+  version?: number;
+  schemaVersion?: number;
+  updatedAt?: string;
+  updatedBy?: string;
+  entityKey?: string;
+  [key: string]: any;
+};
+
+export type OrgListResponse = {
+  requestId?: string;
+  data?: {
+    facilities?: OrgMasterItem[];
+    floors?: OrgMasterItem[];
+    lines?: OrgMasterItem[];
+    nextToken?: string | null;
+  };
+  error?: { code?: string; message?: string } | null;
+};
+
+export type OrgCommandResponse = {
+  requestId?: string;
+  data?: { affectedCount?: number; message?: string };
+  error?: { code?: string; message?: string } | null;
+};
+
+export type OrgCsvPreviewResponse = {
+  requestId?: string;
+  data?: {
+    previewToken?: string;
+    toCreate?: any[];
+    toUpdate?: any[];
+    unchanged?: any[];
+    invalid?: any[];
+  };
+  error?: { code?: string; message?: string } | null;
+};
+
 /* =========================
  * Helpers
  * ========================= */
@@ -382,4 +434,101 @@ export async function deleteSensor(sensorId: string, facilityId: string): Promis
   return handleJsonResponse<DeleteSensorResponse>(res);
 }
 
+/** GET /v1/orgs/masters */
+export async function listOrgMasters(params?: {
+  facilityId?: string;
+  asOf?: string;
+  includeInactive?: boolean;
+  nextToken?: string;
+}): Promise<OrgListResponse> {
+  const tokens = requireTokens();
+  const url = buildUrlWithQuery("/v1/orgs/masters", {
+    facilityId: params?.facilityId,
+    asOf: params?.asOf,
+    includeInactive:
+      params?.includeInactive === undefined ? undefined : String(params.includeInactive),
+    nextToken: params?.nextToken,
+  });
+  const res = await fetch(url, {
+    method: "GET",
+    headers: {
+      "Content-Type": "application/json",
+      ...buildAuthHeader(tokens),
+    },
+  });
+  return handleJsonResponse<OrgListResponse>(res);
+}
+
+/** POST /v1/orgs/masters */
+export async function createOrgMaster(req: Record<string, any>): Promise<OrgCommandResponse> {
+  const tokens = requireTokens();
+  const res = await fetch(buildUrl("/v1/orgs/masters"), {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...buildAuthHeader(tokens),
+    },
+    body: JSON.stringify(req),
+  });
+  return handleJsonResponse<OrgCommandResponse>(res);
+}
+
+/** PUT /v1/orgs/masters */
+export async function updateOrgMaster(req: Record<string, any>): Promise<OrgCommandResponse> {
+  const tokens = requireTokens();
+  const res = await fetch(buildUrl("/v1/orgs/masters"), {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      ...buildAuthHeader(tokens),
+    },
+    body: JSON.stringify(req),
+  });
+  return handleJsonResponse<OrgCommandResponse>(res);
+}
+
+/** DELETE /v1/orgs/masters */
+export async function deleteOrgMasters(req: {
+  targets: Array<Record<string, any>>;
+  reason?: string;
+}): Promise<OrgCommandResponse> {
+  const tokens = requireTokens();
+  const res = await fetch(buildUrl("/v1/orgs/masters"), {
+    method: "DELETE",
+    headers: {
+      "Content-Type": "application/json",
+      ...buildAuthHeader(tokens),
+    },
+    body: JSON.stringify(req),
+  });
+  return handleJsonResponse<OrgCommandResponse>(res);
+}
+
+/** POST /v1/orgs/masters/csv/preview */
+export async function previewOrgMastersCsv(csvText: string): Promise<OrgCsvPreviewResponse> {
+  const tokens = requireTokens();
+  const res = await fetch(buildUrl("/v1/orgs/masters/csv/preview"), {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...buildAuthHeader(tokens),
+    },
+    body: JSON.stringify({ csvText }),
+  });
+  return handleJsonResponse<OrgCsvPreviewResponse>(res);
+}
+
+/** POST /v1/orgs/masters/csv/apply */
+export async function applyOrgMastersCsv(previewToken: string): Promise<OrgCommandResponse> {
+  const tokens = requireTokens();
+  const res = await fetch(buildUrl("/v1/orgs/masters/csv/apply"), {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...buildAuthHeader(tokens),
+    },
+    body: JSON.stringify({ previewToken }),
+  });
+  return handleJsonResponse<OrgCommandResponse>(res);
+}
 

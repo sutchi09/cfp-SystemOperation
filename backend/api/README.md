@@ -34,3 +34,13 @@ API機能で利用するデータと実装を管理するディレクトリ。
   - センサー管理 API (`/sensors*`) 用 Lambda
 - `sensors/management/README.md`
   - センサー管理 Lambda の入出力/環境変数/エラー仕様
+- `releases/management/lambda_function.py`
+  - 期間版管理 API (`/v1/releases*`) 用 Lambda
+- `releases/management/README.md`
+  - 期間版管理 Lambda の入出力/環境変数/エラー仕様
+- `etl/lambda_function.py`
+  - `finish.txt` 起点のETL実行（CSV加工・出力）
+- `etl/rds_loader/lambda_function.py`
+  - ETL出力CSVをRDSへ取り込む定期実行Lambda（1時間窓 + S3台帳）
+- `etl/rds_loader/README.md`
+  - RDS Loader Lambda の入出力/環境変数/台帳仕様

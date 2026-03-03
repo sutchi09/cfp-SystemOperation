@@ -1,0 +1,339 @@
+openapi: 3.0.3
+info:
+  title: CFP Org Masters API
+  version: 1.0.0
+  description: >
+    工場/フロア/ライン管理 API（Step1 凍結版）。
+    JWT 必須、CSV一括は preview/apply の2段階。
+
+servers:
+  - url: https://{apiId}.execute-api.{region}.amazonaws.com/{stage}
+    variables:
+      apiId:
+        default: your-web-api-id
+      region:
+        default: ap-northeast-1
+      stage:
+        default: prod
+
+tags:
+  - name: OrgMasters
+
+paths:
+  /v1/orgs/masters:
+    get:
+      tags: [OrgMasters]
+      summary: 工場/フロア/ライン一覧取得
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: facilityId
+          schema: { type: string }
+        - in: query
+          name: asOf
+          schema:
+            type: string
+            format: date-time
+        - in: query
+          name: includeInactive
+          schema:
+            type: boolean
+            default: false
+        - in: query
+          name: nextToken
+          schema: { type: string }
+      responses:
+        "200":
+          description: success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListResponse"
+    post:
+      tags: [OrgMasters]
+      summary: 単体追加
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpsertRequest"
+      responses:
+        "200":
+          description: success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommandResponse"
+    put:
+      tags: [OrgMasters]
+      summary: 単体更新
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpsertRequest"
+      responses:
+        "200":
+          description: success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommandResponse"
+    delete:
+      tags: [OrgMasters]
+      summary: 論理削除（単体/複数、カスケード）
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeleteRequest"
+      responses:
+        "200":
+          description: success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommandResponse"
+
+  /v1/orgs/masters/csv/preview:
+    post:
+      tags: [OrgMasters]
+      summary: CSV適用前プレビュー
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CsvPreviewRequest"
+      responses:
+        "200":
+          description: success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CsvPreviewResponse"
+
+  /v1/orgs/masters/csv/apply:
+    post:
+      tags: [OrgMasters]
+      summary: CSV確定適用
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CsvApplyRequest"
+      responses:
+        "200":
+          description: success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommandResponse"
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    EntityType:
+      type: string
+      enum: [FACILITY, FLOOR, LINE]
+
+    OrgMasterItem:
+      type: object
+      required: [entityType, facilityId, effectiveStart, effectiveEnd]
+      properties:
+        entityType:
+          $ref: "#/components/schemas/EntityType"
+        facilityId:
+          type: string
+        facilityName:
+          type: string
+        floorId:
+          type: string
+        floorName:
+          type: string
+        lineId:
+          type: string
+        lineName:
+          type: string
+        effectiveStart:
+          type: string
+          format: date-time
+        effectiveEnd:
+          type: string
+          format: date-time
+        isActive:
+          type: boolean
+          default: true
+        sortOrder:
+          type: integer
+        remark:
+          type: string
+        version:
+          type: integer
+        schemaVersion:
+          type: integer
+        updatedAt:
+          type: string
+          format: date-time
+        updatedBy:
+          type: string
+
+    ListResponse:
+      type: object
+      properties:
+        requestId:
+          type: string
+        data:
+          type: object
+          properties:
+            facilities:
+              type: array
+              items:
+                $ref: "#/components/schemas/OrgMasterItem"
+            floors:
+              type: array
+              items:
+                $ref: "#/components/schemas/OrgMasterItem"
+            lines:
+              type: array
+              items:
+                $ref: "#/components/schemas/OrgMasterItem"
+            nextToken:
+              type: string
+              nullable: true
+        error:
+          nullable: true
+
+    UpsertRequest:
+      allOf:
+        - $ref: "#/components/schemas/OrgMasterItem"
+
+    DeleteTarget:
+      type: object
+      required: [entityType, facilityId, effectiveStart]
+      properties:
+        entityType:
+          $ref: "#/components/schemas/EntityType"
+        facilityId:
+          type: string
+        floorId:
+          type: string
+        lineId:
+          type: string
+        effectiveStart:
+          type: string
+          format: date-time
+
+    DeleteRequest:
+      type: object
+      required: [targets]
+      properties:
+        targets:
+          type: array
+          items:
+            $ref: "#/components/schemas/DeleteTarget"
+        reason:
+          type: string
+
+    CsvPreviewRequest:
+      type: object
+      properties:
+        csvText:
+          type: string
+          description: UTF-8 CSV text
+
+    CsvDiffItem:
+      type: object
+      properties:
+        rowNo:
+          type: integer
+        key:
+          type: string
+        entityType:
+          $ref: "#/components/schemas/EntityType"
+        facilityId:
+          type: string
+        floorId:
+          type: string
+        lineId:
+          type: string
+        effectiveStart:
+          type: string
+          format: date-time
+        effectiveEnd:
+          type: string
+          format: date-time
+        reason:
+          type: string
+
+    CsvPreviewResponse:
+      type: object
+      properties:
+        requestId:
+          type: string
+        data:
+          type: object
+          properties:
+            previewToken:
+              type: string
+            toCreate:
+              type: array
+              items:
+                $ref: "#/components/schemas/CsvDiffItem"
+            toUpdate:
+              type: array
+              items:
+                $ref: "#/components/schemas/CsvDiffItem"
+            unchanged:
+              type: array
+              items:
+                $ref: "#/components/schemas/CsvDiffItem"
+            invalid:
+              type: array
+              items:
+                $ref: "#/components/schemas/CsvDiffItem"
+        error:
+          nullable: true
+
+    CsvApplyRequest:
+      type: object
+      required: [previewToken]
+      properties:
+        previewToken:
+          type: string
+
+    CommandResponse:
+      type: object
+      properties:
+        requestId:
+          type: string
+        data:
+          type: object
+          properties:
+            affectedCount:
+              type: integer
+            message:
+              type: string
+        error:
+          nullable: true
+
