@@ -483,6 +483,19 @@
   gap: 12px;
 }
 
+.hierModalGrid {
+  display: grid;
+  gap: 12px;
+}
+
+.hierModalGrid2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.hierModalGrid3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 .hierModalRow {
   display: flex;
   flex-direction: column;
@@ -493,6 +506,11 @@
   font-size: 13px;
   font-weight: 700;
   color: #25385f;
+}
+
+.hierRequired {
+  color: #cc173f;
+  font-weight: 800;
 }
 
 .hierInput {
@@ -742,6 +760,11 @@
   }
 
   .hierFilterRow {
+    grid-template-columns: 1fr;
+  }
+
+  .hierModalGrid2,
+  .hierModalGrid3 {
     grid-template-columns: 1fr;
   }
 

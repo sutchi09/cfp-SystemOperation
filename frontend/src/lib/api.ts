@@ -97,6 +97,24 @@ export type ListSensorsResponse = {
   items: SensorItem[];
 };
 
+export type SensorMastersResponse = {
+  requestId?: string;
+  data?: {
+    facilities?: Array<{ facilityId?: string; facilityName?: string; name?: string }>;
+    areas?: Array<{ facilityId?: string; areaId?: string; areaName?: string; name?: string }>;
+    lines?: Array<{ facilityId?: string; areaId?: string; lineId?: string; lineName?: string; name?: string }>;
+    equipments?: Array<{
+      facilityId?: string;
+      areaId?: string;
+      lineId?: string;
+      equipmentId?: string;
+      equipmentName?: string;
+      name?: string;
+    }>;
+  };
+  error?: { code?: string; message?: string } | null;
+};
+
 export type GetSensorResponse = {
   item: SensorItem;
 };
@@ -349,6 +367,19 @@ export async function listSensors(params?: { facilityId?: string }): Promise<Lis
 
   return handleJsonResponse<ListSensorsResponse>(res);
 }
+
+/** GET /sensors/masters (auth required) */
+export async function listSensorMasters(): Promise<SensorMastersResponse> {
+  const tokens = requireTokens();
+  const res = await fetch(buildUrl("/sensors/masters"), {
+    method: "GET",
+    headers: {
+      "Content-Type": "application/json",
+      ...buildAuthHeader(tokens),
+    },
+  });
+  return handleJsonResponse<SensorMastersResponse>(res);
+}
 /**
  * GET /sensors/{sensorId}?facilityId=...
  * - If facilityId is provided, backend can do GetItem (fast)
@@ -531,4 +562,3 @@ export async function applyOrgMastersCsv(previewToken: string): Promise<OrgComma
   });
   return handleJsonResponse<OrgCommandResponse>(res);
 }
-

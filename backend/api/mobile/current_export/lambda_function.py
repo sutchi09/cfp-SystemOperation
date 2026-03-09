@@ -284,7 +284,7 @@ def _upload_and_presign(facility_id: str, csv_text: str) -> Tuple[str, str]:
     put_kwargs: Dict[str, Any] = {
         "Bucket": EXPORT_BUCKET,
         "Key": key,
-        "Body": csv_text.encode("utf-8"),
+        "Body": csv_text.encode("utf-8-sig"),
         "ContentType": "text/csv; charset=utf-8",
         "CacheControl": "no-store",
     }

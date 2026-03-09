@@ -10,7 +10,7 @@ import {
   ORG_PLAN_STORAGE_KEY,
   updateOrgMasterLocal,
 } from "./localOrgMockApi";
-import type { OrgMasterItem } from "../../lib/api";
+import { listOrgMasters, listSensorMasters, type OrgMasterItem } from "../../lib/api";
 import "./facility-hierarchy.css";
 
 type RunStatus = "active" | "stopped";
@@ -87,7 +87,6 @@ type CsvDialog = {
 const floorKey = (facilityId: string, floorId: string) => `${facilityId}::${floorId}`;
 const lineKey = (facilityId: string, floorId: string, lineId: string) => `${facilityId}::${floorId}::${lineId}`;
 const ORG_CACHE_KEY = "orgMastersCache_v1";
-const ORG_CACHE_TTL_MS = 30 * 60 * 1000;
 const ORG_EQUIPMENT_STORAGE_KEY = "orgEquipmentCurrent_v1";
 
 function normalizeCode(value: string): string {
@@ -178,19 +177,6 @@ type OrgCachePayload = {
   };
 };
 
-function readOrgCache(): OrgCachePayload | null {
-  try {
-    const raw = sessionStorage.getItem(ORG_CACHE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as OrgCachePayload;
-    if (!parsed || typeof parsed.fetchedAt !== "number" || !parsed.data) return null;
-    if (Date.now() - parsed.fetchedAt > ORG_CACHE_TTL_MS) return null;
-    return parsed;
-  } catch {
-    return null;
-  }
-}
-
 function writeOrgCache(facilities: OrgMasterItem[], floors: OrgMasterItem[], lines: OrgMasterItem[]) {
   try {
     const payload: OrgCachePayload = {
@@ -235,7 +221,7 @@ function writeEquipmentsStore(items: Equipment[]): void {
 }
 
 function downloadText(fileName: string, text: string) {
-  const blob = new Blob([text], { type: "text/csv;charset=utf-8" });
+  const blob = new Blob(["\uFEFF", text], { type: "text/csv;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
@@ -293,14 +279,28 @@ export default function FacilityHierarchyPage() {
   const [extendDialogOpen, setExtendDialogOpen] = useState(false);
   const [extendEndAtLocal, setExtendEndAtLocal] = useState("");
 
-  const applyOrgPayload = (facItems: OrgMasterItem[], floorItems: OrgMasterItem[], lineItems: OrgMasterItem[]) => {
+  const mergeEquipments = (apiItems: Equipment[], localItems: Equipment[]): Equipment[] => {
+    const map = new Map<string, Equipment>();
+    for (const e of apiItems) map.set(`${e.facilityId}|${e.floorId}|${e.lineId}|${e.equipmentId}`, e);
+    for (const e of localItems) map.set(`${e.facilityId}|${e.floorId}|${e.lineId}|${e.equipmentId}`, e);
+    return Array.from(map.values());
+  };
+
+  const applyOrgPayload = (
+    facItems: OrgMasterItem[],
+    floorItems: OrgMasterItem[],
+    lineItems: OrgMasterItem[],
+    equipmentItems: Equipment[],
+  ) => {
     const nextFacilities = facItems.map(toFacility);
     const nextFloors = floorItems.map(toFloor);
     const nextLines = lineItems.map(toLine);
+    const mergedEquipments = mergeEquipments(equipmentItems, readEquipmentsStore());
     setFacilities(nextFacilities);
     setFloors(nextFloors);
     setLines(nextLines);
-    setEquipments(readEquipmentsStore());
+    setEquipments(mergedEquipments);
+    writeEquipmentsStore(mergedEquipments);
     setExpandedFacilities(nextFacilities.map((x) => x.facilityId));
     setExpandedFloors(nextFloors.map((x) => floorKey(x.facilityId, x.floorId)));
     if (nextFacilities.length > 0) {
@@ -310,26 +310,50 @@ export default function FacilityHierarchyPage() {
     }
   };
 
-  const reloadFromApi = async (force = false) => {
-    if (!force) {
-      const cached = readOrgCache();
-      if (cached) {
-        applyOrgPayload(cached.data.facilities || [], cached.data.floors || [], cached.data.lines || []);
-        return;
-      }
-    }
+  const reloadFromApi = async () => {
     setLoading(true);
     setApiError("");
     try {
-      const res = await listOrgMastersLocal(new Date().toISOString(), true);
-      const data = res.data || {};
-      const facItems = (data.facilities || []) as OrgMasterItem[];
-      const floorItems = (data.floors || []) as OrgMasterItem[];
-      const lineItems = (data.lines || []) as OrgMasterItem[];
-      applyOrgPayload(facItems, floorItems, lineItems);
+      const [orgRes, sensorMasterRes] = await Promise.all([
+        listOrgMasters({ asOf: new Date().toISOString(), includeInactive: true }),
+        listSensorMasters(),
+      ]);
+      const orgData = orgRes.data || {};
+      const facItems = (orgData.facilities || []) as OrgMasterItem[];
+      const floorItems = (orgData.floors || []) as OrgMasterItem[];
+      const lineItems = (orgData.lines || []) as OrgMasterItem[];
+      const rawEquipments = (sensorMasterRes?.data?.equipments || []) as Array<{
+        facilityId?: string;
+        areaId?: string;
+        lineId?: string;
+        equipmentId?: string;
+        equipmentName?: string;
+      }>;
+      const equipmentItems: Equipment[] = rawEquipments
+        .filter((x) => x.facilityId && x.areaId && x.lineId && x.equipmentId)
+        .map((x) => ({
+          facilityId: String(x.facilityId),
+          floorId: String(x.areaId),
+          lineId: String(x.lineId),
+          equipmentId: String(x.equipmentId),
+          equipmentName: String(x.equipmentName || x.equipmentId || ""),
+          remark: "",
+          updatedAt: "",
+          status: "active",
+        }));
+      applyOrgPayload(facItems, floorItems, lineItems, equipmentItems);
       writeOrgCache(facItems, floorItems, lineItems);
     } catch (e: any) {
-      setApiError(e?.message || "マスタ取得に失敗しました。");
+      try {
+        const res = await listOrgMastersLocal(new Date().toISOString(), true);
+        const data = res.data || {};
+        const facItems = (data.facilities || []) as OrgMasterItem[];
+        const floorItems = (data.floors || []) as OrgMasterItem[];
+        const lineItems = (data.lines || []) as OrgMasterItem[];
+        applyOrgPayload(facItems, floorItems, lineItems, readEquipmentsStore());
+      } catch {
+        setApiError(e?.message || "マスタ取得に失敗しました。");
+      }
     } finally {
       setLoading(false);
     }
@@ -723,7 +747,7 @@ export default function FacilityHierarchyPage() {
         return;
       }
       closeFormDialog();
-      await reloadFromApi(true);
+      await reloadFromApi();
       return;
     }
 
@@ -806,7 +830,7 @@ export default function FacilityHierarchyPage() {
         writeEquipmentsStore(next);
       }
       closeFormDialog();
-      await reloadFromApi(true);
+      await reloadFromApi();
     } catch (e: any) {
       setFormDialog((prev) => ({ ...prev, error: e?.message || "更新に失敗しました。" }));
     }
@@ -962,7 +986,7 @@ export default function FacilityHierarchyPage() {
       writeEquipmentsStore(nextEquipments);
       setCheckedKeys([]);
       setDeleteConfirmOpen(false);
-      await reloadFromApi(true);
+      await reloadFromApi();
     } catch (e: any) {
       setApiError(e?.message || "削除に失敗しました。");
     }
@@ -982,7 +1006,7 @@ export default function FacilityHierarchyPage() {
       await extendFacilityEndLocal(selected.facilityId, nextEnd);
       setExtendDialogOpen(false);
       setExtendEndAtLocal("");
-      await reloadFromApi(true);
+      await reloadFromApi();
     } catch (e: any) {
       setApiError(e?.message || "期間延長に失敗しました。");
     }
@@ -1017,7 +1041,7 @@ export default function FacilityHierarchyPage() {
       if (!ok) return;
       await applyCsvPreviewLocal(token);
       setCsvDialog({ open: false, csvText: "", error: "" });
-      await reloadFromApi(true);
+      await reloadFromApi();
     } catch (e: any) {
       setCsvDialog((prev) => ({ ...prev, error: e?.message || "CSV適用に失敗しました。" }));
     }
@@ -1027,6 +1051,7 @@ export default function FacilityHierarchyPage() {
   const availableLines = lines.filter(
     (l) => l.facilityId === formDialog.parentFacilityId && l.floorId === formDialog.parentFloorId,
   );
+  const isAddMode = formDialog.mode === "add";
   const tableRows = useMemo(() => {
     const rows: Array<{
       key: string;
@@ -1542,9 +1567,11 @@ export default function FacilityHierarchyPage() {
         onClose={closeFormDialog}
       >
         <div className="hierModalBody">
-          {formDialog.mode === "add" ? (
+          {isAddMode ? (
             <label className="hierModalRow">
-              <span className="hierModalLabelText">対象</span>
+              <span className="hierModalLabelText">
+                対象 <span className="hierRequired">*</span>
+              </span>
               <select
                 className="hierInput"
                 value={formDialog.level}
@@ -1564,109 +1591,204 @@ export default function FacilityHierarchyPage() {
             </label>
           ) : null}
 
-          {(formDialog.level === "floor" || formDialog.level === "line" || formDialog.level === "equipment") &&
-          formDialog.mode === "add" ? (
-            <label className="hierModalRow">
-              <span className="hierModalLabelText">工場</span>
-              <select
-                className="hierInput"
-                value={formDialog.parentFacilityId}
-                onChange={(e) =>
-                  setFormDialog((prev) => {
-                    const nextFacility = e.target.value;
-                    const nextFloors = floors.filter((f) => f.facilityId === nextFacility);
-                    return {
+          {isAddMode && formDialog.level === "floor" ? (
+            <div className="hierModalGrid hierModalGrid2">
+              <label className="hierModalRow">
+                <span className="hierModalLabelText">
+                  工場 <span className="hierRequired">*</span>
+                </span>
+                <select
+                  className="hierInput"
+                  value={formDialog.parentFacilityId}
+                  onChange={(e) =>
+                    setFormDialog((prev) => ({
                       ...prev,
-                      parentFacilityId: nextFacility,
-                      parentFloorId:
-                        prev.level === "line" || prev.level === "equipment"
-                          ? nextFloors[0]?.floorId ?? ""
-                          : prev.parentFloorId,
+                      parentFacilityId: e.target.value,
+                      error: "",
+                    }))
+                  }
+                >
+                  <option value="">選択してください</option>
+                  {facilities.map((f) => (
+                    <option key={f.facilityId} value={f.facilityId}>
+                      {f.facilityName} ({f.facilityId})
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          ) : null}
+
+          {isAddMode && formDialog.level === "line" ? (
+            <div className="hierModalGrid hierModalGrid2">
+              <label className="hierModalRow">
+                <span className="hierModalLabelText">
+                  工場 <span className="hierRequired">*</span>
+                </span>
+                <select
+                  className="hierInput"
+                  value={formDialog.parentFacilityId}
+                  onChange={(e) =>
+                    setFormDialog((prev) => {
+                      const nextFacility = e.target.value;
+                      const nextFloors = floors.filter((f) => f.facilityId === nextFacility);
+                      return {
+                        ...prev,
+                        parentFacilityId: nextFacility,
+                        parentFloorId: nextFloors[0]?.floorId ?? "",
+                        parentLineId: "",
+                        error: "",
+                      };
+                    })
+                  }
+                >
+                  <option value="">選択してください</option>
+                  {facilities.map((f) => (
+                    <option key={f.facilityId} value={f.facilityId}>
+                      {f.facilityName} ({f.facilityId})
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="hierModalRow">
+                <span className="hierModalLabelText">
+                  フロア <span className="hierRequired">*</span>
+                </span>
+                <select
+                  className="hierInput"
+                  value={formDialog.parentFloorId}
+                  onChange={(e) =>
+                    setFormDialog((prev) => ({
+                      ...prev,
+                      parentFloorId: e.target.value,
                       parentLineId: "",
                       error: "",
-                    };
-                  })
-                }
-              >
-                <option value="">選択してください</option>
-                {facilities.map((f) => (
-                  <option key={f.facilityId} value={f.facilityId}>
-                    {f.facilityName} ({f.facilityId})
-                  </option>
-                ))}
-              </select>
-            </label>
+                    }))
+                  }
+                >
+                  <option value="">選択してください</option>
+                  {availableFloors.map((f) => (
+                    <option key={`${f.facilityId}-${f.floorId}`} value={f.floorId}>
+                      {f.floorName} ({f.floorId})
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
           ) : null}
 
-          {(formDialog.level === "line" || formDialog.level === "equipment") && formDialog.mode === "add" ? (
+          {isAddMode && formDialog.level === "equipment" ? (
+            <div className="hierModalGrid hierModalGrid3">
+              <label className="hierModalRow">
+                <span className="hierModalLabelText">
+                  工場 <span className="hierRequired">*</span>
+                </span>
+                <select
+                  className="hierInput"
+                  value={formDialog.parentFacilityId}
+                  onChange={(e) =>
+                    setFormDialog((prev) => {
+                      const nextFacility = e.target.value;
+                      const nextFloors = floors.filter((f) => f.facilityId === nextFacility);
+                      const nextFloorId = nextFloors[0]?.floorId ?? "";
+                      const nextLines = lines.filter(
+                        (l) => l.facilityId === nextFacility && l.floorId === nextFloorId,
+                      );
+                      return {
+                        ...prev,
+                        parentFacilityId: nextFacility,
+                        parentFloorId: nextFloorId,
+                        parentLineId: nextLines[0]?.lineId ?? "",
+                        error: "",
+                      };
+                    })
+                  }
+                >
+                  <option value="">選択してください</option>
+                  {facilities.map((f) => (
+                    <option key={f.facilityId} value={f.facilityId}>
+                      {f.facilityName} ({f.facilityId})
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="hierModalRow">
+                <span className="hierModalLabelText">
+                  フロア <span className="hierRequired">*</span>
+                </span>
+                <select
+                  className="hierInput"
+                  value={formDialog.parentFloorId}
+                  onChange={(e) =>
+                    setFormDialog((prev) => ({
+                      ...prev,
+                      parentFloorId: e.target.value,
+                      parentLineId: "",
+                      error: "",
+                    }))
+                  }
+                >
+                  <option value="">選択してください</option>
+                  {availableFloors.map((f) => (
+                    <option key={`${f.facilityId}-${f.floorId}`} value={f.floorId}>
+                      {f.floorName} ({f.floorId})
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="hierModalRow">
+                <span className="hierModalLabelText">
+                  ライン <span className="hierRequired">*</span>
+                </span>
+                <select
+                  className="hierInput"
+                  value={formDialog.parentLineId}
+                  onChange={(e) =>
+                    setFormDialog((prev) => ({
+                      ...prev,
+                      parentLineId: e.target.value,
+                      error: "",
+                    }))
+                  }
+                >
+                  <option value="">選択してください</option>
+                  {availableLines.map((l) => (
+                    <option key={lineKey(l.facilityId, l.floorId, l.lineId)} value={l.lineId}>
+                      {l.lineName} ({l.lineId})
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          ) : null}
+
+          <div className="hierModalGrid hierModalGrid2">
             <label className="hierModalRow">
-              <span className="hierModalLabelText">フロア</span>
-              <select
+              <span className="hierModalLabelText">
+                ID <span className="hierRequired">*</span>
+              </span>
+              <input
                 className="hierInput"
-                value={formDialog.parentFloorId}
+                value={formDialog.id}
                 onChange={(e) =>
-                  setFormDialog((prev) => ({
-                    ...prev,
-                    parentFloorId: e.target.value,
-                    parentLineId: "",
-                    error: "",
-                  }))
+                  setFormDialog((prev) => ({ ...prev, id: e.target.value, error: "" }))
                 }
-              >
-                <option value="">選択してください</option>
-                {availableFloors.map((f) => (
-                  <option key={`${f.facilityId}-${f.floorId}`} value={f.floorId}>
-                    {f.floorName} ({f.floorId})
-                  </option>
-                ))}
-              </select>
+              />
             </label>
-          ) : null}
-
-          {formDialog.level === "equipment" && formDialog.mode === "add" ? (
             <label className="hierModalRow">
-              <span className="hierModalLabelText">ライン</span>
-              <select
+              <span className="hierModalLabelText">
+                名前 <span className="hierRequired">*</span>
+              </span>
+              <input
                 className="hierInput"
-                value={formDialog.parentLineId}
+                value={formDialog.name}
                 onChange={(e) =>
-                  setFormDialog((prev) => ({
-                    ...prev,
-                    parentLineId: e.target.value,
-                    error: "",
-                  }))
+                  setFormDialog((prev) => ({ ...prev, name: e.target.value, error: "" }))
                 }
-              >
-                <option value="">選択してください</option>
-                {availableLines.map((l) => (
-                  <option key={lineKey(l.facilityId, l.floorId, l.lineId)} value={l.lineId}>
-                    {l.lineName} ({l.lineId})
-                  </option>
-                ))}
-              </select>
+              />
             </label>
-          ) : null}
+          </div>
 
-          <label className="hierModalRow">
-            <span className="hierModalLabelText">ID</span>
-            <input
-              className="hierInput"
-              value={formDialog.id}
-              onChange={(e) =>
-                setFormDialog((prev) => ({ ...prev, id: e.target.value, error: "" }))
-              }
-            />
-          </label>
-          <label className="hierModalRow">
-            <span className="hierModalLabelText">名前</span>
-            <input
-              className="hierInput"
-              value={formDialog.name}
-              onChange={(e) =>
-                setFormDialog((prev) => ({ ...prev, name: e.target.value, error: "" }))
-              }
-            />
-          </label>
           <label className="hierModalRow">
             <span className="hierModalLabelText">備考</span>
             <input
