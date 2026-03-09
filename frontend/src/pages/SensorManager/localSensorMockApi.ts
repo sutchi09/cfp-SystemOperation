@@ -78,6 +78,78 @@ function seedCurrent(): SensorSetting[] {
   ];
 }
 
+function ensurePlanSeedsIfMissing(): void {
+  try {
+    const raw = localStorage.getItem(ORG_PLAN_STORAGE_KEY);
+    const loaded = raw ? (JSON.parse(raw) as Array<any>) : [];
+    const plans = Array.isArray(loaded) ? loaded : [];
+    const now = nowIso();
+    const facilities = listFacilitiesFromCurrentMaster();
+    const out = [...plans];
+
+    for (const f of facilities) {
+      const exists = out.filter((x) => String(x.facilityId || "") === f.facilityId);
+      if (exists.length >= 2) continue;
+      if (!exists.some((x) => String(x.planId || "").includes("SEED-202605"))) {
+        out.push({
+          planId: `PLAN-SEED-202605-${f.facilityId}`,
+          facilityId: f.facilityId,
+          planName: `計画1(${f.facilityId})`,
+          effectiveStart: "2026-05-01T00:00:00Z",
+          effectiveEnd: "2026-10-31T23:59:59Z",
+          updatedAt: now,
+          rows: [],
+        });
+      }
+      if (!exists.some((x) => String(x.planId || "").includes("SEED-202611"))) {
+        out.push({
+          planId: `PLAN-SEED-202611-${f.facilityId}`,
+          facilityId: f.facilityId,
+          planName: `計画2(${f.facilityId})`,
+          effectiveStart: "2026-11-01T00:00:00Z",
+          effectiveEnd: "2027-03-15T23:59:59Z",
+          updatedAt: now,
+          rows: [],
+        });
+      }
+    }
+
+    localStorage.setItem(ORG_PLAN_STORAGE_KEY, JSON.stringify(out));
+  } catch {
+    // no-op
+  }
+}
+
+function seedPlanSensorSettings(): SensorPlanSetting[] {
+  ensurePlanSeedsIfMissing();
+  const plans = (() => {
+    try {
+      const raw = localStorage.getItem(ORG_PLAN_STORAGE_KEY);
+      const parsed = raw ? (JSON.parse(raw) as Array<any>) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  })();
+  const current = listCurrentSensorSettings();
+  const rows: SensorPlanSetting[] = [];
+  for (const p of plans) {
+    const pid = String(p.planId || "");
+    const fid = String(p.facilityId || "");
+    if (!pid || !fid) continue;
+    const src = current.filter((x) => x.facilityId === fid);
+    for (const s of src) {
+      rows.push({
+        ...s,
+        id: `${pid}-${s.facilityId}-${s.floorId || "-"}-${s.lineId || "-"}-${s.sensorId}-${s.channel}`,
+        planId: pid,
+        updatedAt: nowIso(),
+      });
+    }
+  }
+  return rows;
+}
+
 export function listFacilitiesFromCurrentMaster(): Array<{ facilityId: string; facilityName: string }> {
   const snapshot = getCurrentSnapshot();
   return snapshot.facilities.map((x) => ({
@@ -111,6 +183,7 @@ export function listLinesByFacilityFloor(
 }
 
 export function listPlansByFacility(facilityId: string): Array<{ planId: string; planName: string; effectiveStart: string; effectiveEnd: string }> {
+  ensurePlanSeedsIfMissing();
   try {
     const raw = localStorage.getItem(ORG_PLAN_STORAGE_KEY);
     if (!raw) return [];
@@ -165,12 +238,27 @@ export function deleteCurrentSensorSettings(ids: string[]): void {
 export function listPlanSensorSettings(): SensorPlanSetting[] {
   try {
     const raw = localStorage.getItem(SENSOR_PLAN_KEY);
-    if (!raw) return [];
+    if (!raw) {
+      const seeded = seedPlanSensorSettings();
+      localStorage.setItem(SENSOR_PLAN_KEY, JSON.stringify(seeded));
+      return seeded;
+    }
     const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
+    if (!Array.isArray(parsed)) {
+      const seeded = seedPlanSensorSettings();
+      localStorage.setItem(SENSOR_PLAN_KEY, JSON.stringify(seeded));
+      return seeded;
+    }
+    if (parsed.length === 0) {
+      const seeded = seedPlanSensorSettings();
+      localStorage.setItem(SENSOR_PLAN_KEY, JSON.stringify(seeded));
+      return seeded;
+    }
     return parsed as SensorPlanSetting[];
   } catch {
-    return [];
+    const seeded = seedPlanSensorSettings();
+    localStorage.setItem(SENSOR_PLAN_KEY, JSON.stringify(seeded));
+    return seeded;
   }
 }
 

@@ -1,0 +1,517 @@
+{
+  "cfp-ddb-org-equipment-current": [
+    {
+      "PutRequest": {
+        "Item": {
+          "facilityId": {
+            "S": "test-dev"
+          },
+          "equipmentKey": {
+            "S": "EQUIPMENT#1F#line-a#eq-td-001"
+          },
+          "equipmentId": {
+            "S": "eq-td-001"
+          },
+          "equipmentName": {
+            "S": "NES 1F テストラインA 設備01"
+          },
+          "floorId": {
+            "S": "1F"
+          },
+          "lineId": {
+            "S": "line-a"
+          },
+          "lineSortKey": {
+            "S": "1F#line-a#0001"
+          },
+          "remark": {
+            "S": "seed equipment"
+          },
+          "createdAt": {
+            "S": "2026-02-26T00:00:00Z"
+          },
+          "createdBy": {
+            "S": "seed-script"
+          },
+          "updatedAt": {
+            "S": "2026-02-26T00:00:00Z"
+          },
+          "updatedBy": {
+            "S": "seed-script"
+          },
+          "source": {
+            "S": "web"
+          },
+          "schemaVersion": {
+            "N": "1"
+          },
+          "sortOrder": {
+            "N": "1"
+          },
+          "version": {
+            "N": "1"
+          },
+          "isActive": {
+            "BOOL": true
+          }
+        }
+      }
+    },
+    {
+      "PutRequest": {
+        "Item": {
+          "facilityId": {
+            "S": "test-dev"
+          },
+          "equipmentKey": {
+            "S": "EQUIPMENT#1F#line-b#eq-td-002"
+          },
+          "equipmentId": {
+            "S": "eq-td-002"
+          },
+          "equipmentName": {
+            "S": "NES 1F テストラインB 設備01"
+          },
+          "floorId": {
+            "S": "1F"
+          },
+          "lineId": {
+            "S": "line-b"
+          },
+          "lineSortKey": {
+            "S": "1F#line-b#0001"
+          },
+          "remark": {
+            "S": "seed equipment"
+          },
+          "createdAt": {
+            "S": "2026-02-26T00:00:00Z"
+          },
+          "createdBy": {
+            "S": "seed-script"
+          },
+          "updatedAt": {
+            "S": "2026-02-26T00:00:00Z"
+          },
+          "updatedBy": {
+            "S": "seed-script"
+          },
+          "source": {
+            "S": "web"
+          },
+          "schemaVersion": {
+            "N": "1"
+          },
+          "sortOrder": {
+            "N": "1"
+          },
+          "version": {
+            "N": "1"
+          },
+          "isActive": {
+            "BOOL": true
+          }
+        }
+      }
+    },
+    {
+      "PutRequest": {
+        "Item": {
+          "facilityId": {
+            "S": "test-dev"
+          },
+          "equipmentKey": {
+            "S": "EQUIPMENT#2F#line-a#eq-td-003"
+          },
+          "equipmentId": {
+            "S": "eq-td-003"
+          },
+          "equipmentName": {
+            "S": "NES 2F テストラインA 設備01"
+          },
+          "floorId": {
+            "S": "2F"
+          },
+          "lineId": {
+            "S": "line-a"
+          },
+          "lineSortKey": {
+            "S": "2F#line-a#0001"
+          },
+          "remark": {
+            "S": "seed equipment"
+          },
+          "createdAt": {
+            "S": "2026-02-26T00:00:00Z"
+          },
+          "createdBy": {
+            "S": "seed-script"
+          },
+          "updatedAt": {
+            "S": "2026-02-26T00:00:00Z"
+          },
+          "updatedBy": {
+            "S": "seed-script"
+          },
+          "source": {
+            "S": "web"
+          },
+          "schemaVersion": {
+            "N": "1"
+          },
+          "sortOrder": {
+            "N": "1"
+          },
+          "version": {
+            "N": "1"
+          },
+          "isActive": {
+            "BOOL": true
+          }
+        }
+      }
+    },
+    {
+      "PutRequest": {
+        "Item": {
+          "facilityId": {
+            "S": "test-dev"
+          },
+          "equipmentKey": {
+            "S": "EQUIPMENT#2F#line-b#eq-td-004"
+          },
+          "equipmentId": {
+            "S": "eq-td-004"
+          },
+          "equipmentName": {
+            "S": "NES 2F テストラインB 設備01"
+          },
+          "floorId": {
+            "S": "2F"
+          },
+          "lineId": {
+            "S": "line-b"
+          },
+          "lineSortKey": {
+            "S": "2F#line-b#0001"
+          },
+          "remark": {
+            "S": "seed equipment"
+          },
+          "createdAt": {
+            "S": "2026-02-26T00:00:00Z"
+          },
+          "createdBy": {
+            "S": "seed-script"
+          },
+          "updatedAt": {
+            "S": "2026-02-26T00:00:00Z"
+          },
+          "updatedBy": {
+            "S": "seed-script"
+          },
+          "source": {
+            "S": "web"
+          },
+          "schemaVersion": {
+            "N": "1"
+          },
+          "sortOrder": {
+            "N": "1"
+          },
+          "version": {
+            "N": "1"
+          },
+          "isActive": {
+            "BOOL": true
+          }
+        }
+      }
+    },
+    {
+      "PutRequest": {
+        "Item": {
+          "facilityId": {
+            "S": "matsuo_1"
+          },
+          "equipmentKey": {
+            "S": "EQUIPMENT#1F#line01#eq-mt-001"
+          },
+          "equipmentId": {
+            "S": "eq-mt-001"
+          },
+          "equipmentName": {
+            "S": "松尾1Fライン01 設備A"
+          },
+          "floorId": {
+            "S": "1F"
+          },
+          "lineId": {
+            "S": "line01"
+          },
+          "lineSortKey": {
+            "S": "1F#line01#0001"
+          },
+          "remark": {
+            "S": "seed equipment"
+          },
+          "createdAt": {
+            "S": "2026-02-26T00:00:00Z"
+          },
+          "createdBy": {
+            "S": "seed-script"
+          },
+          "updatedAt": {
+            "S": "2026-02-26T00:00:00Z"
+          },
+          "updatedBy": {
+            "S": "seed-script"
+          },
+          "source": {
+            "S": "web"
+          },
+          "schemaVersion": {
+            "N": "1"
+          },
+          "sortOrder": {
+            "N": "1"
+          },
+          "version": {
+            "N": "1"
+          },
+          "isActive": {
+            "BOOL": true
+          }
+        }
+      }
+    },
+    {
+      "PutRequest": {
+        "Item": {
+          "facilityId": {
+            "S": "matsuo_1"
+          },
+          "equipmentKey": {
+            "S": "EQUIPMENT#1F#line01#eq-mt-002"
+          },
+          "equipmentId": {
+            "S": "eq-mt-002"
+          },
+          "equipmentName": {
+            "S": "松尾1Fライン01 設備B"
+          },
+          "floorId": {
+            "S": "1F"
+          },
+          "lineId": {
+            "S": "line01"
+          },
+          "lineSortKey": {
+            "S": "1F#line01#0002"
+          },
+          "remark": {
+            "S": "seed equipment"
+          },
+          "createdAt": {
+            "S": "2026-02-26T00:00:00Z"
+          },
+          "createdBy": {
+            "S": "seed-script"
+          },
+          "updatedAt": {
+            "S": "2026-02-26T00:00:00Z"
+          },
+          "updatedBy": {
+            "S": "seed-script"
+          },
+          "source": {
+            "S": "web"
+          },
+          "schemaVersion": {
+            "N": "1"
+          },
+          "sortOrder": {
+            "N": "2"
+          },
+          "version": {
+            "N": "1"
+          },
+          "isActive": {
+            "BOOL": true
+          }
+        }
+      }
+    },
+    {
+      "PutRequest": {
+        "Item": {
+          "facilityId": {
+            "S": "matsuo_1"
+          },
+          "equipmentKey": {
+            "S": "EQUIPMENT#1F#line02#eq-mt-003"
+          },
+          "equipmentId": {
+            "S": "eq-mt-003"
+          },
+          "equipmentName": {
+            "S": "松尾1Fライン02 設備A"
+          },
+          "floorId": {
+            "S": "1F"
+          },
+          "lineId": {
+            "S": "line02"
+          },
+          "lineSortKey": {
+            "S": "1F#line02#0001"
+          },
+          "remark": {
+            "S": "seed equipment"
+          },
+          "createdAt": {
+            "S": "2026-02-26T00:00:00Z"
+          },
+          "createdBy": {
+            "S": "seed-script"
+          },
+          "updatedAt": {
+            "S": "2026-02-26T00:00:00Z"
+          },
+          "updatedBy": {
+            "S": "seed-script"
+          },
+          "source": {
+            "S": "web"
+          },
+          "schemaVersion": {
+            "N": "1"
+          },
+          "sortOrder": {
+            "N": "1"
+          },
+          "version": {
+            "N": "1"
+          },
+          "isActive": {
+            "BOOL": true
+          }
+        }
+      }
+    },
+    {
+      "PutRequest": {
+        "Item": {
+          "facilityId": {
+            "S": "kashima_1"
+          },
+          "equipmentKey": {
+            "S": "EQUIPMENT#K1F#line-k01#eq-ka-001"
+          },
+          "equipmentId": {
+            "S": "eq-ka-001"
+          },
+          "equipmentName": {
+            "S": "鹿島1Fライン01 設備A"
+          },
+          "floorId": {
+            "S": "K1F"
+          },
+          "lineId": {
+            "S": "line-k01"
+          },
+          "lineSortKey": {
+            "S": "K1F#line-k01#0001"
+          },
+          "remark": {
+            "S": "seed equipment"
+          },
+          "createdAt": {
+            "S": "2026-02-26T00:00:00Z"
+          },
+          "createdBy": {
+            "S": "seed-script"
+          },
+          "updatedAt": {
+            "S": "2026-02-26T00:00:00Z"
+          },
+          "updatedBy": {
+            "S": "seed-script"
+          },
+          "source": {
+            "S": "web"
+          },
+          "schemaVersion": {
+            "N": "1"
+          },
+          "sortOrder": {
+            "N": "1"
+          },
+          "version": {
+            "N": "1"
+          },
+          "isActive": {
+            "BOOL": true
+          }
+        }
+      }
+    },
+    {
+      "PutRequest": {
+        "Item": {
+          "facilityId": {
+            "S": "kashima_1"
+          },
+          "equipmentKey": {
+            "S": "EQUIPMENT#K1F#line-k02#eq-ka-002"
+          },
+          "equipmentId": {
+            "S": "eq-ka-002"
+          },
+          "equipmentName": {
+            "S": "鹿島1Fライン02 設備A"
+          },
+          "floorId": {
+            "S": "K1F"
+          },
+          "lineId": {
+            "S": "line-k02"
+          },
+          "lineSortKey": {
+            "S": "K1F#line-k02#0001"
+          },
+          "remark": {
+            "S": "seed equipment"
+          },
+          "createdAt": {
+            "S": "2026-02-26T00:00:00Z"
+          },
+          "createdBy": {
+            "S": "seed-script"
+          },
+          "updatedAt": {
+            "S": "2026-02-26T00:00:00Z"
+          },
+          "updatedBy": {
+            "S": "seed-script"
+          },
+          "source": {
+            "S": "web"
+          },
+          "schemaVersion": {
+            "N": "1"
+          },
+          "sortOrder": {
+            "N": "1"
+          },
+          "version": {
+            "N": "1"
+          },
+          "isActive": {
+            "BOOL": true
+          }
+        }
+      }
+    }
+  ]
+}

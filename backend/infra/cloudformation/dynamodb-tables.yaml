@@ -8,6 +8,9 @@ Parameters:
   TableNameOrgHistory:
     Type: String
     Default: cfp-ddb-org-history
+  TableNameOrgEquipmentCurrent:
+    Type: String
+    Default: cfp-ddb-org-equipment-current
   TableNameSensorSettingCurrent:
     Type: String
     Default: cfp-ddb-sensor-setting-current
@@ -117,6 +120,45 @@ Resources:
           Value: org
         - Key: role
           Value: history
+
+  OrgEquipmentCurrentTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Ref TableNameOrgEquipmentCurrent
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: facilityId
+          AttributeType: S
+        - AttributeName: equipmentKey
+          AttributeType: S
+        - AttributeName: lineSortKey
+          AttributeType: S
+      KeySchema:
+        - AttributeName: facilityId
+          KeyType: HASH
+        - AttributeName: equipmentKey
+          KeyType: RANGE
+      GlobalSecondaryIndexes:
+        - IndexName: gsi_facility_line
+          KeySchema:
+            - AttributeName: facilityId
+              KeyType: HASH
+            - AttributeName: lineSortKey
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+      SSESpecification:
+        SSEEnabled: true
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: !If [UsePitr, true, false]
+      DeletionProtectionEnabled: !If [UseDeletionProtection, true, false]
+      Tags:
+        - Key: system
+          Value: cfp
+        - Key: domain
+          Value: org
+        - Key: role
+          Value: equipment-current
 
   SensorSettingCurrentTable:
     Type: AWS::DynamoDB::Table
@@ -309,6 +351,8 @@ Outputs:
     Value: !Ref OrgCurrentTable
   OrgHistoryTableName:
     Value: !Ref OrgHistoryTable
+  OrgEquipmentCurrentTableName:
+    Value: !Ref OrgEquipmentCurrentTable
   SensorSettingCurrentTableName:
     Value: !Ref SensorSettingCurrentTable
   SensorSettingHistoryTableName:

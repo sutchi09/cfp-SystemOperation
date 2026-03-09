@@ -115,7 +115,7 @@ function toCsv(rows: SensorPlanSetting[]): string {
 }
 
 function downloadText(filename: string, content: string) {
-  const blob = new Blob([content], { type: "text/csv;charset=utf-8" });
+  const blob = new Blob(["\uFEFF", content], { type: "text/csv;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
@@ -138,6 +138,10 @@ export default function SensorPlanManagementPage() {
   const [qLineName, setQLineName] = useState("");
   const [qSensorId, setQSensorId] = useState("");
   const [qInstallName, setQInstallName] = useState("");
+  const [appliedFloorName, setAppliedFloorName] = useState("");
+  const [appliedLineName, setAppliedLineName] = useState("");
+  const [appliedSensorId, setAppliedSensorId] = useState("");
+  const [appliedInstallName, setAppliedInstallName] = useState("");
 
   const [modalOpen, setModalOpen] = useState(false);
   const [csvModalOpen, setCsvModalOpen] = useState(false);
@@ -217,10 +221,10 @@ export default function SensorPlanManagementPage() {
   }, [rows, facilityId, planId]);
 
   const visibleRows = useMemo(() => {
-    const qa = qFloorName.trim().toLowerCase();
-    const ql = qLineName.trim().toLowerCase();
-    const qs = qSensorId.trim().toLowerCase();
-    const qi = qInstallName.trim().toLowerCase();
+    const qa = appliedFloorName.trim().toLowerCase();
+    const ql = appliedLineName.trim().toLowerCase();
+    const qs = appliedSensorId.trim().toLowerCase();
+    const qi = appliedInstallName.trim().toLowerCase();
 
     return groupedRows.filter((r) => {
       if (qa) {
@@ -238,7 +242,7 @@ export default function SensorPlanManagementPage() {
       }
       return true;
     });
-  }, [groupedRows, qFloorName, qLineName, qSensorId, qInstallName, floorMap, lineMap]);
+  }, [groupedRows, appliedFloorName, appliedLineName, appliedSensorId, appliedInstallName, floorMap, lineMap]);
 
   const floorNameOptions = useMemo(() => Array.from(new Set(Array.from(floorMap.values()))), [floorMap]);
   const lineNameOptions = useMemo(() => Array.from(new Set(Array.from(lineMap.values()))), [lineMap]);
@@ -255,10 +259,17 @@ export default function SensorPlanManagementPage() {
     setQLineName("");
     setQSensorId("");
     setQInstallName("");
+    setAppliedFloorName("");
+    setAppliedLineName("");
+    setAppliedSensorId("");
+    setAppliedInstallName("");
   };
 
   const onSearch = () => {
-    // local filter already applied
+    setAppliedFloorName(qFloorName);
+    setAppliedLineName(qLineName);
+    setAppliedSensorId(qSensorId);
+    setAppliedInstallName(qInstallName);
   };
 
   function resetFormByFloor(nextFloor: string) {
@@ -516,33 +527,32 @@ export default function SensorPlanManagementPage() {
           </div>
         </div>
 
-        <div className="smFiltersGrid2">
+        <div className="smPlanFiltersGrid4">
           <div className="smField smCombo">
             <label>エリア名（areaName）</label>
-            <input list="smPlanAreaList" value={qFloorName} onChange={(e) => setQFloorName(e.target.value)} placeholder="例：Aエリア（入力で絞り込み）" />
-            <small>▼</small>
-            <datalist id="smPlanAreaList">
+            <select value={qFloorName} onChange={(e) => setQFloorName(e.target.value)}>
+              <option value="">すべて</option>
               {floorNameOptions.map((v) => (
-                <option key={v} value={v} />
+                <option key={v} value={v}>
+                  {v}
+                </option>
               ))}
-            </datalist>
+            </select>
           </div>
 
           <div className="smField smCombo">
             <label>ライン名（lineName）</label>
-            <input list="smPlanLineList" value={qLineName} onChange={(e) => setQLineName(e.target.value)} placeholder="例：ライン01（入力で絞り込み）" />
-            <small>▼</small>
-            <datalist id="smPlanLineList">
+            <select value={qLineName} onChange={(e) => setQLineName(e.target.value)}>
+              <option value="">すべて</option>
               {lineNameOptions.map((v) => (
-                <option key={v} value={v} />
+                <option key={v} value={v}>
+                  {v}
+                </option>
               ))}
-            </datalist>
+            </select>
           </div>
-        </div>
-
-        <div className="smFiltersGrid2">
           <div className="smField">
-            <label>sensorId</label>
+            <label>センサーID</label>
             <input value={qSensorId} onChange={(e) => setQSensorId(e.target.value)} placeholder="例：SENSOR-0001" />
           </div>
           <div className="smField">
@@ -583,7 +593,7 @@ export default function SensorPlanManagementPage() {
                 <th>エリア</th>
                 <th>ライン</th>
                 <th>型番</th>
-                <th>sensorId</th>
+                <th>センサーID</th>
                 <th>設置場所名（A/B/C/D）</th>
                 <th>測定方式</th>
                 <th>周波数</th>
@@ -663,7 +673,7 @@ export default function SensorPlanManagementPage() {
           </div>
 
           <div className="smField">
-            <label>sensorId<span className="smReq">*</span></label>
+            <label>センサーID<span className="smReq">*</span></label>
             <input value={dSensorId} onChange={(e) => setDSensorId(e.target.value)} />
           </div>
 

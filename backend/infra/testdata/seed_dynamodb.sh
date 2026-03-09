@@ -21,7 +21,7 @@ python3 "${TESTDATA_DIR}/build_dynamodb_seed_requests.py" \
 for f in "${OUT_DIR}"/*.json; do
   echo "apply: ${f}"
   # shellcheck disable=SC2086
-  aws dynamodb batch-write-item ${PROFILE_OPT} --cli-input-json "file://${f}"
+  aws dynamodb batch-write-item ${PROFILE_OPT} --request-items "file://${f}"
 done
 
 echo "done."

@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Modal from "../../components/ui/Modal";
+import { loadTokens } from "../../lib/auth";
 import "./sensor-manager.css";
 
 type MeasurementMode = "SIMPLE" | "DETAIL";
@@ -37,6 +38,13 @@ type SensorRow = {
 type Facility = { facilityId: string; facilityName: string };
 type Area = { areaId: string; areaName: string; facilityId: string };
 type Line = { lineId: string; lineName: string; facilityId: string; areaId: string };
+type EquipmentMaster = {
+  facilityId: string;
+  areaId: string;
+  lineId: string;
+  equipmentId: string;
+  equipmentName: string;
+};
 
 const CT_OPTIONS: CT[] = ["NONE", "50A", "100A", "200A", "400A", "600A"];
 const PHASE_OPTIONS: Record<CircuitTarget, Phase[]> = {
@@ -163,7 +171,7 @@ function toCsv(rows: SensorRow[]): string {
 }
 
 function downloadText(filename: string, content: string) {
-  const blob = new Blob([content], { type: "text/csv;charset=utf-8" });
+  const blob = new Blob(["\uFEFF", content], { type: "text/csv;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
@@ -177,12 +185,13 @@ function downloadText(filename: string, content: string) {
 
 // ===== API Gateway 連携（Login.tsx / SensorDataPage.tsx と同じ「try/catch + state更新」形式） =====
 type ApiCircuit = {
-  target: CircuitTarget;
-  phaseSelectEnabled: boolean;
-  powerPhase: Phase;
-  powerFactor: number;
-  ctConnection: CT;
+  target?: CircuitTarget | boolean | string;
+  phaseSelectEnabled?: boolean;
+  powerPhase?: Phase | string;
+  powerFactor?: number | string;
+  ctConnection?: CT | string;
   installationName?: string;
+  equipmentName?: string;
 };
 
 type ApiSensorItem = {
@@ -222,19 +231,40 @@ type ApiMastersEntity = {
 type PlainFacility = { facilityId?: string; facilityName?: string; name?: string };
 type PlainArea = { facilityId?: string; areaId?: string; areaName?: string; name?: string };
 type PlainLine = { facilityId?: string; areaId?: string; lineId?: string; lineName?: string; name?: string };
+type PlainEquipment = {
+  facilityId?: string;
+  areaId?: string;
+  lineId?: string;
+  equipmentId?: string;
+  equipmentName?: string;
+  name?: string;
+};
 
 type ApiMastersResponse =
   | {
+      data?: {
+        items?: ApiMastersEntity[];
+        factories?: ApiMastersEntity[];
+        facilities?: PlainFacility[];
+        areas?: ApiMastersEntity[] | PlainArea[];
+        lines?: ApiMastersEntity[] | PlainLine[];
+        equipments?: ApiMastersEntity[] | PlainEquipment[];
+      };
       items?: ApiMastersEntity[];
       factories?: ApiMastersEntity[];
       facilities?: PlainFacility[];
       areas?: ApiMastersEntity[] | PlainArea[];
       lines?: ApiMastersEntity[] | PlainLine[];
+      equipments?: ApiMastersEntity[] | PlainEquipment[];
     }
   | ApiMastersEntity[];
 
 function getAuthToken(): string {
-  // Login.tsx が saveTokens() で保存している前提（accessToken / idToken のどちらでも通るように）
+  // Login は authTokens キーに保存するため、それを優先して読む
+  const tokens = loadTokens();
+  const fromAuthStore = tokens?.accessToken || tokens?.idToken || "";
+  if (fromAuthStore) return fromAuthStore;
+  // 旧形式キーの後方互換
   const access = localStorage.getItem("accessToken") || "";
   const idt = localStorage.getItem("idToken") || "";
   const legacy = localStorage.getItem("token") || "";
@@ -316,19 +346,25 @@ function parseIdsFromResourceId(resourceId: string) {
   };
 }
 
-function normalizeMasters(resp: ApiMastersResponse): { facilities: Facility[]; areas: Area[]; lines: Line[] } {
+function normalizeMasters(resp: ApiMastersResponse): { facilities: Facility[]; areas: Area[]; lines: Line[]; equipments: EquipmentMaster[] } {
+  const src: ApiMastersResponse =
+    !Array.isArray(resp) && resp && typeof resp === "object" && (resp as any).data
+      ? ((resp as any).data as ApiMastersResponse)
+      : resp;
+  const srcObj = Array.isArray(src) ? null : src;
   const items: ApiMastersEntity[] = Array.isArray(resp)
     ? resp
-    : (resp.items as ApiMastersEntity[]) ??
+    : (srcObj?.items as ApiMastersEntity[]) ??
       [
-        ...((resp.factories as ApiMastersEntity[]) ?? []),
-        ...((resp.areas as ApiMastersEntity[]) ?? []),
-        ...((resp.lines as ApiMastersEntity[]) ?? []),
+        ...((srcObj?.factories as ApiMastersEntity[]) ?? []),
+        ...((srcObj?.areas as ApiMastersEntity[]) ?? []),
+        ...((srcObj?.lines as ApiMastersEntity[]) ?? []),
       ];
 
   const facilities: Facility[] = [];
   const areas: Area[] = [];
   const lines: Line[] = [];
+  const equipments: EquipmentMaster[] = [];
 
   for (const it of items) {
     const ids = parseIdsFromResourceId(it.resourceId);
@@ -347,14 +383,27 @@ function normalizeMasters(resp: ApiMastersResponse): { facilities: Facility[]; a
       const lineId = it.lineId || ids.lineId || "";
       if (!facilityId || !areaId || !lineId) continue;
       lines.push({ facilityId, areaId, lineId, lineName: it.name });
+    } else if (it.entityType === "EQUIPMENT") {
+      const facilityId = it.factoryId || ids.facilityId || "";
+      const areaId = it.areaId || ids.areaId || "";
+      const lineId = it.lineId || ids.lineId || "";
+      if (!facilityId || !areaId || !lineId) continue;
+      equipments.push({
+        facilityId,
+        areaId,
+        lineId,
+        equipmentId: it.resourceId || `${facilityId}#${areaId}#${lineId}#${it.name}`,
+        equipmentName: it.name,
+      });
     }
   }
 
   // current backend (/sensors/masters) plain format fallback
-  if (!Array.isArray(resp)) {
-    const plainFacilities = (resp.facilities as PlainFacility[]) ?? [];
-    const plainAreas = (resp.areas as PlainArea[]) ?? [];
-    const plainLines = (resp.lines as PlainLine[]) ?? [];
+  if (srcObj) {
+    const plainFacilities = (srcObj.facilities as PlainFacility[]) ?? [];
+    const plainAreas = (srcObj.areas as PlainArea[]) ?? [];
+    const plainLines = (srcObj.lines as PlainLine[]) ?? [];
+    const plainEquipments = (srcObj.equipments as PlainEquipment[]) ?? [];
 
     for (const f of plainFacilities) {
       const facilityId = String(f.facilityId || "").trim();
@@ -377,6 +426,21 @@ function normalizeMasters(resp: ApiMastersResponse): { facilities: Facility[]; a
       if (!facilityId || !areaId || !lineId) continue;
       lines.push({ facilityId, areaId, lineId, lineName: lineName || lineId });
     }
+    for (const e of plainEquipments) {
+      const facilityId = String(e.facilityId || "").trim();
+      const areaId = String(e.areaId || "").trim();
+      const lineId = String(e.lineId || "").trim();
+      const equipmentId = String(e.equipmentId || "").trim();
+      const equipmentName = String(e.equipmentName || e.name || "").trim();
+      if (!facilityId || !areaId || !lineId || !equipmentName) continue;
+      equipments.push({
+        facilityId,
+        areaId,
+        lineId,
+        equipmentId: equipmentId || `${facilityId}#${areaId}#${lineId}#${equipmentName}`,
+        equipmentName,
+      });
+    }
   }
 
   // 重複排除
@@ -390,6 +454,7 @@ function normalizeMasters(resp: ApiMastersResponse): { facilities: Facility[]; a
     facilities: uniq(facilities, (x) => x.facilityId),
     areas: uniq(areas, (x) => `${x.facilityId}|${x.areaId}`),
     lines: uniq(lines, (x) => `${x.facilityId}|${x.areaId}|${x.lineId}`),
+    equipments: uniq(equipments, (x) => `${x.facilityId}|${x.areaId}|${x.lineId}|${x.equipmentId}|${x.equipmentName}`),
   };
 }
 
@@ -401,14 +466,36 @@ function isoToLike(s?: string): string {
   return s.replace("T", " ").slice(0, 16);
 }
 
+function normalizeCircuitTarget(v: unknown): CircuitTarget {
+  if (v === "THREE_PHASE_3WIRE" || v === "SINGLE_PHASE_3WIRE" || v === "SINGLE_PHASE_2WIRE") {
+    return v;
+  }
+  // 旧データ/BOOL互換: true/false や未定義は既定値へ寄せる
+  return "THREE_PHASE_3WIRE";
+}
+
+function normalizePhase(v: unknown, target: CircuitTarget): Phase {
+  const allowed = PHASE_OPTIONS[target];
+  const s = String(v ?? "") as Phase;
+  return allowed.includes(s) ? s : allowed[0];
+}
+
+function normalizeCt(v: unknown): CT {
+  const s = String(v ?? "") as CT;
+  return CT_OPTIONS.includes(s) ? s : "600A";
+}
+
 function apiToRow(it: ApiSensorItem): SensorRow {
   const conv = (c: ApiCircuit): Circuit => ({
-    target: c.target,
-    phaseEnabled: !!c.phaseSelectEnabled,
-    powerPhase: c.powerPhase,
-    powerFactor: clampPF(Number(c.powerFactor)),
-    ct: c.ctConnection,
-    installationName: (c.installationName || "").trim(),
+    target: (() => {
+      const t = normalizeCircuitTarget(c.target);
+      return t;
+    })(),
+    phaseEnabled: typeof c.phaseSelectEnabled === "boolean" ? c.phaseSelectEnabled : !!c.target,
+    powerPhase: normalizePhase(c.powerPhase, normalizeCircuitTarget(c.target)),
+    powerFactor: clampPF(Number(c.powerFactor ?? 0)),
+    ct: normalizeCt(c.ctConnection),
+    installationName: String(c.installationName || c.equipmentName || "").trim(),
   });
 
   return {
@@ -468,14 +555,32 @@ function rowToApi(r: SensorRow): ApiSensorItem {
   };
 }
 
-async function fetchMastersApi(): Promise<{ facilities: Facility[]; areas: Area[]; lines: Line[] }> {
-  const resp = await apiGet<ApiMastersResponse>("/sensors/masters");
-  return normalizeMasters(resp);
+async function fetchMastersApi(): Promise<{ facilities: Facility[]; areas: Area[]; lines: Line[]; equipments: EquipmentMaster[] }> {
+  const resp = await apiGet<any>("/sensors/masters");
+  const payload = Array.isArray(resp) ? resp : (resp?.data ?? resp);
+  return normalizeMasters(payload as ApiMastersResponse);
 }
 
-async function searchSensorsApi(params: { facilityName?: string; areaName?: string; lineName?: string; sensorId?: string; deviceName?: string }) {
-  const resp = await apiPost<{ items?: ApiSensorItem[]; data?: ApiSensorItem[] }>("/sensors/search", params);
-  const items = (resp.items ?? resp.data ?? []) as ApiSensorItem[];
+async function searchSensorsApi(params: {
+  facilityId?: string;
+  areaId?: string;
+  lineId?: string;
+  facilityName?: string;
+  areaName?: string;
+  lineName?: string;
+  sensorId?: string;
+  deviceName?: string;
+}) {
+  const resp = await apiPost<{ items?: ApiSensorItem[]; data?: ApiSensorItem[] | { items?: ApiSensorItem[] } }>("/sensors/search", params);
+  const data = resp?.data;
+  const items = (
+    (Array.isArray(resp?.items) ? resp.items : undefined) ??
+    (Array.isArray(data) ? data : undefined) ??
+    (Array.isArray((data as { items?: ApiSensorItem[] } | undefined)?.items)
+      ? (data as { items?: ApiSensorItem[] }).items
+      : undefined) ??
+    []
+  ) as ApiSensorItem[];
   return items.map(apiToRow);
 }
 
@@ -604,7 +709,7 @@ function validateRowForBulk(r: SensorRow) {
 
 
 // 本実装：ページアクセス時にAPI呼び出し→キャッシュ
-async function fetchMastersDummy(): Promise<{ facilities: Facility[]; areas: Area[]; lines: Line[] }> {
+async function fetchMastersDummy(): Promise<{ facilities: Facility[]; areas: Area[]; lines: Line[]; equipments: EquipmentMaster[] }> {
   // 既存コードの関数名は保持し、内部だけ API 連携に切り替える（レイアウト変更なし）
   return await fetchMastersApi();
 }
@@ -615,6 +720,7 @@ export default function SensorManagerPage() {
   const [facilities, setFacilities] = useState<Facility[]>([]);
   const [areas, setAreas] = useState<Area[]>([]);
   const [lines, setLines] = useState<Line[]>([]);
+  const [equipments, setEquipments] = useState<EquipmentMaster[]>([]);
 
   useEffect(() => {
     (async () => {
@@ -623,6 +729,7 @@ export default function SensorManagerPage() {
         setFacilities(m.facilities);
         setAreas(m.areas);
         setLines(m.lines);
+        setEquipments(m.equipments || []);
       } catch (e) {
         console.error("fetch masters failed:", e);
       } finally {
@@ -639,6 +746,9 @@ export default function SensorManagerPage() {
   const [qDeviceName, setQDeviceName] = useState("");
 
   const [rows, setRows] = useState<SensorRow[]>([]); // default 0件
+  const [optionRows, setOptionRows] = useState<SensorRow[]>([]);
+  const [searchError, setSearchError] = useState("");
+  const [loadingMessage, setLoadingMessage] = useState<string | null>(null);
   const [csvModalOpen, setCsvModalOpen] = useState(false);
   const [csvText, setCsvText] = useState("");
   const [csvError, setCsvError] = useState("");
@@ -674,32 +784,12 @@ async function applyBulkText(text: string) {
   }
 }
 
-  const filteredRows = useMemo(() => {
-    const f = (s: string) => s.trim().toLowerCase();
-    const q1 = f(qFacilityName);
-    const q2 = f(qAreaName);
-    const q3 = f(qLineName);
-    const q4 = f(qSensorId);
-    const q5 = f(qDeviceName);
+  // 一覧の反映は「検索」ボタン押下時のAPI結果のみ
+  const filteredRows = useMemo(() => rows, [rows]);
 
-    return rows.filter((r) => {
-      const installNames = [
-        r.circuits.A.installationName,
-        r.circuits.B.installationName,
-        r.circuits.C.installationName,
-        r.circuits.D.installationName,
-      ]
-        .join(" ")
-        .toLowerCase();
-      return (
-        (!q1 || r.facilityName.toLowerCase().includes(q1)) &&
-        (!q2 || r.areaName.toLowerCase().includes(q2)) &&
-        (!q3 || r.lineName.toLowerCase().includes(q3)) &&
-        (!q4 || r.sensorId.toLowerCase().includes(q4)) &&
-        (!q5 || installNames.includes(q5) || r.deviceName.toLowerCase().includes(q5))
-      );
-    });
-  }, [rows, qFacilityName, qAreaName, qLineName, qSensorId, qDeviceName]);
+  const sensorIdSearchOptions = useMemo(() => {
+    return Array.from(new Set(optionRows.map((r) => r.sensorId).filter(Boolean))).sort((a, b) => a.localeCompare(b));
+  }, [optionRows]);
 
   // master option filtering + partial search
   const facilityNameOptions = useMemo(() => {
@@ -740,18 +830,79 @@ async function applyBulkText(text: string) {
     return Array.from(new Set(names.filter((n) => n.includes(q))));
   }, [lines, selectedFacilityId, selectedAreaId, qLineName]);
 
+  const selectedLineId = useMemo(() => {
+    const hit = lines.find(
+      (l) =>
+        l.lineName === qLineName.trim() &&
+        (!selectedFacilityId || l.facilityId === selectedFacilityId) &&
+        (!selectedAreaId || l.areaId === selectedAreaId),
+    );
+    return hit?.lineId ?? "";
+  }, [lines, qLineName, selectedFacilityId, selectedAreaId]);
+
+  const equipmentNameOptions = useMemo(() => {
+    const qSensor = qSensorId.trim().toLowerCase();
+    const optionRowsFiltered = qSensor
+      ? optionRows.filter((r) => r.sensorId.toLowerCase().includes(qSensor))
+      : optionRows;
+    const fromMaster = equipments
+      .filter((e) => (!selectedFacilityId || e.facilityId === selectedFacilityId))
+      .filter((e) => (!selectedAreaId || e.areaId === selectedAreaId))
+      .filter((e) => (!selectedLineId || e.lineId === selectedLineId))
+      .map((e) => e.equipmentName)
+      .filter(Boolean);
+    const fromRows = optionRowsFiltered.flatMap((r) => [
+      r.circuits.A.installationName,
+      r.circuits.B.installationName,
+      r.circuits.C.installationName,
+      r.circuits.D.installationName,
+    ]).filter(Boolean);
+    return Array.from(new Set([...fromMaster, ...fromRows])).sort((a, b) => a.localeCompare(b));
+  }, [equipments, selectedFacilityId, selectedAreaId, selectedLineId, optionRows, qSensorId]);
+
+  useEffect(() => {
+    const loadOptionRows = async () => {
+      if (!selectedFacilityId) {
+        setOptionRows([]);
+        return;
+      }
+      try {
+        const data = await searchSensorsApi({
+          facilityId: selectedFacilityId,
+          areaId: selectedAreaId || undefined,
+          lineId: selectedLineId || undefined,
+        });
+        setOptionRows(data);
+      } catch (e) {
+        console.error("fetch option rows failed:", e);
+        setOptionRows([]);
+      }
+    };
+    loadOptionRows();
+  }, [selectedFacilityId, selectedAreaId, selectedLineId]);
+
   function onClear() {
     setQFacilityName("");
     setQAreaName("");
     setQLineName("");
     setQSensorId("");
     setQDeviceName("");
+    setSearchError("");
   }
 
   async function onSearch() {
+    if (!selectedFacilityId) {
+      setSearchError("工場名は必須です。候補から選択してください。");
+      return;
+    }
+    setSearchError("");
     // 検索条件で API 呼び出し → rows を更新（一覧のレイアウトは変更しない）
     try {
+      setLoadingMessage("センサー一覧を取得しています...");
       const data = await searchSensorsApi({
+        facilityId: selectedFacilityId,
+        areaId: selectedAreaId || undefined,
+        lineId: selectedLineId || undefined,
         facilityName: qFacilityName.trim() || undefined,
         areaName: qAreaName.trim() || undefined,
         lineName: qLineName.trim() || undefined,
@@ -761,7 +912,9 @@ async function applyBulkText(text: string) {
       setRows(data);
     } catch (e) {
       console.error("search sensors failed:", e);
-      // 既存UIにエラー欄がないため、挙動はログのみ（必要なら後でトースト追加）
+      setSearchError("センサー一覧の取得に失敗しました。");
+    } finally {
+      setLoadingMessage(null);
     }
   }
 
@@ -826,12 +979,38 @@ async function applyBulkText(text: string) {
     setMMeasurementMode(row.measurementMode);
     setMFrequency(row.frequency);
 
-    setAbTarget(row.circuits.A.target);
-    setCdTarget(row.circuits.C.target);
-    setA({ ...row.circuits.A });
-    setB({ ...row.circuits.B });
-    setC({ ...row.circuits.C });
-    setD({ ...row.circuits.D });
+    const abTargetNext = normalizeCircuitTarget(row.circuits.A.target);
+    const cdTargetNext = normalizeCircuitTarget(row.circuits.C.target);
+    setAbTarget(abTargetNext);
+    setCdTarget(cdTargetNext);
+    setA({
+      ...row.circuits.A,
+      target: abTargetNext,
+      powerPhase: normalizePhase(row.circuits.A.powerPhase, abTargetNext),
+      ct: normalizeCt(row.circuits.A.ct),
+      powerFactor: clampPF(Number(row.circuits.A.powerFactor)),
+    });
+    setB({
+      ...row.circuits.B,
+      target: abTargetNext,
+      powerPhase: normalizePhase(row.circuits.B.powerPhase, abTargetNext),
+      ct: normalizeCt(row.circuits.B.ct),
+      powerFactor: clampPF(Number(row.circuits.B.powerFactor)),
+    });
+    setC({
+      ...row.circuits.C,
+      target: cdTargetNext,
+      powerPhase: normalizePhase(row.circuits.C.powerPhase, cdTargetNext),
+      ct: normalizeCt(row.circuits.C.ct),
+      powerFactor: clampPF(Number(row.circuits.C.powerFactor)),
+    });
+    setD({
+      ...row.circuits.D,
+      target: cdTargetNext,
+      powerPhase: normalizePhase(row.circuits.D.powerPhase, cdTargetNext),
+      ct: normalizeCt(row.circuits.D.ct),
+      powerFactor: clampPF(Number(row.circuits.D.powerFactor)),
+    });
     setAbError("");
     setCdError("");
     setModalOpen(true);
@@ -908,6 +1087,44 @@ async function applyBulkText(text: string) {
     return { facilityId, areaId, lineId };
   }
 
+  const modalIds = useMemo(() => {
+    const facilityHit = facilities.find((f) => f.facilityName === mFacilityName.trim());
+    const facilityId = facilityHit?.facilityId ?? "";
+    const areaHit = areas.find(
+      (a) => a.areaName === mAreaName.trim() && (!facilityId || a.facilityId === facilityId),
+    );
+    const areaId = areaHit?.areaId ?? "";
+    const lineHit = lines.find(
+      (l) =>
+        l.lineName === mLineName.trim() &&
+        (!facilityId || l.facilityId === facilityId) &&
+        (!areaId || l.areaId === areaId),
+    );
+    const lineId = lineHit?.lineId ?? "";
+    return { facilityId, areaId, lineId };
+  }, [facilities, areas, lines, mFacilityName, mAreaName, mLineName]);
+
+  const modalInstallNameOptions = useMemo(() => {
+    const fromMaster = equipments
+      .filter((e) => (!modalIds.facilityId || e.facilityId === modalIds.facilityId))
+      .filter((e) => (!modalIds.areaId || e.areaId === modalIds.areaId))
+      .filter((e) => (!modalIds.lineId || e.lineId === modalIds.lineId))
+      .map((e) => e.equipmentName)
+      .filter(Boolean);
+    const fromRows = rows
+      .filter((r) => (!modalIds.facilityId || r.facilityId === modalIds.facilityId))
+      .filter((r) => (!modalIds.areaId || r.areaId === modalIds.areaId))
+      .filter((r) => (!modalIds.lineId || r.lineId === modalIds.lineId))
+      .flatMap((r) => [
+        r.circuits.A.installationName,
+        r.circuits.B.installationName,
+        r.circuits.C.installationName,
+        r.circuits.D.installationName,
+      ])
+      .filter(Boolean);
+    return Array.from(new Set([...fromMaster, ...fromRows])).sort((a, b) => a.localeCompare(b));
+  }, [equipments, modalIds, rows]);
+
   async function onSave() {
     const required: Array<[string, string]> = [
       ["工場名", mFacilityName],
@@ -968,6 +1185,7 @@ async function applyBulkText(text: string) {
     };
 
 try {
+  setLoadingMessage(editing ? "センサー設定を更新しています..." : "センサー設定を登録しています...");
   if (editing) {
     await updateSensorApi(next);
   } else {
@@ -980,6 +1198,8 @@ try {
 } catch (e) {
   console.error("save sensor failed:", e);
   setAbError("登録/更新に失敗しました（詳細はログを確認してください）。");
+} finally {
+  setLoadingMessage(null);
 }
   }
 
@@ -1011,7 +1231,7 @@ try {
 
         <div className="smFiltersGrid3">
           <div className="smField smCombo">
-            <label>工場名（facilityName）</label>
+            <label>工場名（facilityName）<span className="smReq">*</span></label>
             <input
               list="smFacilityList"
               value={qFacilityName}
@@ -1028,50 +1248,64 @@ try {
 
           <div className="smField smCombo">
             <label>エリア名（areaName）</label>
-            <input
-              list="smAreaList"
-              value={qAreaName}
-              onChange={(e) => setQAreaName(e.target.value)}
-              placeholder="例：Aエリア（入力で絞り込み）"
-            />
-            <small>▼</small>
-            <datalist id="smAreaList">
+            <select value={qAreaName} onChange={(e) => setQAreaName(e.target.value)}>
+              <option value="">すべて</option>
               {areaNameOptions.map((v) => (
-                <option key={v} value={v} />
+                <option key={v} value={v}>
+                  {v}
+                </option>
               ))}
-            </datalist>
+            </select>
           </div>
 
           <div className="smField smCombo">
             <label>ライン名（lineName）</label>
-            <input
-              list="smLineList"
-              value={qLineName}
-              onChange={(e) => setQLineName(e.target.value)}
-              placeholder="例：ライン01（入力で絞り込み）"
-            />
-            <small>▼</small>
-            <datalist id="smLineList">
+            <select value={qLineName} onChange={(e) => setQLineName(e.target.value)}>
+              <option value="">すべて</option>
               {lineNameOptions.map((v) => (
+                <option key={v} value={v}>
+                  {v}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div className="smFiltersGrid3">
+          <div className="smField">
+            <label>センサーID</label>
+            <input
+              list="smSensorIdList"
+              value={qSensorId}
+              onChange={(e) => setQSensorId(e.target.value)}
+              placeholder="例：SENSOR-0001"
+            />
+            <datalist id="smSensorIdList">
+              {sensorIdSearchOptions.map((v) => (
                 <option key={v} value={v} />
               ))}
             </datalist>
           </div>
-        </div>
-
-        <div className="smFiltersGrid2">
-          <div className="smField">
-            <label>sensorId</label>
-            <input value={qSensorId} onChange={(e) => setQSensorId(e.target.value)} placeholder="例：SENSOR-0001" />
-          </div>
           <div className="smField">
             <label>設置場所名（A/B/C/D）</label>
-            <input value={qDeviceName} onChange={(e) => setQDeviceName(e.target.value)} placeholder="例：Aライン主盤" />
+            <input
+              list="smInstallNameSearchList"
+              value={qDeviceName}
+              onChange={(e) => setQDeviceName(e.target.value)}
+              placeholder="例：Aライン主盤"
+            />
+            <datalist id="smInstallNameSearchList">
+              {equipmentNameOptions.map((v) => (
+                <option key={v} value={v} />
+              ))}
+            </datalist>
           </div>
+          <div />
         </div>
 
         {/* 添付2枚目のように右寄せ */}
         <div className="smFiltersActions">
+          {searchError ? <div className="smError">{searchError}</div> : null}
           <button className="smBtn smBtnSecondary" type="button" onClick={onClear}>
             クリア
           </button>
@@ -1102,8 +1336,7 @@ try {
                 <th>工場名</th>
                 <th>エリア</th>
                 <th>ライン</th>
-                <th>型番</th>
-                <th>sensorId</th>
+                <th>センサーID</th>
                 <th>設置場所名（A/B/C/D）</th>
                 <th>測定方式</th>
                 <th>周波数</th>
@@ -1114,7 +1347,7 @@ try {
             <tbody>
               {filteredRows.length === 0 ? (
                 <tr>
-                  <td colSpan={10} className="smEmpty">
+                  <td colSpan={9} className="smEmpty">
                     （0件）ここに一覧が表示されます
                   </td>
                 </tr>
@@ -1124,10 +1357,12 @@ try {
                     <td>{r.facilityName}</td>
                     <td>{r.areaName}</td>
                     <td>{r.lineName}</td>
-                    <td>{r.modelId}</td>
                     <td>{r.sensorId}</td>
-                    <td>
-                      A:{r.circuits.A.installationName || "-"} / B:{r.circuits.B.installationName || "-"} / C:{r.circuits.C.installationName || "-"} / D:{r.circuits.D.installationName || "-"}
+                    <td className="smInstallLinesCell">
+                      <div>A: {r.circuits.A.installationName || "-"}</div>
+                      <div>B: {r.circuits.B.installationName || "-"}</div>
+                      <div>C: {r.circuits.C.installationName || "-"}</div>
+                      <div>D: {r.circuits.D.installationName || "-"}</div>
                     </td>
                     <td>{r.measurementMode}</td>
                     <td>{r.frequency}</td>
@@ -1250,6 +1485,8 @@ try {
                 depTextAuto="BはAに追従（相/CT）"
                 depTextManual="Bは選択可（単相2線のみ）"
                 error={abError}
+                installationOptions={modalInstallNameOptions}
+                listIdPrefix="smInstallAB"
               />
 
               <CircuitPairBlock
@@ -1266,6 +1503,8 @@ try {
                 depTextAuto="DはCに追従（相/CT）"
                 depTextManual="Dは選択可（単相2線のみ）"
                 error={cdError}
+                installationOptions={modalInstallNameOptions}
+                listIdPrefix="smInstallCD"
               />
             </div>
 
@@ -1278,6 +1517,15 @@ try {
               </button>
             </div>
       </Modal>
+
+      {loadingMessage ? (
+        <div className="smLoadingOverlay" role="status" aria-live="polite" aria-busy="true">
+          <div className="smLoadingCard">
+            <div className="smLoadingSpinner" />
+            <div className="smLoadingText">{loadingMessage}</div>
+          </div>
+        </div>
+      ) : null}
 
       {csvModalOpen && (
         <div className="smModalBackdrop" onMouseDown={(e) => e.target === e.currentTarget && setCsvModalOpen(false)}>
@@ -1349,11 +1597,16 @@ function CircuitPairBlock(props: {
   depTextAuto: string;
   depTextManual: string;
   error: string;
+  installationOptions: string[];
+  listIdPrefix: string;
 }) {
   const { title, leftLabel, rightLabel, target, setTarget, left, setLeft, right, setRight, depRule, depTextAuto, depTextManual, error } =
     props;
+  const { installationOptions, listIdPrefix } = props;
 
   const rightDisabled = depRule === "AUTO";
+  const leftInactive = !left.phaseEnabled;
+  const rightInactive = !right.phaseEnabled;
   const leftPhaseOptions = PHASE_OPTIONS[target];
   const rightPhaseOptions = depRule === "AUTO" ? [left.powerPhase] : depRule;
 
@@ -1391,23 +1644,37 @@ function CircuitPairBlock(props: {
           <div className="smPairLabel">
             設置場所名<span className="smReq">*</span>
           </div>
-          <div>
+          <div className={leftInactive ? "smPairCellDisabled" : ""}>
             <input
+              list={`${listIdPrefix}-left`}
               value={left.installationName}
               onChange={(e) =>
                 setLeft((p) => ({ ...p, installationName: e.target.value }))
               }
               placeholder={`${leftLabel}の設置場所名`}
+              disabled={leftInactive}
             />
+            <datalist id={`${listIdPrefix}-left`}>
+              {installationOptions.map((v) => (
+                <option key={`${listIdPrefix}-left-${v}`} value={v} />
+              ))}
+            </datalist>
           </div>
-          <div>
+          <div className={rightInactive ? "smPairCellDisabled" : ""}>
             <input
+              list={`${listIdPrefix}-right`}
               value={right.installationName}
               onChange={(e) =>
                 setRight((p) => ({ ...p, installationName: e.target.value }))
               }
               placeholder={`${rightLabel}の設置場所名`}
+              disabled={rightInactive}
             />
+            <datalist id={`${listIdPrefix}-right`}>
+              {installationOptions.map((v) => (
+                <option key={`${listIdPrefix}-right-${v}`} value={v} />
+              ))}
+            </datalist>
           </div>
         </div>
 
@@ -1433,8 +1700,8 @@ function CircuitPairBlock(props: {
           <div className="smPairLabel">
             電源相<span className="smReq">*</span>
           </div>
-          <div>
-            <select value={left.powerPhase} onChange={(e) => setLeft((p) => ({ ...p, powerPhase: e.target.value as Phase }))}>
+          <div className={leftInactive ? "smPairCellDisabled" : ""}>
+            <select value={left.powerPhase} onChange={(e) => setLeft((p) => ({ ...p, powerPhase: e.target.value as Phase }))} disabled={leftInactive}>
               {leftPhaseOptions.map((p) => (
                 <option key={p} value={p}>
                   {p}
@@ -1442,11 +1709,11 @@ function CircuitPairBlock(props: {
               ))}
             </select>
           </div>
-          <div>
+          <div className={rightDisabled || rightInactive ? "smPairCellDisabled" : ""}>
             <select
               value={rightDisabled ? left.powerPhase : right.powerPhase}
               onChange={(e) => setRight((p) => ({ ...p, powerPhase: e.target.value as Phase }))}
-              disabled={rightDisabled}
+              disabled={rightDisabled || rightInactive}
             >
               {rightPhaseOptions.map((p) => (
                 <option key={p} value={p}>
@@ -1461,11 +1728,11 @@ function CircuitPairBlock(props: {
           <div className="smPairLabel">
             力率（0-100）<span className="smReq">*</span>
           </div>
-          <div>
-            <input type="number" min={0} max={100} value={left.powerFactor} onChange={(e) => setLeft((p) => ({ ...p, powerFactor: clampPF(Number(e.target.value)) }))} />
+          <div className={leftInactive ? "smPairCellDisabled" : ""}>
+            <input type="number" min={0} max={100} value={left.powerFactor} onChange={(e) => setLeft((p) => ({ ...p, powerFactor: clampPF(Number(e.target.value)) }))} disabled={leftInactive} />
           </div>
-          <div>
-            <input type="number" min={0} max={100} value={right.powerFactor} onChange={(e) => setRight((p) => ({ ...p, powerFactor: clampPF(Number(e.target.value)) }))} />
+          <div className={rightInactive ? "smPairCellDisabled" : ""}>
+            <input type="number" min={0} max={100} value={right.powerFactor} onChange={(e) => setRight((p) => ({ ...p, powerFactor: clampPF(Number(e.target.value)) }))} disabled={rightInactive} />
           </div>
         </div>
 
@@ -1473,8 +1740,8 @@ function CircuitPairBlock(props: {
           <div className="smPairLabel">
             CT接続<span className="smReq">*</span>
           </div>
-          <div>
-            <select value={left.ct} onChange={(e) => setLeft((p) => ({ ...p, ct: e.target.value as CT }))}>
+          <div className={leftInactive ? "smPairCellDisabled" : ""}>
+            <select value={left.ct} onChange={(e) => setLeft((p) => ({ ...p, ct: e.target.value as CT }))} disabled={leftInactive}>
               {CT_OPTIONS.map((x) => (
                 <option key={x} value={x}>
                   {x}
@@ -1482,11 +1749,11 @@ function CircuitPairBlock(props: {
               ))}
             </select>
           </div>
-          <div>
+          <div className={rightDisabled || rightInactive ? "smPairCellDisabled" : ""}>
             <select
               value={rightDisabled ? left.ct : right.ct}
               onChange={(e) => setRight((p) => ({ ...p, ct: e.target.value as CT }))}
-              disabled={rightDisabled}
+              disabled={rightDisabled || rightInactive}
             >
               {(rightDisabled ? [left.ct] : CT_OPTIONS).map((x) => (
                 <option key={x} value={x}>
