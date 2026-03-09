@@ -72,6 +72,24 @@ SENSOR_NUM_COLS = ["schemaVersion", "version"]
 SENSOR_BOOL_COLS = ["isActive"]
 SENSOR_JSON_DDB_MAP_COLS = ["circuits"]
 
+EQUIP_STR_COLS = [
+    "facilityId",
+    "equipmentKey",
+    "equipmentId",
+    "equipmentName",
+    "floorId",
+    "lineId",
+    "lineSortKey",
+    "remark",
+    "createdAt",
+    "createdBy",
+    "updatedAt",
+    "updatedBy",
+    "source",
+]
+EQUIP_NUM_COLS = ["schemaVersion", "sortOrder", "version"]
+EQUIP_BOOL_COLS = ["isActive"]
+
 
 def _s(value: str) -> Dict[str, str]:
     return {"S": value}
@@ -136,6 +154,23 @@ def _build_sensor_item(row: Dict[str, str]) -> Dict[str, Dict]:
     return item
 
 
+def _build_equipment_item(row: Dict[str, str]) -> Dict[str, Dict]:
+    item: Dict[str, Dict] = {}
+    for c in EQUIP_STR_COLS:
+        v = _strip(row.get(c))
+        if v:
+            item[c] = _s(v)
+    for c in EQUIP_NUM_COLS:
+        v = _strip(row.get(c))
+        if v:
+            item[c] = _n(v)
+    for c in EQUIP_BOOL_COLS:
+        v = _strip(row.get(c))
+        if v:
+            item[c] = _b(v)
+    return item
+
+
 def _chunk(items: List[Dict], n: int) -> List[List[Dict]]:
     return [items[i : i + n] for i in range(0, len(items), n)]
 
@@ -146,11 +181,7 @@ def _write_batch_files(table_name: str, items: List[Dict], out_dir: Path, prefix
     chunks = _chunk(items, chunk_size)
     pad = len(str(max(1, len(chunks))))
     for idx, ch in enumerate(chunks, start=1):
-        req = {
-            "RequestItems": {
-                table_name: [{"PutRequest": {"Item": x}} for x in ch]
-            }
-        }
+        req = {table_name: [{"PutRequest": {"Item": x}} for x in ch]}
         out_path = out_dir / f"{prefix}-{str(idx).zfill(pad)}.json"
         out_path.write_text(json.dumps(req, ensure_ascii=False, indent=2), encoding="utf-8")
         files.append(out_path)
@@ -174,22 +205,29 @@ def main() -> int:
     org_table = cfg["org"]["table_name"]
     sensor_csv = Path(cfg["sensor"]["csv_path"])
     sensor_table = cfg["sensor"]["table_name"]
+    equip_csv = Path(cfg["equipment"]["csv_path"])
+    equip_table = cfg["equipment"]["table_name"]
 
     org_rows = _load_csv(org_csv)
     sensor_rows = _load_csv(sensor_csv)
+    equip_rows = _load_csv(equip_csv)
 
     org_items = [_build_org_item(r) for r in org_rows]
     sensor_items = [_build_sensor_item(r) for r in sensor_rows]
+    equip_items = [_build_equipment_item(r) for r in equip_rows]
 
     org_files = _write_batch_files(org_table, org_items, out_dir, "org-current-batch", chunk_size)
     sensor_files = _write_batch_files(sensor_table, sensor_items, out_dir, "sensor-current-batch", chunk_size)
+    equip_files = _write_batch_files(equip_table, equip_items, out_dir, "org-equipment-current-batch", chunk_size)
 
     summary = {
         "org_rows": len(org_rows),
         "sensor_rows": len(sensor_rows),
+        "equipment_rows": len(equip_rows),
         "org_batch_files": [str(p) for p in org_files],
         "sensor_batch_files": [str(p) for p in sensor_files],
-        "total_batch_files": len(org_files) + len(sensor_files),
+        "equipment_batch_files": [str(p) for p in equip_files],
+        "total_batch_files": len(org_files) + len(sensor_files) + len(equip_files),
         "max_per_batch": chunk_size,
     }
     print(json.dumps(summary, ensure_ascii=False, indent=2))
@@ -198,4 +236,3 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-

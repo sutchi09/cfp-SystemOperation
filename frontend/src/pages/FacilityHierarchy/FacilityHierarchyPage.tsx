@@ -44,13 +44,24 @@ type Line = {
   effectiveStart: string;
   effectiveEnd: string;
 };
+type Equipment = {
+  facilityId: string;
+  floorId: string;
+  lineId: string;
+  equipmentId: string;
+  equipmentName: string;
+  remark: string;
+  updatedAt: string;
+  status: RunStatus;
+};
 
 type SelectedNode =
   | { type: "facility"; facilityId: string }
   | { type: "floor"; facilityId: string; floorId: string }
-  | { type: "line"; facilityId: string; floorId: string; lineId: string };
+  | { type: "line"; facilityId: string; floorId: string; lineId: string }
+  | { type: "equipment"; facilityId: string; floorId: string; lineId: string; equipmentId: string };
 
-type EntityLevel = "facility" | "floor" | "line";
+type EntityLevel = "facility" | "floor" | "line" | "equipment";
 type FormMode = "add" | "edit";
 
 type FormDialog = {
@@ -59,6 +70,7 @@ type FormDialog = {
   level: EntityLevel;
   parentFacilityId: string;
   parentFloorId: string;
+  parentLineId: string;
   id: string;
   name: string;
   remark: string;
@@ -73,8 +85,10 @@ type CsvDialog = {
 };
 
 const floorKey = (facilityId: string, floorId: string) => `${facilityId}::${floorId}`;
+const lineKey = (facilityId: string, floorId: string, lineId: string) => `${facilityId}::${floorId}::${lineId}`;
 const ORG_CACHE_KEY = "orgMastersCache_v1";
 const ORG_CACHE_TTL_MS = 30 * 60 * 1000;
+const ORG_EQUIPMENT_STORAGE_KEY = "orgEquipmentCurrent_v1";
 
 function normalizeCode(value: string): string {
   return value.trim().replace(/\s+/g, "_");
@@ -205,10 +219,42 @@ function toUtcIsoFromLocalInput(v: string): string {
   return d.toISOString().replace(".000Z", "Z");
 }
 
+function readEquipmentsStore(): Equipment[] {
+  try {
+    const raw = localStorage.getItem(ORG_EQUIPMENT_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as Equipment[];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeEquipmentsStore(items: Equipment[]): void {
+  localStorage.setItem(ORG_EQUIPMENT_STORAGE_KEY, JSON.stringify(items));
+}
+
+function downloadText(fileName: string, text: string) {
+  const blob = new Blob([text], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = fileName;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function csvEscape(v: string): string {
+  const s = String(v ?? "");
+  if (!/[",\n]/.test(s)) return s;
+  return `"${s.replace(/"/g, "\"\"")}"`;
+}
+
 export default function FacilityHierarchyPage() {
   const [facilities, setFacilities] = useState<Facility[]>([]);
   const [floors, setFloors] = useState<Floor[]>([]);
   const [lines, setLines] = useState<Line[]>([]);
+  const [equipments, setEquipments] = useState<Equipment[]>([]);
 
   const [selected, setSelected] = useState<SelectedNode>({
     type: "facility",
@@ -224,6 +270,7 @@ export default function FacilityHierarchyPage() {
     level: "facility",
     parentFacilityId: "",
     parentFloorId: "",
+    parentLineId: "",
     id: "",
     name: "",
     remark: "",
@@ -253,6 +300,7 @@ export default function FacilityHierarchyPage() {
     setFacilities(nextFacilities);
     setFloors(nextFloors);
     setLines(nextLines);
+    setEquipments(readEquipmentsStore());
     setExpandedFacilities(nextFacilities.map((x) => x.facilityId));
     setExpandedFloors(nextFloors.map((x) => floorKey(x.facilityId, x.floorId)));
     if (nextFacilities.length > 0) {
@@ -367,14 +415,30 @@ export default function FacilityHierarchyPage() {
         x.floorId === selected.floorId &&
         x.lineId === selected.lineId,
     );
+    if (selected.type === "line") {
+      return {
+        level: "ライン",
+        id: selected.lineId,
+        name: l?.lineName ?? "",
+        remark: l?.remark ?? "",
+        updatedAt: l?.updatedAt ?? "",
+      };
+    }
+    const e = equipments.find(
+      (x) =>
+        x.facilityId === selected.facilityId &&
+        x.floorId === selected.floorId &&
+        x.lineId === selected.lineId &&
+        x.equipmentId === selected.equipmentId,
+    );
     return {
-      level: "ライン",
-      id: selected.lineId,
-      name: l?.lineName ?? "",
-      remark: l?.remark ?? "",
-      updatedAt: l?.updatedAt ?? "",
+      level: "工場設備",
+      id: selected.equipmentId,
+      name: e?.equipmentName ?? "",
+      remark: e?.remark ?? "",
+      updatedAt: e?.updatedAt ?? "",
     };
-  }, [selected, facilities, floors, lines]);
+  }, [selected, facilities, floors, lines, equipments]);
   const expiryAlertMessage = useMemo(() => {
     const now = new Date();
     const plus7 = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
@@ -452,6 +516,7 @@ export default function FacilityHierarchyPage() {
       level: "facility",
       parentFacilityId,
       parentFloorId,
+      parentLineId: "",
       id: "",
       name: "",
       remark: "",
@@ -470,6 +535,7 @@ export default function FacilityHierarchyPage() {
         level: "facility",
         parentFacilityId: target.facilityId,
         parentFloorId: "",
+        parentLineId: "",
         id: target.facilityId,
         name: target.facilityName,
         remark: target.remark,
@@ -489,6 +555,7 @@ export default function FacilityHierarchyPage() {
         level: "floor",
         parentFacilityId: target.facilityId,
         parentFloorId: target.floorId,
+        parentLineId: "",
         id: target.floorId,
         name: target.floorName,
         remark: target.remark,
@@ -497,21 +564,46 @@ export default function FacilityHierarchyPage() {
       });
       return;
     }
-    const target = lines.find(
-      (l) =>
-        l.facilityId === node.facilityId &&
-        l.floorId === node.floorId &&
-        l.lineId === node.lineId,
+    if (node.type === "line") {
+      const target = lines.find(
+        (l) =>
+          l.facilityId === node.facilityId &&
+          l.floorId === node.floorId &&
+          l.lineId === node.lineId,
+      );
+      if (!target) return;
+      setFormDialog({
+        open: true,
+        mode: "edit",
+        level: "line",
+        parentFacilityId: target.facilityId,
+        parentFloorId: target.floorId,
+        parentLineId: target.lineId,
+        id: target.lineId,
+        name: target.lineName,
+        remark: target.remark,
+        status: target.status,
+        error: "",
+      });
+      return;
+    }
+    const target = equipments.find(
+      (e) =>
+        e.facilityId === node.facilityId &&
+        e.floorId === node.floorId &&
+        e.lineId === node.lineId &&
+        e.equipmentId === node.equipmentId,
     );
     if (!target) return;
     setFormDialog({
       open: true,
       mode: "edit",
-      level: "line",
+      level: "equipment",
       parentFacilityId: target.facilityId,
       parentFloorId: target.floorId,
-      id: target.lineId,
-      name: target.lineName,
+      parentLineId: target.lineId,
+      id: target.equipmentId,
+      name: target.equipmentName,
       remark: target.remark,
       status: target.status,
       error: "",
@@ -526,6 +618,7 @@ export default function FacilityHierarchyPage() {
     remarkRaw: string,
     parentFacilityRaw: string,
     parentFloorRaw: string,
+    parentLineRaw: string,
     status: RunStatus = "active",
   ): Promise<string> => {
     const id = normalizeCode(idRaw);
@@ -533,6 +626,7 @@ export default function FacilityHierarchyPage() {
     const remark = remarkRaw.trim();
     const parentFacilityId = normalizeCode(parentFacilityRaw);
     const parentFloorId = normalizeCode(parentFloorRaw);
+    const parentLineId = normalizeCode(parentLineRaw);
     if (!id || !name) return "ID と 名前 は必須です。";
     const effectiveStart = isoNowDayStart();
     const effectiveEnd = isoFarFuture();
@@ -567,18 +661,45 @@ export default function FacilityHierarchyPage() {
       }
 
       if (!parentFloorId) return "上位のフロアを選択してください。";
-      await createOrgMasterLocal({
-        entityType: "LINE",
-        facilityId: parentFacilityId,
-        floorId: parentFloorId,
-        lineId: id,
-        lineName: name,
-        effectiveStart,
-        effectiveEnd,
-        isActive: activeFromStatus(status),
-        sortOrder: 0,
-        remark,
-      });
+      if (level === "line") {
+        await createOrgMasterLocal({
+          entityType: "LINE",
+          facilityId: parentFacilityId,
+          floorId: parentFloorId,
+          lineId: id,
+          lineName: name,
+          effectiveStart,
+          effectiveEnd,
+          isActive: activeFromStatus(status),
+          sortOrder: 0,
+          remark,
+        });
+        return "";
+      }
+      if (!parentLineId) return "上位のラインを選択してください。";
+      const exists = equipments.some(
+        (e) =>
+          e.facilityId === parentFacilityId &&
+          e.floorId === parentFloorId &&
+          e.lineId === parentLineId &&
+          e.equipmentId === id,
+      );
+      if (exists) return "同一ラインに同じ設備IDが存在します。";
+      const next = [
+        ...equipments,
+        {
+          facilityId: parentFacilityId,
+          floorId: parentFloorId,
+          lineId: parentLineId,
+          equipmentId: id,
+          equipmentName: name,
+          remark,
+          status,
+          updatedAt: textFromIso(new Date().toISOString()),
+        },
+      ];
+      setEquipments(next);
+      writeEquipmentsStore(next);
       return "";
     } catch (e: any) {
       return e?.message || "登録に失敗しました。";
@@ -594,6 +715,7 @@ export default function FacilityHierarchyPage() {
         formDialog.remark,
         formDialog.parentFacilityId,
         formDialog.parentFloorId,
+        formDialog.parentLineId,
         formDialog.status,
       );
       if (error) {
@@ -663,6 +785,25 @@ export default function FacilityHierarchyPage() {
           sortOrder: 0,
           remark,
         });
+      } else if (formDialog.level === "equipment" && selected.type === "equipment") {
+        const idx = equipments.findIndex(
+          (e) =>
+            e.facilityId === selected.facilityId &&
+            e.floorId === selected.floorId &&
+            e.lineId === selected.lineId &&
+            e.equipmentId === selected.equipmentId,
+        );
+        if (idx < 0) throw new Error("対象設備が見つかりません。");
+        const next = [...equipments];
+        next[idx] = {
+          ...next[idx],
+          equipmentName: name,
+          remark,
+          status: formDialog.status,
+          updatedAt: textFromIso(new Date().toISOString()),
+        };
+        setEquipments(next);
+        writeEquipmentsStore(next);
       }
       closeFormDialog();
       await reloadFromApi(true);
@@ -676,11 +817,13 @@ export default function FacilityHierarchyPage() {
     const fac = new Set<string>();
     const fl = new Set<string>();
     const ln = new Set<string>();
+    const eq = new Set<string>();
     for (const key of checkedKeys) {
       const p = key.split("|");
       if (p[0] === "facility" && p[1]) fac.add(p[1]);
       if (p[0] === "floor" && p[1] && p[2]) fl.add(floorKey(p[1], p[2]));
       if (p[0] === "line" && p[1] && p[2] && p[3]) ln.add(`${p[1]}|${p[2]}|${p[3]}`);
+      if (p[0] === "equipment" && p[1] && p[2] && p[3] && p[4]) eq.add(`${p[1]}|${p[2]}|${p[3]}|${p[4]}`);
     }
 
     for (const fid of fac) {
@@ -690,7 +833,13 @@ export default function FacilityHierarchyPage() {
       for (const floor of fs) {
         out.push(`  └ フロア: ${floor.floorName} (${floor.floorId})`);
         const ls = lines.filter((l) => l.facilityId === fid && l.floorId === floor.floorId);
-        for (const line of ls) out.push(`      └ ライン: ${line.lineName} (${line.lineId})`);
+        for (const line of ls) {
+          out.push(`      └ ライン: ${line.lineName} (${line.lineId})`);
+          const es = equipments.filter(
+            (e) => e.facilityId === line.facilityId && e.floorId === line.floorId && e.lineId === line.lineId,
+          );
+          for (const e of es) out.push(`          └ 設備: ${e.equipmentName} (${e.equipmentId})`);
+        }
       }
     }
     for (const key of fl) {
@@ -699,21 +848,38 @@ export default function FacilityHierarchyPage() {
       const floor = floors.find((f) => f.facilityId === fid && f.floorId === flid);
       out.push(`フロア: ${floor?.floorName ?? "(未登録)"} (${flid})`);
       const ls = lines.filter((l) => l.facilityId === fid && l.floorId === flid);
-      for (const line of ls) out.push(`  └ ライン: ${line.lineName} (${line.lineId})`);
+      for (const line of ls) {
+        out.push(`  └ ライン: ${line.lineName} (${line.lineId})`);
+        const es = equipments.filter(
+          (e) => e.facilityId === line.facilityId && e.floorId === line.floorId && e.lineId === line.lineId,
+        );
+        for (const e of es) out.push(`      └ 設備: ${e.equipmentName} (${e.equipmentId})`);
+      }
     }
     for (const key of ln) {
       const [fid, flid, lid] = key.split("|");
       if (fac.has(fid) || fl.has(floorKey(fid, flid))) continue;
       const line = lines.find((l) => l.facilityId === fid && l.floorId === flid && l.lineId === lid);
       out.push(`ライン: ${line?.lineName ?? "(未登録)"} (${lid})`);
+      const es = equipments.filter((e) => e.facilityId === fid && e.floorId === flid && e.lineId === lid);
+      for (const e of es) out.push(`  └ 設備: ${e.equipmentName} (${e.equipmentId})`);
+    }
+    for (const key of eq) {
+      const [fid, flid, lid, eid] = key.split("|");
+      if (fac.has(fid) || fl.has(floorKey(fid, flid)) || ln.has(`${fid}|${flid}|${lid}`)) continue;
+      const e = equipments.find(
+        (x) => x.facilityId === fid && x.floorId === flid && x.lineId === lid && x.equipmentId === eid,
+      );
+      out.push(`設備: ${e?.equipmentName ?? "(未登録)"} (${eid})`);
     }
     return out;
-  }, [checkedKeys, facilities, floors, lines]);
+  }, [checkedKeys, facilities, floors, lines, equipments]);
 
   const executeBulkDelete = async () => {
     if (checkedKeys.length === 0) return;
     try {
       const targets: Array<Record<string, string>> = [];
+      const equipmentKeys: Array<{ facilityId: string; floorId: string; lineId: string; equipmentId: string }> = [];
       for (const key of checkedKeys) {
         const p = key.split("|");
         if (p[0] === "facility" && p[1]) {
@@ -751,9 +917,49 @@ export default function FacilityHierarchyPage() {
             });
           }
         }
+        if (p[0] === "equipment" && p[1] && p[2] && p[3] && p[4]) {
+          equipmentKeys.push({
+            facilityId: p[1],
+            floorId: p[2],
+            lineId: p[3],
+            equipmentId: p[4],
+          });
+        }
       }
-      if (targets.length === 0) return;
-      await deleteOrgMastersLocal(targets as any);
+      if (targets.length > 0) {
+        await deleteOrgMastersLocal(targets as any);
+      }
+      let nextEquipments = equipments.filter((e) => {
+        const byFacility = targets.some((t) => t.entityType === "FACILITY" && t.facilityId === e.facilityId);
+        if (byFacility) return false;
+        const byFloor = targets.some(
+          (t) => t.entityType === "FLOOR" && t.facilityId === e.facilityId && t.floorId === e.floorId,
+        );
+        if (byFloor) return false;
+        const byLine = targets.some(
+          (t) =>
+            t.entityType === "LINE" &&
+            t.facilityId === e.facilityId &&
+            t.floorId === e.floorId &&
+            t.lineId === e.lineId,
+        );
+        if (byLine) return false;
+        return true;
+      });
+      if (equipmentKeys.length > 0) {
+        nextEquipments = nextEquipments.filter(
+          (e) =>
+            !equipmentKeys.some(
+              (k) =>
+                k.facilityId === e.facilityId &&
+                k.floorId === e.floorId &&
+                k.lineId === e.lineId &&
+                k.equipmentId === e.equipmentId,
+            ),
+        );
+      }
+      setEquipments(nextEquipments);
+      writeEquipmentsStore(nextEquipments);
       setCheckedKeys([]);
       setDeleteConfirmOpen(false);
       await reloadFromApi(true);
@@ -818,6 +1024,9 @@ export default function FacilityHierarchyPage() {
   };
 
   const availableFloors = floors.filter((f) => f.facilityId === formDialog.parentFacilityId);
+  const availableLines = lines.filter(
+    (l) => l.facilityId === formDialog.parentFacilityId && l.floorId === formDialog.parentFloorId,
+  );
   const tableRows = useMemo(() => {
     const rows: Array<{
       key: string;
@@ -869,6 +1078,27 @@ export default function FacilityHierarchyPage() {
         node: { type: "line", facilityId: l.facilityId, floorId: l.floorId, lineId: l.lineId },
       });
     }
+    for (const e of equipments) {
+      const parentFacility = facilities.find((x) => x.facilityId === e.facilityId);
+      const parentFloor = floors.find((x) => x.facilityId === e.facilityId && x.floorId === e.floorId);
+      const parentLine = lines.find((x) => x.facilityId === e.facilityId && x.floorId === e.floorId && x.lineId === e.lineId);
+      rows.push({
+        key: `equipment|${e.facilityId}|${e.floorId}|${e.lineId}|${e.equipmentId}`,
+        kind: "equipment",
+        name: e.equipmentName,
+        code: e.equipmentId,
+        belongs: `${parentFacility?.facilityName ?? e.facilityId} / ${parentFloor?.floorName ?? e.floorId} / ${parentLine?.lineName ?? e.lineId}`,
+        remark: e.remark,
+        status: e.status,
+        node: {
+          type: "equipment",
+          facilityId: e.facilityId,
+          floorId: e.floorId,
+          lineId: e.lineId,
+          equipmentId: e.equipmentId,
+        },
+      });
+    }
 
     let out = rows;
     if (!scopeAll) {
@@ -886,13 +1116,22 @@ export default function FacilityHierarchyPage() {
             return r.node.facilityId === selected.facilityId && r.node.floorId === selected.floorId;
           return r.node.facilityId === selected.facilityId && r.node.floorId === selected.floorId;
         });
-      } else {
+      } else if (selected.type === "line") {
         out = out.filter(
           (r) =>
-            r.node.type === "line" &&
+            (r.node.type === "line" || r.node.type === "equipment") &&
             r.node.facilityId === selected.facilityId &&
             r.node.floorId === selected.floorId &&
             r.node.lineId === selected.lineId,
+        );
+      } else {
+        out = out.filter(
+          (r) =>
+            r.node.type === "equipment" &&
+            r.node.facilityId === selected.facilityId &&
+            r.node.floorId === selected.floorId &&
+            r.node.lineId === selected.lineId &&
+            r.node.equipmentId === selected.equipmentId,
         );
       }
     }
@@ -906,7 +1145,7 @@ export default function FacilityHierarchyPage() {
     }
 
     return out;
-  }, [facilities, floors, lines, scopeAll, selected, tableKind, tableQuery]);
+  }, [facilities, floors, lines, equipments, scopeAll, selected, tableKind, tableQuery]);
   const visibleTableKeys = useMemo(() => tableRows.map((r) => r.key), [tableRows]);
   const allVisibleChecked =
     visibleTableKeys.length > 0 && visibleTableKeys.every((k) => checkedKeys.includes(k));
@@ -931,7 +1170,7 @@ export default function FacilityHierarchyPage() {
         <div className="hierPanelHead">
           <h2 className="hierPanelTitle">
             工場構成管理
-            <span className="hierPanelCount">登録数: {facilities.length + floors.length + lines.length}</span>
+            <span className="hierPanelCount">登録数: {facilities.length + floors.length + lines.length + equipments.length}</span>
           </h2>
           <div className="hierPanelActions">
             <button className="hierBtn" type="button" onClick={() => setTreeCollapsed((v) => !v)}>
@@ -955,7 +1194,7 @@ export default function FacilityHierarchyPage() {
                 />
               </label>
               <div className="hierSummaryPill">
-                工場 {filteredFacilities.length} 件 / フロア {floors.length} 件 / ライン {lines.length} 件
+                工場 {filteredFacilities.length} 件 / フロア {floors.length} 件 / ライン {lines.length} 件 / 設備 {equipments.length} 件
               </div>
             </div>
             <div className={`hierNode hierNodeFacility ${scopeAll ? "is-selected" : ""}`}>
@@ -1090,6 +1329,16 @@ export default function FacilityHierarchyPage() {
                                       <span className="hierNodeLabel">
                                         {line.lineName}
                                       </span>
+                                      <span className="hierCountBadge">
+                                        設備{
+                                          equipments.filter(
+                                            (e) =>
+                                              e.facilityId === line.facilityId &&
+                                              e.floorId === line.floorId &&
+                                              e.lineId === line.lineId,
+                                          ).length
+                                        }台
+                                      </span>
                                     </button>
                                   </div>
                                 );
@@ -1134,6 +1383,30 @@ export default function FacilityHierarchyPage() {
                 >
                   CSV一括登録
                 </button>
+                <button
+                  className="hierBtn"
+                  type="button"
+                  onClick={() => {
+                    const header = ["種別", "名称", "ID", "所属", "備考"];
+                    const rows = tableRows.map((r) => [
+                      r.kind === "facility"
+                        ? "工場"
+                        : r.kind === "floor"
+                          ? "フロア"
+                          : r.kind === "line"
+                            ? "ライン"
+                            : "工場設備",
+                      r.name,
+                      r.code,
+                      r.belongs,
+                      r.remark || "",
+                    ]);
+                    const csv = [header, ...rows].map((cols) => cols.map(csvEscape).join(",")).join("\n");
+                    downloadText("org-master-visible.csv", csv);
+                  }}
+                >
+                  CSV出力
+                </button>
                 {!scopeAll && selected.type === "facility" ? (
                   <button className="hierBtn" type="button" onClick={() => setExtendDialogOpen(true)}>
                     期間延長
@@ -1142,7 +1415,7 @@ export default function FacilityHierarchyPage() {
               </div>
               <div className="hierFilterRow">
                 <label className="hierModalRow">
-                  <span className="hierModalLabelText">検索（名称 / コード / メモ）</span>
+                  <span className="hierModalLabelText">検索（名称 / コード / 備考）</span>
                   <input
                     className="hierInput"
                     value={tableQuery}
@@ -1161,6 +1434,7 @@ export default function FacilityHierarchyPage() {
                     <option value="facility">工場</option>
                     <option value="floor">フロア</option>
                     <option value="line">ライン</option>
+                    <option value="equipment">工場設備</option>
                   </select>
                 </label>
                 <div />
@@ -1194,7 +1468,7 @@ export default function FacilityHierarchyPage() {
                       <th>名称</th>
                       <th>ID</th>
                       <th>所属</th>
-                      <th>メモ</th>
+                      <th>備考</th>
                       <th>操作</th>
                     </tr>
                   </thead>
@@ -1214,7 +1488,15 @@ export default function FacilityHierarchyPage() {
                             aria-label={`${r.name}を選択`}
                           />
                         </td>
-                        <td>{r.kind === "facility" ? "工場" : r.kind === "floor" ? "フロア" : "ライン"}</td>
+                        <td>
+                          {r.kind === "facility"
+                            ? "工場"
+                            : r.kind === "floor"
+                              ? "フロア"
+                              : r.kind === "line"
+                                ? "ライン"
+                                : "工場設備"}
+                        </td>
                         <td>{r.name}</td>
                         <td>{r.code}</td>
                         <td>{r.belongs}</td>
@@ -1277,11 +1559,12 @@ export default function FacilityHierarchyPage() {
                 <option value="facility">工場</option>
                 <option value="floor">フロア</option>
                 <option value="line">ライン</option>
+                <option value="equipment">工場設備</option>
               </select>
             </label>
           ) : null}
 
-          {(formDialog.level === "floor" || formDialog.level === "line") &&
+          {(formDialog.level === "floor" || formDialog.level === "line" || formDialog.level === "equipment") &&
           formDialog.mode === "add" ? (
             <label className="hierModalRow">
               <span className="hierModalLabelText">工場</span>
@@ -1296,7 +1579,10 @@ export default function FacilityHierarchyPage() {
                       ...prev,
                       parentFacilityId: nextFacility,
                       parentFloorId:
-                        prev.level === "line" ? nextFloors[0]?.floorId ?? "" : prev.parentFloorId,
+                        prev.level === "line" || prev.level === "equipment"
+                          ? nextFloors[0]?.floorId ?? ""
+                          : prev.parentFloorId,
+                      parentLineId: "",
                       error: "",
                     };
                   })
@@ -1312,7 +1598,7 @@ export default function FacilityHierarchyPage() {
             </label>
           ) : null}
 
-          {formDialog.level === "line" && formDialog.mode === "add" ? (
+          {(formDialog.level === "line" || formDialog.level === "equipment") && formDialog.mode === "add" ? (
             <label className="hierModalRow">
               <span className="hierModalLabelText">フロア</span>
               <select
@@ -1322,6 +1608,7 @@ export default function FacilityHierarchyPage() {
                   setFormDialog((prev) => ({
                     ...prev,
                     parentFloorId: e.target.value,
+                    parentLineId: "",
                     error: "",
                   }))
                 }
@@ -1330,6 +1617,30 @@ export default function FacilityHierarchyPage() {
                 {availableFloors.map((f) => (
                   <option key={`${f.facilityId}-${f.floorId}`} value={f.floorId}>
                     {f.floorName} ({f.floorId})
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
+
+          {formDialog.level === "equipment" && formDialog.mode === "add" ? (
+            <label className="hierModalRow">
+              <span className="hierModalLabelText">ライン</span>
+              <select
+                className="hierInput"
+                value={formDialog.parentLineId}
+                onChange={(e) =>
+                  setFormDialog((prev) => ({
+                    ...prev,
+                    parentLineId: e.target.value,
+                    error: "",
+                  }))
+                }
+              >
+                <option value="">選択してください</option>
+                {availableLines.map((l) => (
+                  <option key={lineKey(l.facilityId, l.floorId, l.lineId)} value={l.lineId}>
+                    {l.lineName} ({l.lineId})
                   </option>
                 ))}
               </select>

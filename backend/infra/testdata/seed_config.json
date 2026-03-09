@@ -7,7 +7,10 @@
     "table_name": "cfp-ddb-sensor-setting-current",
     "csv_path": "backend/infra/testdata/csv/sensor-setting-current-seed.csv"
   },
+  "equipment": {
+    "table_name": "cfp-ddb-org-equipment-current",
+    "csv_path": "backend/infra/testdata/csv/org-equipment-current-seed.csv"
+  },
   "output_dir": "backend/infra/testdata/generated-seed",
   "chunk_size": 25
 }
-

@@ -17,6 +17,7 @@ ddb = boto3.client("dynamodb")
 
 SENSOR_CURRENT_TABLE = os.environ.get("SENSOR_CURRENT_TABLE_NAME", "cfp-ddb-sensor-setting-current")
 ORG_CURRENT_TABLE = os.environ.get("ORG_CURRENT_TABLE_NAME", "cfp-ddb-org-current")
+ORG_EQUIPMENT_CURRENT_TABLE = os.environ.get("ORG_EQUIPMENT_CURRENT_TABLE_NAME", "cfp-ddb-org-equipment-current")
 STAGE_PREFIX = os.environ.get("STAGE_PREFIX", "").strip("/")
 ALLOW_ORIGIN = os.environ.get("ALLOW_ORIGIN", "*")
 ALLOW_HEADERS = os.environ.get("ALLOW_HEADERS", "authorization,content-type")
@@ -75,7 +76,11 @@ def _normalize_path(path: str) -> str:
         if path.startswith(p + "/"):
             path = path[len(p):]
     parts = [x for x in path.split("/") if x]
-    if len(parts) >= 2 and parts[0] != "v1" and parts[1] == "v1":
+    known_roots = {"v1", "sensors", "auth", "downloads", "files", "file", "orgs", "releases"}
+    if len(parts) >= 2 and parts[0] not in known_roots and parts[1] in known_roots:
+        # REST API stage prefix (/prod/...) が含まれている場合を吸収
+        path = "/" + "/".join(parts[1:])
+    elif len(parts) >= 2 and parts[0] != "v1" and parts[1] == "v1":
         path = "/" + "/".join(parts[1:])
     path = path.rstrip("/")
     return path if path else "/"
@@ -244,6 +249,43 @@ def _query_org_items(facility_id: Optional[str] = None) -> List[Dict[str, Any]]:
     return [_to_plain(x) for x in items]
 
 
+def _query_equipment_items(facility_id: Optional[str] = None) -> List[Dict[str, Any]]:
+    items: List[Dict[str, Any]] = []
+    try:
+        if facility_id:
+            token = None
+            while True:
+                kwargs: Dict[str, Any] = {
+                    "TableName": ORG_EQUIPMENT_CURRENT_TABLE,
+                    "KeyConditionExpression": "facilityId = :pk",
+                    "ExpressionAttributeValues": {":pk": _av_s(facility_id)},
+                }
+                if token:
+                    kwargs["ExclusiveStartKey"] = token
+                r = ddb.query(**kwargs)
+                items.extend(r.get("Items") or [])
+                token = r.get("LastEvaluatedKey")
+                if not token:
+                    break
+        else:
+            token = None
+            while True:
+                kwargs: Dict[str, Any] = {"TableName": ORG_EQUIPMENT_CURRENT_TABLE}
+                if token:
+                    kwargs["ExclusiveStartKey"] = token
+                r = ddb.scan(**kwargs)
+                items.extend(r.get("Items") or [])
+                token = r.get("LastEvaluatedKey")
+                if not token:
+                    break
+    except ClientError as e:
+        err = (e.response or {}).get("Error", {})
+        if err.get("Code") == "ResourceNotFoundException":
+            return []
+        raise
+    return [_to_plain(x) for x in items]
+
+
 def _alive_org_item(x: Dict[str, Any], as_of: datetime) -> bool:
     s = str(x.get("effectiveStart") or "")
     e = str(x.get("effectiveEnd") or "")
@@ -274,11 +316,24 @@ def _get_org_masters(facility_id: Optional[str], release_id: Optional[str]) -> D
     facilities.sort(key=lambda x: (x.get("sortOrder", 0), x.get("facilityId", "")))
     areas.sort(key=lambda x: (x.get("facilityId", ""), x.get("sortOrder", 0), x.get("floorId", "")))
     lines.sort(key=lambda x: (x.get("facilityId", ""), x.get("floorId", ""), x.get("sortOrder", 0), x.get("lineId", "")))
+    equipments = _query_equipment_items(facility_id)
+    equipments.sort(key=lambda x: (x.get("facilityId", ""), x.get("floorId", ""), x.get("lineId", ""), x.get("sortOrder", 0), x.get("equipmentId", "")))
 
     return {
         "facilities": [{"facilityId": x.get("facilityId", ""), "facilityName": x.get("facilityName", x.get("entityId", ""))} for x in facilities],
         "areas": [{"facilityId": x.get("facilityId", ""), "areaId": x.get("floorId", ""), "areaName": x.get("floorName", x.get("entityId", ""))} for x in areas],
         "lines": [{"facilityId": x.get("facilityId", ""), "areaId": x.get("floorId", ""), "lineId": x.get("lineId", ""), "lineName": x.get("lineName", x.get("entityId", ""))} for x in lines],
+        "equipments": [
+            {
+                "facilityId": x.get("facilityId", ""),
+                "areaId": x.get("floorId", ""),
+                "lineId": x.get("lineId", ""),
+                "equipmentId": x.get("equipmentId", ""),
+                "equipmentName": x.get("equipmentName", x.get("equipmentId", "")),
+            }
+            for x in equipments
+            if bool(x.get("isActive", True))
+        ],
     }
 
 

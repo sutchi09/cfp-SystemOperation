@@ -1,1902 +1,170 @@
 {
-  "RequestItems": {
-    "cfp-ddb-sensor-setting-current": [
-      {
-        "PutRequest": {
-          "Item": {
-            "facilityId": {
-              "S": "test-dev"
-            },
-            "facilitySensorId": {
-              "S": "test-dev#251100012"
-            },
-            "areaId": {
-              "S": "line01"
-            },
-            "areaName": {
-              "S": "line01"
-            },
-            "description": {
-              "S": "seed data for test-dev"
-            },
-            "deviceName": {
-              "S": "設備_251100012"
-            },
-            "facilityName": {
-              "S": "test-dev"
-            },
-            "floorId": {
-              "S": "line01"
-            },
-            "floorName": {
-              "S": "line01"
-            },
-            "frequency": {
-              "S": "50Hz"
-            },
-            "lineId": {
-              "S": "line01"
-            },
-            "lineName": {
-              "S": "line01"
-            },
-            "measurementMode": {
-              "S": "DETAIL"
-            },
-            "modelId": {
-              "S": "EM-B01T"
-            },
-            "releaseId": {
-              "S": "REL#SEED-20260226-TESTDEV"
-            },
-            "sensorCode": {
-              "S": "251100012"
-            },
-            "sensorId": {
-              "S": "251100012"
-            },
-            "sensorModel": {
-              "S": "EM-B01T"
-            },
-            "source": {
-              "S": "web"
-            },
-            "updatedAt": {
-              "S": "2026-02-26T00:00:00Z"
-            },
-            "updatedBy": {
-              "S": "seed-script"
-            },
-            "validFrom": {
-              "S": "2026-02-26T00:00:00Z"
-            },
-            "schemaVersion": {
-              "N": "1"
-            },
-            "version": {
-              "N": "1"
-            },
-            "isActive": {
-              "BOOL": true
-            },
-            "circuits": {
-              "M": {
-                "A": {
-                  "M": {
-                    "powerPhase": {
-                      "S": "RS_200V"
-                    },
-                    "equipmentName": {
-                      "S": "設置場所A_251100012"
-                    },
-                    "ctConnection": {
-                      "S": "600A"
-                    },
-                    "equipmentId": {
-                      "S": "251100012-A"
-                    },
-                    "target": {
-                      "BOOL": true
-                    },
-                    "powerFactor": {
-                      "N": "100"
-                    }
-                  }
-                },
-                "B": {
-                  "M": {
-                    "powerPhase": {
-                      "S": "RS_200V"
-                    },
-                    "equipmentName": {
-                      "S": "設置場所B_251100012"
-                    },
-                    "ctConnection": {
-                      "S": "600A"
-                    },
-                    "equipmentId": {
-                      "S": "251100012-B"
-                    },
-                    "target": {
-                      "BOOL": true
-                    },
-                    "powerFactor": {
-                      "N": "100"
-                    }
-                  }
-                },
-                "C": {
-                  "M": {
-                    "powerPhase": {
-                      "S": ""
-                    },
-                    "equipmentName": {
-                      "S": ""
-                    },
-                    "ctConnection": {
-                      "S": ""
-                    },
-                    "equipmentId": {
-                      "S": ""
-                    },
-                    "target": {
-                      "BOOL": false
-                    },
-                    "powerFactor": {
-                      "N": "0"
-                    }
-                  }
-                },
-                "D": {
-                  "M": {
-                    "powerPhase": {
-                      "S": ""
-                    },
-                    "equipmentName": {
-                      "S": ""
-                    },
-                    "ctConnection": {
-                      "S": ""
-                    },
-                    "equipmentId": {
-                      "S": ""
-                    },
-                    "target": {
-                      "BOOL": false
-                    },
-                    "powerFactor": {
-                      "N": "0"
-                    }
+  "cfp-ddb-sensor-setting-current": [
+    {
+      "PutRequest": {
+        "Item": {
+          "facilityId": {
+            "S": "test-dev"
+          },
+          "facilitySensorId": {
+            "S": "test-dev#251100012"
+          },
+          "areaId": {
+            "S": "1F"
+          },
+          "areaName": {
+            "S": "1F"
+          },
+          "description": {
+            "S": "seed data for NES test facility"
+          },
+          "deviceName": {
+            "S": "NES設備_251100012"
+          },
+          "facilityName": {
+            "S": "NESテスト工場"
+          },
+          "floorId": {
+            "S": "1F"
+          },
+          "floorName": {
+            "S": "1F"
+          },
+          "frequency": {
+            "S": "50Hz"
+          },
+          "lineId": {
+            "S": "line-a"
+          },
+          "lineName": {
+            "S": "テストラインA"
+          },
+          "measurementMode": {
+            "S": "DETAIL"
+          },
+          "modelId": {
+            "S": "EM-B01T"
+          },
+          "releaseId": {
+            "S": "REL#SEED-20260226-TESTDEV"
+          },
+          "sensorCode": {
+            "S": "251100012"
+          },
+          "sensorId": {
+            "S": "251100012"
+          },
+          "sensorModel": {
+            "S": "EM-B01T"
+          },
+          "source": {
+            "S": "web"
+          },
+          "updatedAt": {
+            "S": "2026-02-26T00:00:00Z"
+          },
+          "updatedBy": {
+            "S": "seed-script"
+          },
+          "validFrom": {
+            "S": "2026-02-26T00:00:00Z"
+          },
+          "schemaVersion": {
+            "N": "1"
+          },
+          "version": {
+            "N": "1"
+          },
+          "isActive": {
+            "BOOL": true
+          },
+          "circuits": {
+            "M": {
+              "A": {
+                "M": {
+                  "powerPhase": {
+                    "S": "RS_200V"
+                  },
+                  "equipmentName": {
+                    "S": "NES 1F テストラインA 設備01"
+                  },
+                  "ctConnection": {
+                    "S": "600A"
+                  },
+                  "equipmentId": {
+                    "S": "eq-td-001-A"
+                  },
+                  "target": {
+                    "BOOL": true
+                  },
+                  "powerFactor": {
+                    "N": "100"
                   }
                 }
-              }
-            }
-          }
-        }
-      },
-      {
-        "PutRequest": {
-          "Item": {
-            "facilityId": {
-              "S": "test-dev"
-            },
-            "facilitySensorId": {
-              "S": "test-dev#251100016"
-            },
-            "areaId": {
-              "S": "line02"
-            },
-            "areaName": {
-              "S": "line02"
-            },
-            "description": {
-              "S": "seed data for test-dev"
-            },
-            "deviceName": {
-              "S": "設備_251100016"
-            },
-            "facilityName": {
-              "S": "test-dev"
-            },
-            "floorId": {
-              "S": "line02"
-            },
-            "floorName": {
-              "S": "line02"
-            },
-            "frequency": {
-              "S": "50Hz"
-            },
-            "lineId": {
-              "S": "line02"
-            },
-            "lineName": {
-              "S": "line02"
-            },
-            "measurementMode": {
-              "S": "DETAIL"
-            },
-            "modelId": {
-              "S": "EM-B01T"
-            },
-            "releaseId": {
-              "S": "REL#SEED-20260226-TESTDEV"
-            },
-            "sensorCode": {
-              "S": "251100016"
-            },
-            "sensorId": {
-              "S": "251100016"
-            },
-            "sensorModel": {
-              "S": "EM-B01T"
-            },
-            "source": {
-              "S": "web"
-            },
-            "updatedAt": {
-              "S": "2026-02-26T00:00:00Z"
-            },
-            "updatedBy": {
-              "S": "seed-script"
-            },
-            "validFrom": {
-              "S": "2026-02-26T00:00:00Z"
-            },
-            "schemaVersion": {
-              "N": "1"
-            },
-            "version": {
-              "N": "1"
-            },
-            "isActive": {
-              "BOOL": true
-            },
-            "circuits": {
-              "M": {
-                "A": {
-                  "M": {
-                    "powerPhase": {
-                      "S": "RS_200V"
-                    },
-                    "equipmentName": {
-                      "S": "設置場所A_251100016"
-                    },
-                    "ctConnection": {
-                      "S": "600A"
-                    },
-                    "equipmentId": {
-                      "S": "251100016-A"
-                    },
-                    "target": {
-                      "BOOL": true
-                    },
-                    "powerFactor": {
-                      "N": "100"
-                    }
-                  }
-                },
-                "B": {
-                  "M": {
-                    "powerPhase": {
-                      "S": "RS_200V"
-                    },
-                    "equipmentName": {
-                      "S": "設置場所B_251100016"
-                    },
-                    "ctConnection": {
-                      "S": "600A"
-                    },
-                    "equipmentId": {
-                      "S": "251100016-B"
-                    },
-                    "target": {
-                      "BOOL": true
-                    },
-                    "powerFactor": {
-                      "N": "100"
-                    }
-                  }
-                },
-                "C": {
-                  "M": {
-                    "powerPhase": {
-                      "S": ""
-                    },
-                    "equipmentName": {
-                      "S": ""
-                    },
-                    "ctConnection": {
-                      "S": ""
-                    },
-                    "equipmentId": {
-                      "S": ""
-                    },
-                    "target": {
-                      "BOOL": false
-                    },
-                    "powerFactor": {
-                      "N": "0"
-                    }
-                  }
-                },
-                "D": {
-                  "M": {
-                    "powerPhase": {
-                      "S": ""
-                    },
-                    "equipmentName": {
-                      "S": ""
-                    },
-                    "ctConnection": {
-                      "S": ""
-                    },
-                    "equipmentId": {
-                      "S": ""
-                    },
-                    "target": {
-                      "BOOL": false
-                    },
-                    "powerFactor": {
-                      "N": "0"
-                    }
+              },
+              "B": {
+                "M": {
+                  "powerPhase": {
+                    "S": "RS_200V"
+                  },
+                  "equipmentName": {
+                    "S": "NES 1F テストラインA 設備01-B"
+                  },
+                  "ctConnection": {
+                    "S": "600A"
+                  },
+                  "equipmentId": {
+                    "S": "eq-td-001-B"
+                  },
+                  "target": {
+                    "BOOL": true
+                  },
+                  "powerFactor": {
+                    "N": "100"
                   }
                 }
-              }
-            }
-          }
-        }
-      },
-      {
-        "PutRequest": {
-          "Item": {
-            "facilityId": {
-              "S": "test-dev"
-            },
-            "facilitySensorId": {
-              "S": "test-dev#251100021"
-            },
-            "areaId": {
-              "S": "line03"
-            },
-            "areaName": {
-              "S": "line03"
-            },
-            "description": {
-              "S": "seed data for test-dev"
-            },
-            "deviceName": {
-              "S": "設備_251100021"
-            },
-            "facilityName": {
-              "S": "test-dev"
-            },
-            "floorId": {
-              "S": "line03"
-            },
-            "floorName": {
-              "S": "line03"
-            },
-            "frequency": {
-              "S": "50Hz"
-            },
-            "lineId": {
-              "S": "line03"
-            },
-            "lineName": {
-              "S": "line03"
-            },
-            "measurementMode": {
-              "S": "DETAIL"
-            },
-            "modelId": {
-              "S": "EM-B01T"
-            },
-            "releaseId": {
-              "S": "REL#SEED-20260226-TESTDEV"
-            },
-            "sensorCode": {
-              "S": "251100021"
-            },
-            "sensorId": {
-              "S": "251100021"
-            },
-            "sensorModel": {
-              "S": "EM-B01T"
-            },
-            "source": {
-              "S": "web"
-            },
-            "updatedAt": {
-              "S": "2026-02-26T00:00:00Z"
-            },
-            "updatedBy": {
-              "S": "seed-script"
-            },
-            "validFrom": {
-              "S": "2026-02-26T00:00:00Z"
-            },
-            "schemaVersion": {
-              "N": "1"
-            },
-            "version": {
-              "N": "1"
-            },
-            "isActive": {
-              "BOOL": true
-            },
-            "circuits": {
-              "M": {
-                "A": {
-                  "M": {
-                    "powerPhase": {
-                      "S": "RS_200V"
-                    },
-                    "equipmentName": {
-                      "S": "設置場所A_251100021"
-                    },
-                    "ctConnection": {
-                      "S": "600A"
-                    },
-                    "equipmentId": {
-                      "S": "251100021-A"
-                    },
-                    "target": {
-                      "BOOL": true
-                    },
-                    "powerFactor": {
-                      "N": "100"
-                    }
-                  }
-                },
-                "B": {
-                  "M": {
-                    "powerPhase": {
-                      "S": "RS_200V"
-                    },
-                    "equipmentName": {
-                      "S": "設置場所B_251100021"
-                    },
-                    "ctConnection": {
-                      "S": "600A"
-                    },
-                    "equipmentId": {
-                      "S": "251100021-B"
-                    },
-                    "target": {
-                      "BOOL": true
-                    },
-                    "powerFactor": {
-                      "N": "100"
-                    }
-                  }
-                },
-                "C": {
-                  "M": {
-                    "powerPhase": {
-                      "S": ""
-                    },
-                    "equipmentName": {
-                      "S": ""
-                    },
-                    "ctConnection": {
-                      "S": ""
-                    },
-                    "equipmentId": {
-                      "S": ""
-                    },
-                    "target": {
-                      "BOOL": false
-                    },
-                    "powerFactor": {
-                      "N": "0"
-                    }
-                  }
-                },
-                "D": {
-                  "M": {
-                    "powerPhase": {
-                      "S": ""
-                    },
-                    "equipmentName": {
-                      "S": ""
-                    },
-                    "ctConnection": {
-                      "S": ""
-                    },
-                    "equipmentId": {
-                      "S": ""
-                    },
-                    "target": {
-                      "BOOL": false
-                    },
-                    "powerFactor": {
-                      "N": "0"
-                    }
+              },
+              "C": {
+                "M": {
+                  "powerPhase": {
+                    "S": ""
+                  },
+                  "equipmentName": {
+                    "S": ""
+                  },
+                  "ctConnection": {
+                    "S": ""
+                  },
+                  "equipmentId": {
+                    "S": ""
+                  },
+                  "target": {
+                    "BOOL": false
+                  },
+                  "powerFactor": {
+                    "N": "0"
                   }
                 }
-              }
-            }
-          }
-        }
-      },
-      {
-        "PutRequest": {
-          "Item": {
-            "facilityId": {
-              "S": "test-dev"
-            },
-            "facilitySensorId": {
-              "S": "test-dev#251100027"
-            },
-            "areaId": {
-              "S": "line04"
-            },
-            "areaName": {
-              "S": "line04"
-            },
-            "description": {
-              "S": "seed data for test-dev"
-            },
-            "deviceName": {
-              "S": "設備_251100027"
-            },
-            "facilityName": {
-              "S": "test-dev"
-            },
-            "floorId": {
-              "S": "line04"
-            },
-            "floorName": {
-              "S": "line04"
-            },
-            "frequency": {
-              "S": "50Hz"
-            },
-            "lineId": {
-              "S": "line04"
-            },
-            "lineName": {
-              "S": "line04"
-            },
-            "measurementMode": {
-              "S": "DETAIL"
-            },
-            "modelId": {
-              "S": "EM-B01T"
-            },
-            "releaseId": {
-              "S": "REL#SEED-20260226-TESTDEV"
-            },
-            "sensorCode": {
-              "S": "251100027"
-            },
-            "sensorId": {
-              "S": "251100027"
-            },
-            "sensorModel": {
-              "S": "EM-B01T"
-            },
-            "source": {
-              "S": "web"
-            },
-            "updatedAt": {
-              "S": "2026-02-26T00:00:00Z"
-            },
-            "updatedBy": {
-              "S": "seed-script"
-            },
-            "validFrom": {
-              "S": "2026-02-26T00:00:00Z"
-            },
-            "schemaVersion": {
-              "N": "1"
-            },
-            "version": {
-              "N": "1"
-            },
-            "isActive": {
-              "BOOL": true
-            },
-            "circuits": {
-              "M": {
-                "A": {
-                  "M": {
-                    "powerPhase": {
-                      "S": "RS_200V"
-                    },
-                    "equipmentName": {
-                      "S": "設置場所A_251100027"
-                    },
-                    "ctConnection": {
-                      "S": "600A"
-                    },
-                    "equipmentId": {
-                      "S": "251100027-A"
-                    },
-                    "target": {
-                      "BOOL": true
-                    },
-                    "powerFactor": {
-                      "N": "100"
-                    }
-                  }
-                },
-                "B": {
-                  "M": {
-                    "powerPhase": {
-                      "S": "RS_200V"
-                    },
-                    "equipmentName": {
-                      "S": "設置場所B_251100027"
-                    },
-                    "ctConnection": {
-                      "S": "600A"
-                    },
-                    "equipmentId": {
-                      "S": "251100027-B"
-                    },
-                    "target": {
-                      "BOOL": true
-                    },
-                    "powerFactor": {
-                      "N": "100"
-                    }
-                  }
-                },
-                "C": {
-                  "M": {
-                    "powerPhase": {
-                      "S": ""
-                    },
-                    "equipmentName": {
-                      "S": ""
-                    },
-                    "ctConnection": {
-                      "S": ""
-                    },
-                    "equipmentId": {
-                      "S": ""
-                    },
-                    "target": {
-                      "BOOL": false
-                    },
-                    "powerFactor": {
-                      "N": "0"
-                    }
-                  }
-                },
-                "D": {
-                  "M": {
-                    "powerPhase": {
-                      "S": ""
-                    },
-                    "equipmentName": {
-                      "S": ""
-                    },
-                    "ctConnection": {
-                      "S": ""
-                    },
-                    "equipmentId": {
-                      "S": ""
-                    },
-                    "target": {
-                      "BOOL": false
-                    },
-                    "powerFactor": {
-                      "N": "0"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
-      {
-        "PutRequest": {
-          "Item": {
-            "facilityId": {
-              "S": "matsuo_1"
-            },
-            "facilitySensorId": {
-              "S": "matsuo_1#250900108"
-            },
-            "areaId": {
-              "S": "1F"
-            },
-            "areaName": {
-              "S": "1F"
-            },
-            "description": {
-              "S": "seed data for ETL-RDS loader test"
-            },
-            "deviceName": {
-              "S": "設備_250900108"
-            },
-            "facilityName": {
-              "S": "matsuo_1"
-            },
-            "floorId": {
-              "S": "1F"
-            },
-            "floorName": {
-              "S": "1F"
-            },
-            "frequency": {
-              "S": "50Hz"
-            },
-            "lineId": {
-              "S": "line01"
-            },
-            "lineName": {
-              "S": "line01"
-            },
-            "measurementMode": {
-              "S": "DETAIL"
-            },
-            "modelId": {
-              "S": "EM-B01T"
-            },
-            "releaseId": {
-              "S": "REL#SEED-20260226-01"
-            },
-            "sensorCode": {
-              "S": "250900108"
-            },
-            "sensorId": {
-              "S": "250900108"
-            },
-            "sensorModel": {
-              "S": "EM-B01T"
-            },
-            "source": {
-              "S": "web"
-            },
-            "updatedAt": {
-              "S": "2026-02-26T00:00:00Z"
-            },
-            "updatedBy": {
-              "S": "seed-script"
-            },
-            "validFrom": {
-              "S": "2026-02-26T00:00:00Z"
-            },
-            "schemaVersion": {
-              "N": "1"
-            },
-            "version": {
-              "N": "1"
-            },
-            "isActive": {
-              "BOOL": true
-            },
-            "circuits": {
-              "M": {
-                "A": {
-                  "M": {
-                    "powerPhase": {
-                      "S": "RS_200V"
-                    },
-                    "equipmentName": {
-                      "S": "設置場所A_250900108"
-                    },
-                    "ctConnection": {
-                      "S": "600A"
-                    },
-                    "equipmentId": {
-                      "S": "250900108-A"
-                    },
-                    "target": {
-                      "BOOL": true
-                    },
-                    "powerFactor": {
-                      "N": "100"
-                    }
-                  }
-                },
-                "B": {
-                  "M": {
-                    "powerPhase": {
-                      "S": "RS_200V"
-                    },
-                    "equipmentName": {
-                      "S": "設置場所B_250900108"
-                    },
-                    "ctConnection": {
-                      "S": "600A"
-                    },
-                    "equipmentId": {
-                      "S": "250900108-B"
-                    },
-                    "target": {
-                      "BOOL": true
-                    },
-                    "powerFactor": {
-                      "N": "100"
-                    }
-                  }
-                },
-                "C": {
-                  "M": {
-                    "powerPhase": {
-                      "S": ""
-                    },
-                    "equipmentName": {
-                      "S": ""
-                    },
-                    "ctConnection": {
-                      "S": ""
-                    },
-                    "equipmentId": {
-                      "S": ""
-                    },
-                    "target": {
-                      "BOOL": false
-                    },
-                    "powerFactor": {
-                      "N": "0"
-                    }
-                  }
-                },
-                "D": {
-                  "M": {
-                    "powerPhase": {
-                      "S": ""
-                    },
-                    "equipmentName": {
-                      "S": ""
-                    },
-                    "ctConnection": {
-                      "S": ""
-                    },
-                    "equipmentId": {
-                      "S": ""
-                    },
-                    "target": {
-                      "BOOL": false
-                    },
-                    "powerFactor": {
-                      "N": "0"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
-      {
-        "PutRequest": {
-          "Item": {
-            "facilityId": {
-              "S": "matsuo_1"
-            },
-            "facilitySensorId": {
-              "S": "matsuo_1#251100007"
-            },
-            "areaId": {
-              "S": "1F"
-            },
-            "areaName": {
-              "S": "1F"
-            },
-            "description": {
-              "S": "seed data for ETL-RDS loader test"
-            },
-            "deviceName": {
-              "S": "設備_251100007"
-            },
-            "facilityName": {
-              "S": "matsuo_1"
-            },
-            "floorId": {
-              "S": "1F"
-            },
-            "floorName": {
-              "S": "1F"
-            },
-            "frequency": {
-              "S": "50Hz"
-            },
-            "lineId": {
-              "S": "line01"
-            },
-            "lineName": {
-              "S": "line01"
-            },
-            "measurementMode": {
-              "S": "DETAIL"
-            },
-            "modelId": {
-              "S": "EM-B01T"
-            },
-            "releaseId": {
-              "S": "REL#SEED-20260226-01"
-            },
-            "sensorCode": {
-              "S": "251100007"
-            },
-            "sensorId": {
-              "S": "251100007"
-            },
-            "sensorModel": {
-              "S": "EM-B01T"
-            },
-            "source": {
-              "S": "web"
-            },
-            "updatedAt": {
-              "S": "2026-02-26T00:00:00Z"
-            },
-            "updatedBy": {
-              "S": "seed-script"
-            },
-            "validFrom": {
-              "S": "2026-02-26T00:00:00Z"
-            },
-            "schemaVersion": {
-              "N": "1"
-            },
-            "version": {
-              "N": "1"
-            },
-            "isActive": {
-              "BOOL": true
-            },
-            "circuits": {
-              "M": {
-                "A": {
-                  "M": {
-                    "powerPhase": {
-                      "S": "RS_200V"
-                    },
-                    "equipmentName": {
-                      "S": "設置場所A_251100007"
-                    },
-                    "ctConnection": {
-                      "S": "600A"
-                    },
-                    "equipmentId": {
-                      "S": "251100007-A"
-                    },
-                    "target": {
-                      "BOOL": true
-                    },
-                    "powerFactor": {
-                      "N": "100"
-                    }
-                  }
-                },
-                "B": {
-                  "M": {
-                    "powerPhase": {
-                      "S": "RS_200V"
-                    },
-                    "equipmentName": {
-                      "S": "設置場所B_251100007"
-                    },
-                    "ctConnection": {
-                      "S": "600A"
-                    },
-                    "equipmentId": {
-                      "S": "251100007-B"
-                    },
-                    "target": {
-                      "BOOL": true
-                    },
-                    "powerFactor": {
-                      "N": "100"
-                    }
-                  }
-                },
-                "C": {
-                  "M": {
-                    "powerPhase": {
-                      "S": ""
-                    },
-                    "equipmentName": {
-                      "S": ""
-                    },
-                    "ctConnection": {
-                      "S": ""
-                    },
-                    "equipmentId": {
-                      "S": ""
-                    },
-                    "target": {
-                      "BOOL": false
-                    },
-                    "powerFactor": {
-                      "N": "0"
-                    }
-                  }
-                },
-                "D": {
-                  "M": {
-                    "powerPhase": {
-                      "S": ""
-                    },
-                    "equipmentName": {
-                      "S": ""
-                    },
-                    "ctConnection": {
-                      "S": ""
-                    },
-                    "equipmentId": {
-                      "S": ""
-                    },
-                    "target": {
-                      "BOOL": false
-                    },
-                    "powerFactor": {
-                      "N": "0"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
-      {
-        "PutRequest": {
-          "Item": {
-            "facilityId": {
-              "S": "matsuo_1"
-            },
-            "facilitySensorId": {
-              "S": "matsuo_1#251100014"
-            },
-            "areaId": {
-              "S": "1F"
-            },
-            "areaName": {
-              "S": "1F"
-            },
-            "description": {
-              "S": "seed data for ETL-RDS loader test"
-            },
-            "deviceName": {
-              "S": "設備_251100014"
-            },
-            "facilityName": {
-              "S": "matsuo_1"
-            },
-            "floorId": {
-              "S": "1F"
-            },
-            "floorName": {
-              "S": "1F"
-            },
-            "frequency": {
-              "S": "50Hz"
-            },
-            "lineId": {
-              "S": "line01"
-            },
-            "lineName": {
-              "S": "line01"
-            },
-            "measurementMode": {
-              "S": "DETAIL"
-            },
-            "modelId": {
-              "S": "EM-B01T"
-            },
-            "releaseId": {
-              "S": "REL#SEED-20260226-01"
-            },
-            "sensorCode": {
-              "S": "251100014"
-            },
-            "sensorId": {
-              "S": "251100014"
-            },
-            "sensorModel": {
-              "S": "EM-B01T"
-            },
-            "source": {
-              "S": "web"
-            },
-            "updatedAt": {
-              "S": "2026-02-26T00:00:00Z"
-            },
-            "updatedBy": {
-              "S": "seed-script"
-            },
-            "validFrom": {
-              "S": "2026-02-26T00:00:00Z"
-            },
-            "schemaVersion": {
-              "N": "1"
-            },
-            "version": {
-              "N": "1"
-            },
-            "isActive": {
-              "BOOL": true
-            },
-            "circuits": {
-              "M": {
-                "A": {
-                  "M": {
-                    "powerPhase": {
-                      "S": "RS_200V"
-                    },
-                    "equipmentName": {
-                      "S": "設置場所A_251100014"
-                    },
-                    "ctConnection": {
-                      "S": "600A"
-                    },
-                    "equipmentId": {
-                      "S": "251100014-A"
-                    },
-                    "target": {
-                      "BOOL": true
-                    },
-                    "powerFactor": {
-                      "N": "100"
-                    }
-                  }
-                },
-                "B": {
-                  "M": {
-                    "powerPhase": {
-                      "S": "RS_200V"
-                    },
-                    "equipmentName": {
-                      "S": "設置場所B_251100014"
-                    },
-                    "ctConnection": {
-                      "S": "600A"
-                    },
-                    "equipmentId": {
-                      "S": "251100014-B"
-                    },
-                    "target": {
-                      "BOOL": true
-                    },
-                    "powerFactor": {
-                      "N": "100"
-                    }
-                  }
-                },
-                "C": {
-                  "M": {
-                    "powerPhase": {
-                      "S": ""
-                    },
-                    "equipmentName": {
-                      "S": ""
-                    },
-                    "ctConnection": {
-                      "S": ""
-                    },
-                    "equipmentId": {
-                      "S": ""
-                    },
-                    "target": {
-                      "BOOL": false
-                    },
-                    "powerFactor": {
-                      "N": "0"
-                    }
-                  }
-                },
-                "D": {
-                  "M": {
-                    "powerPhase": {
-                      "S": ""
-                    },
-                    "equipmentName": {
-                      "S": ""
-                    },
-                    "ctConnection": {
-                      "S": ""
-                    },
-                    "equipmentId": {
-                      "S": ""
-                    },
-                    "target": {
-                      "BOOL": false
-                    },
-                    "powerFactor": {
-                      "N": "0"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
-      {
-        "PutRequest": {
-          "Item": {
-            "facilityId": {
-              "S": "matsuo_1"
-            },
-            "facilitySensorId": {
-              "S": "matsuo_1#251100015"
-            },
-            "areaId": {
-              "S": "1F"
-            },
-            "areaName": {
-              "S": "1F"
-            },
-            "description": {
-              "S": "seed data for ETL-RDS loader test"
-            },
-            "deviceName": {
-              "S": "設備_251100015"
-            },
-            "facilityName": {
-              "S": "matsuo_1"
-            },
-            "floorId": {
-              "S": "1F"
-            },
-            "floorName": {
-              "S": "1F"
-            },
-            "frequency": {
-              "S": "50Hz"
-            },
-            "lineId": {
-              "S": "line02"
-            },
-            "lineName": {
-              "S": "line02"
-            },
-            "measurementMode": {
-              "S": "DETAIL"
-            },
-            "modelId": {
-              "S": "EM-B01T"
-            },
-            "releaseId": {
-              "S": "REL#SEED-20260226-01"
-            },
-            "sensorCode": {
-              "S": "251100015"
-            },
-            "sensorId": {
-              "S": "251100015"
-            },
-            "sensorModel": {
-              "S": "EM-B01T"
-            },
-            "source": {
-              "S": "web"
-            },
-            "updatedAt": {
-              "S": "2026-02-26T00:00:00Z"
-            },
-            "updatedBy": {
-              "S": "seed-script"
-            },
-            "validFrom": {
-              "S": "2026-02-26T00:00:00Z"
-            },
-            "schemaVersion": {
-              "N": "1"
-            },
-            "version": {
-              "N": "1"
-            },
-            "isActive": {
-              "BOOL": true
-            },
-            "circuits": {
-              "M": {
-                "A": {
-                  "M": {
-                    "powerPhase": {
-                      "S": "RS_200V"
-                    },
-                    "equipmentName": {
-                      "S": "設置場所A_251100015"
-                    },
-                    "ctConnection": {
-                      "S": "600A"
-                    },
-                    "equipmentId": {
-                      "S": "251100015-A"
-                    },
-                    "target": {
-                      "BOOL": true
-                    },
-                    "powerFactor": {
-                      "N": "100"
-                    }
-                  }
-                },
-                "B": {
-                  "M": {
-                    "powerPhase": {
-                      "S": "RS_200V"
-                    },
-                    "equipmentName": {
-                      "S": "設置場所B_251100015"
-                    },
-                    "ctConnection": {
-                      "S": "600A"
-                    },
-                    "equipmentId": {
-                      "S": "251100015-B"
-                    },
-                    "target": {
-                      "BOOL": true
-                    },
-                    "powerFactor": {
-                      "N": "100"
-                    }
-                  }
-                },
-                "C": {
-                  "M": {
-                    "powerPhase": {
-                      "S": ""
-                    },
-                    "equipmentName": {
-                      "S": ""
-                    },
-                    "ctConnection": {
-                      "S": ""
-                    },
-                    "equipmentId": {
-                      "S": ""
-                    },
-                    "target": {
-                      "BOOL": false
-                    },
-                    "powerFactor": {
-                      "N": "0"
-                    }
-                  }
-                },
-                "D": {
-                  "M": {
-                    "powerPhase": {
-                      "S": ""
-                    },
-                    "equipmentName": {
-                      "S": ""
-                    },
-                    "ctConnection": {
-                      "S": ""
-                    },
-                    "equipmentId": {
-                      "S": ""
-                    },
-                    "target": {
-                      "BOOL": false
-                    },
-                    "powerFactor": {
-                      "N": "0"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
-      {
-        "PutRequest": {
-          "Item": {
-            "facilityId": {
-              "S": "matsuo_1"
-            },
-            "facilitySensorId": {
-              "S": "matsuo_1#251100017"
-            },
-            "areaId": {
-              "S": "1F"
-            },
-            "areaName": {
-              "S": "1F"
-            },
-            "description": {
-              "S": "seed data for ETL-RDS loader test"
-            },
-            "deviceName": {
-              "S": "設備_251100017"
-            },
-            "facilityName": {
-              "S": "matsuo_1"
-            },
-            "floorId": {
-              "S": "1F"
-            },
-            "floorName": {
-              "S": "1F"
-            },
-            "frequency": {
-              "S": "50Hz"
-            },
-            "lineId": {
-              "S": "line02"
-            },
-            "lineName": {
-              "S": "line02"
-            },
-            "measurementMode": {
-              "S": "DETAIL"
-            },
-            "modelId": {
-              "S": "EM-B01T"
-            },
-            "releaseId": {
-              "S": "REL#SEED-20260226-01"
-            },
-            "sensorCode": {
-              "S": "251100017"
-            },
-            "sensorId": {
-              "S": "251100017"
-            },
-            "sensorModel": {
-              "S": "EM-B01T"
-            },
-            "source": {
-              "S": "web"
-            },
-            "updatedAt": {
-              "S": "2026-02-26T00:00:00Z"
-            },
-            "updatedBy": {
-              "S": "seed-script"
-            },
-            "validFrom": {
-              "S": "2026-02-26T00:00:00Z"
-            },
-            "schemaVersion": {
-              "N": "1"
-            },
-            "version": {
-              "N": "1"
-            },
-            "isActive": {
-              "BOOL": true
-            },
-            "circuits": {
-              "M": {
-                "A": {
-                  "M": {
-                    "powerPhase": {
-                      "S": "RS_200V"
-                    },
-                    "equipmentName": {
-                      "S": "設置場所A_251100017"
-                    },
-                    "ctConnection": {
-                      "S": "600A"
-                    },
-                    "equipmentId": {
-                      "S": "251100017-A"
-                    },
-                    "target": {
-                      "BOOL": true
-                    },
-                    "powerFactor": {
-                      "N": "100"
-                    }
-                  }
-                },
-                "B": {
-                  "M": {
-                    "powerPhase": {
-                      "S": "RS_200V"
-                    },
-                    "equipmentName": {
-                      "S": "設置場所B_251100017"
-                    },
-                    "ctConnection": {
-                      "S": "600A"
-                    },
-                    "equipmentId": {
-                      "S": "251100017-B"
-                    },
-                    "target": {
-                      "BOOL": true
-                    },
-                    "powerFactor": {
-                      "N": "100"
-                    }
-                  }
-                },
-                "C": {
-                  "M": {
-                    "powerPhase": {
-                      "S": ""
-                    },
-                    "equipmentName": {
-                      "S": ""
-                    },
-                    "ctConnection": {
-                      "S": ""
-                    },
-                    "equipmentId": {
-                      "S": ""
-                    },
-                    "target": {
-                      "BOOL": false
-                    },
-                    "powerFactor": {
-                      "N": "0"
-                    }
-                  }
-                },
-                "D": {
-                  "M": {
-                    "powerPhase": {
-                      "S": ""
-                    },
-                    "equipmentName": {
-                      "S": ""
-                    },
-                    "ctConnection": {
-                      "S": ""
-                    },
-                    "equipmentId": {
-                      "S": ""
-                    },
-                    "target": {
-                      "BOOL": false
-                    },
-                    "powerFactor": {
-                      "N": "0"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
-      {
-        "PutRequest": {
-          "Item": {
-            "facilityId": {
-              "S": "matsuo_1"
-            },
-            "facilitySensorId": {
-              "S": "matsuo_1#251100018"
-            },
-            "areaId": {
-              "S": "1F"
-            },
-            "areaName": {
-              "S": "1F"
-            },
-            "description": {
-              "S": "seed data for ETL-RDS loader test"
-            },
-            "deviceName": {
-              "S": "設備_251100018"
-            },
-            "facilityName": {
-              "S": "matsuo_1"
-            },
-            "floorId": {
-              "S": "1F"
-            },
-            "floorName": {
-              "S": "1F"
-            },
-            "frequency": {
-              "S": "50Hz"
-            },
-            "lineId": {
-              "S": "line02"
-            },
-            "lineName": {
-              "S": "line02"
-            },
-            "measurementMode": {
-              "S": "DETAIL"
-            },
-            "modelId": {
-              "S": "EM-B01T"
-            },
-            "releaseId": {
-              "S": "REL#SEED-20260226-01"
-            },
-            "sensorCode": {
-              "S": "251100018"
-            },
-            "sensorId": {
-              "S": "251100018"
-            },
-            "sensorModel": {
-              "S": "EM-B01T"
-            },
-            "source": {
-              "S": "web"
-            },
-            "updatedAt": {
-              "S": "2026-02-26T00:00:00Z"
-            },
-            "updatedBy": {
-              "S": "seed-script"
-            },
-            "validFrom": {
-              "S": "2026-02-26T00:00:00Z"
-            },
-            "schemaVersion": {
-              "N": "1"
-            },
-            "version": {
-              "N": "1"
-            },
-            "isActive": {
-              "BOOL": true
-            },
-            "circuits": {
-              "M": {
-                "A": {
-                  "M": {
-                    "powerPhase": {
-                      "S": "RS_200V"
-                    },
-                    "equipmentName": {
-                      "S": "設置場所A_251100018"
-                    },
-                    "ctConnection": {
-                      "S": "600A"
-                    },
-                    "equipmentId": {
-                      "S": "251100018-A"
-                    },
-                    "target": {
-                      "BOOL": true
-                    },
-                    "powerFactor": {
-                      "N": "100"
-                    }
-                  }
-                },
-                "B": {
-                  "M": {
-                    "powerPhase": {
-                      "S": "RS_200V"
-                    },
-                    "equipmentName": {
-                      "S": "設置場所B_251100018"
-                    },
-                    "ctConnection": {
-                      "S": "600A"
-                    },
-                    "equipmentId": {
-                      "S": "251100018-B"
-                    },
-                    "target": {
-                      "BOOL": true
-                    },
-                    "powerFactor": {
-                      "N": "100"
-                    }
-                  }
-                },
-                "C": {
-                  "M": {
-                    "powerPhase": {
-                      "S": ""
-                    },
-                    "equipmentName": {
-                      "S": ""
-                    },
-                    "ctConnection": {
-                      "S": ""
-                    },
-                    "equipmentId": {
-                      "S": ""
-                    },
-                    "target": {
-                      "BOOL": false
-                    },
-                    "powerFactor": {
-                      "N": "0"
-                    }
-                  }
-                },
-                "D": {
-                  "M": {
-                    "powerPhase": {
-                      "S": ""
-                    },
-                    "equipmentName": {
-                      "S": ""
-                    },
-                    "ctConnection": {
-                      "S": ""
-                    },
-                    "equipmentId": {
-                      "S": ""
-                    },
-                    "target": {
-                      "BOOL": false
-                    },
-                    "powerFactor": {
-                      "N": "0"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
-      {
-        "PutRequest": {
-          "Item": {
-            "facilityId": {
-              "S": "matsuo_1"
-            },
-            "facilitySensorId": {
-              "S": "matsuo_1#251100030"
-            },
-            "areaId": {
-              "S": "1F"
-            },
-            "areaName": {
-              "S": "1F"
-            },
-            "description": {
-              "S": "seed data for ETL-RDS loader test"
-            },
-            "deviceName": {
-              "S": "設備_251100030"
-            },
-            "facilityName": {
-              "S": "matsuo_1"
-            },
-            "floorId": {
-              "S": "1F"
-            },
-            "floorName": {
-              "S": "1F"
-            },
-            "frequency": {
-              "S": "50Hz"
-            },
-            "lineId": {
-              "S": "line02"
-            },
-            "lineName": {
-              "S": "line02"
-            },
-            "measurementMode": {
-              "S": "DETAIL"
-            },
-            "modelId": {
-              "S": "EM-B01T"
-            },
-            "releaseId": {
-              "S": "REL#SEED-20260226-01"
-            },
-            "sensorCode": {
-              "S": "251100030"
-            },
-            "sensorId": {
-              "S": "251100030"
-            },
-            "sensorModel": {
-              "S": "EM-B01T"
-            },
-            "source": {
-              "S": "web"
-            },
-            "updatedAt": {
-              "S": "2026-02-26T00:00:00Z"
-            },
-            "updatedBy": {
-              "S": "seed-script"
-            },
-            "validFrom": {
-              "S": "2026-02-26T00:00:00Z"
-            },
-            "schemaVersion": {
-              "N": "1"
-            },
-            "version": {
-              "N": "1"
-            },
-            "isActive": {
-              "BOOL": true
-            },
-            "circuits": {
-              "M": {
-                "A": {
-                  "M": {
-                    "powerPhase": {
-                      "S": "RS_200V"
-                    },
-                    "equipmentName": {
-                      "S": "設置場所A_251100030"
-                    },
-                    "ctConnection": {
-                      "S": "600A"
-                    },
-                    "equipmentId": {
-                      "S": "251100030-A"
-                    },
-                    "target": {
-                      "BOOL": true
-                    },
-                    "powerFactor": {
-                      "N": "100"
-                    }
-                  }
-                },
-                "B": {
-                  "M": {
-                    "powerPhase": {
-                      "S": "RS_200V"
-                    },
-                    "equipmentName": {
-                      "S": "設置場所B_251100030"
-                    },
-                    "ctConnection": {
-                      "S": "600A"
-                    },
-                    "equipmentId": {
-                      "S": "251100030-B"
-                    },
-                    "target": {
-                      "BOOL": true
-                    },
-                    "powerFactor": {
-                      "N": "100"
-                    }
-                  }
-                },
-                "C": {
-                  "M": {
-                    "powerPhase": {
-                      "S": ""
-                    },
-                    "equipmentName": {
-                      "S": ""
-                    },
-                    "ctConnection": {
-                      "S": ""
-                    },
-                    "equipmentId": {
-                      "S": ""
-                    },
-                    "target": {
-                      "BOOL": false
-                    },
-                    "powerFactor": {
-                      "N": "0"
-                    }
-                  }
-                },
-                "D": {
-                  "M": {
-                    "powerPhase": {
-                      "S": ""
-                    },
-                    "equipmentName": {
-                      "S": ""
-                    },
-                    "ctConnection": {
-                      "S": ""
-                    },
-                    "equipmentId": {
-                      "S": ""
-                    },
-                    "target": {
-                      "BOOL": false
-                    },
-                    "powerFactor": {
-                      "N": "0"
-                    }
+              },
+              "D": {
+                "M": {
+                  "powerPhase": {
+                    "S": ""
+                  },
+                  "equipmentName": {
+                    "S": ""
+                  },
+                  "ctConnection": {
+                    "S": ""
+                  },
+                  "equipmentId": {
+                    "S": ""
+                  },
+                  "target": {
+                    "BOOL": false
+                  },
+                  "powerFactor": {
+                    "N": "0"
                   }
                 }
               }
@@ -1904,6 +172,2082 @@
           }
         }
       }
-    ]
-  }
+    },
+    {
+      "PutRequest": {
+        "Item": {
+          "facilityId": {
+            "S": "test-dev"
+          },
+          "facilitySensorId": {
+            "S": "test-dev#251100016"
+          },
+          "areaId": {
+            "S": "1F"
+          },
+          "areaName": {
+            "S": "1F"
+          },
+          "description": {
+            "S": "seed data for NES test facility"
+          },
+          "deviceName": {
+            "S": "NES設備_251100016"
+          },
+          "facilityName": {
+            "S": "NESテスト工場"
+          },
+          "floorId": {
+            "S": "1F"
+          },
+          "floorName": {
+            "S": "1F"
+          },
+          "frequency": {
+            "S": "50Hz"
+          },
+          "lineId": {
+            "S": "line-b"
+          },
+          "lineName": {
+            "S": "テストラインB"
+          },
+          "measurementMode": {
+            "S": "DETAIL"
+          },
+          "modelId": {
+            "S": "EM-B01T"
+          },
+          "releaseId": {
+            "S": "REL#SEED-20260226-TESTDEV"
+          },
+          "sensorCode": {
+            "S": "251100016"
+          },
+          "sensorId": {
+            "S": "251100016"
+          },
+          "sensorModel": {
+            "S": "EM-B01T"
+          },
+          "source": {
+            "S": "web"
+          },
+          "updatedAt": {
+            "S": "2026-02-26T00:00:00Z"
+          },
+          "updatedBy": {
+            "S": "seed-script"
+          },
+          "validFrom": {
+            "S": "2026-02-26T00:00:00Z"
+          },
+          "schemaVersion": {
+            "N": "1"
+          },
+          "version": {
+            "N": "1"
+          },
+          "isActive": {
+            "BOOL": true
+          },
+          "circuits": {
+            "M": {
+              "A": {
+                "M": {
+                  "powerPhase": {
+                    "S": "RS_200V"
+                  },
+                  "equipmentName": {
+                    "S": "NES 1F テストラインB 設備01"
+                  },
+                  "ctConnection": {
+                    "S": "600A"
+                  },
+                  "equipmentId": {
+                    "S": "eq-td-002-A"
+                  },
+                  "target": {
+                    "BOOL": true
+                  },
+                  "powerFactor": {
+                    "N": "100"
+                  }
+                }
+              },
+              "B": {
+                "M": {
+                  "powerPhase": {
+                    "S": "RS_200V"
+                  },
+                  "equipmentName": {
+                    "S": "NES 1F テストラインB 設備01-B"
+                  },
+                  "ctConnection": {
+                    "S": "600A"
+                  },
+                  "equipmentId": {
+                    "S": "eq-td-002-B"
+                  },
+                  "target": {
+                    "BOOL": true
+                  },
+                  "powerFactor": {
+                    "N": "100"
+                  }
+                }
+              },
+              "C": {
+                "M": {
+                  "powerPhase": {
+                    "S": ""
+                  },
+                  "equipmentName": {
+                    "S": ""
+                  },
+                  "ctConnection": {
+                    "S": ""
+                  },
+                  "equipmentId": {
+                    "S": ""
+                  },
+                  "target": {
+                    "BOOL": false
+                  },
+                  "powerFactor": {
+                    "N": "0"
+                  }
+                }
+              },
+              "D": {
+                "M": {
+                  "powerPhase": {
+                    "S": ""
+                  },
+                  "equipmentName": {
+                    "S": ""
+                  },
+                  "ctConnection": {
+                    "S": ""
+                  },
+                  "equipmentId": {
+                    "S": ""
+                  },
+                  "target": {
+                    "BOOL": false
+                  },
+                  "powerFactor": {
+                    "N": "0"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "PutRequest": {
+        "Item": {
+          "facilityId": {
+            "S": "test-dev"
+          },
+          "facilitySensorId": {
+            "S": "test-dev#251100021"
+          },
+          "areaId": {
+            "S": "2F"
+          },
+          "areaName": {
+            "S": "2F"
+          },
+          "description": {
+            "S": "seed data for NES test facility"
+          },
+          "deviceName": {
+            "S": "NES設備_251100021"
+          },
+          "facilityName": {
+            "S": "NESテスト工場"
+          },
+          "floorId": {
+            "S": "2F"
+          },
+          "floorName": {
+            "S": "2F"
+          },
+          "frequency": {
+            "S": "50Hz"
+          },
+          "lineId": {
+            "S": "line-a"
+          },
+          "lineName": {
+            "S": "テストラインA"
+          },
+          "measurementMode": {
+            "S": "DETAIL"
+          },
+          "modelId": {
+            "S": "EM-B01T"
+          },
+          "releaseId": {
+            "S": "REL#SEED-20260226-TESTDEV"
+          },
+          "sensorCode": {
+            "S": "251100021"
+          },
+          "sensorId": {
+            "S": "251100021"
+          },
+          "sensorModel": {
+            "S": "EM-B01T"
+          },
+          "source": {
+            "S": "web"
+          },
+          "updatedAt": {
+            "S": "2026-02-26T00:00:00Z"
+          },
+          "updatedBy": {
+            "S": "seed-script"
+          },
+          "validFrom": {
+            "S": "2026-02-26T00:00:00Z"
+          },
+          "schemaVersion": {
+            "N": "1"
+          },
+          "version": {
+            "N": "1"
+          },
+          "isActive": {
+            "BOOL": true
+          },
+          "circuits": {
+            "M": {
+              "A": {
+                "M": {
+                  "powerPhase": {
+                    "S": "RS_200V"
+                  },
+                  "equipmentName": {
+                    "S": "NES 2F テストラインA 設備01"
+                  },
+                  "ctConnection": {
+                    "S": "600A"
+                  },
+                  "equipmentId": {
+                    "S": "eq-td-003-A"
+                  },
+                  "target": {
+                    "BOOL": true
+                  },
+                  "powerFactor": {
+                    "N": "100"
+                  }
+                }
+              },
+              "B": {
+                "M": {
+                  "powerPhase": {
+                    "S": "RS_200V"
+                  },
+                  "equipmentName": {
+                    "S": "NES 2F テストラインA 設備01-B"
+                  },
+                  "ctConnection": {
+                    "S": "600A"
+                  },
+                  "equipmentId": {
+                    "S": "eq-td-003-B"
+                  },
+                  "target": {
+                    "BOOL": true
+                  },
+                  "powerFactor": {
+                    "N": "100"
+                  }
+                }
+              },
+              "C": {
+                "M": {
+                  "powerPhase": {
+                    "S": ""
+                  },
+                  "equipmentName": {
+                    "S": ""
+                  },
+                  "ctConnection": {
+                    "S": ""
+                  },
+                  "equipmentId": {
+                    "S": ""
+                  },
+                  "target": {
+                    "BOOL": false
+                  },
+                  "powerFactor": {
+                    "N": "0"
+                  }
+                }
+              },
+              "D": {
+                "M": {
+                  "powerPhase": {
+                    "S": ""
+                  },
+                  "equipmentName": {
+                    "S": ""
+                  },
+                  "ctConnection": {
+                    "S": ""
+                  },
+                  "equipmentId": {
+                    "S": ""
+                  },
+                  "target": {
+                    "BOOL": false
+                  },
+                  "powerFactor": {
+                    "N": "0"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "PutRequest": {
+        "Item": {
+          "facilityId": {
+            "S": "test-dev"
+          },
+          "facilitySensorId": {
+            "S": "test-dev#251100027"
+          },
+          "areaId": {
+            "S": "2F"
+          },
+          "areaName": {
+            "S": "2F"
+          },
+          "description": {
+            "S": "seed data for NES test facility"
+          },
+          "deviceName": {
+            "S": "NES設備_251100027"
+          },
+          "facilityName": {
+            "S": "NESテスト工場"
+          },
+          "floorId": {
+            "S": "2F"
+          },
+          "floorName": {
+            "S": "2F"
+          },
+          "frequency": {
+            "S": "50Hz"
+          },
+          "lineId": {
+            "S": "line-b"
+          },
+          "lineName": {
+            "S": "テストラインB"
+          },
+          "measurementMode": {
+            "S": "DETAIL"
+          },
+          "modelId": {
+            "S": "EM-B01T"
+          },
+          "releaseId": {
+            "S": "REL#SEED-20260226-TESTDEV"
+          },
+          "sensorCode": {
+            "S": "251100027"
+          },
+          "sensorId": {
+            "S": "251100027"
+          },
+          "sensorModel": {
+            "S": "EM-B01T"
+          },
+          "source": {
+            "S": "web"
+          },
+          "updatedAt": {
+            "S": "2026-02-26T00:00:00Z"
+          },
+          "updatedBy": {
+            "S": "seed-script"
+          },
+          "validFrom": {
+            "S": "2026-02-26T00:00:00Z"
+          },
+          "schemaVersion": {
+            "N": "1"
+          },
+          "version": {
+            "N": "1"
+          },
+          "isActive": {
+            "BOOL": true
+          },
+          "circuits": {
+            "M": {
+              "A": {
+                "M": {
+                  "powerPhase": {
+                    "S": "RS_200V"
+                  },
+                  "equipmentName": {
+                    "S": "NES 2F テストラインB 設備01"
+                  },
+                  "ctConnection": {
+                    "S": "600A"
+                  },
+                  "equipmentId": {
+                    "S": "eq-td-004-A"
+                  },
+                  "target": {
+                    "BOOL": true
+                  },
+                  "powerFactor": {
+                    "N": "100"
+                  }
+                }
+              },
+              "B": {
+                "M": {
+                  "powerPhase": {
+                    "S": "RS_200V"
+                  },
+                  "equipmentName": {
+                    "S": "NES 2F テストラインB 設備01-B"
+                  },
+                  "ctConnection": {
+                    "S": "600A"
+                  },
+                  "equipmentId": {
+                    "S": "eq-td-004-B"
+                  },
+                  "target": {
+                    "BOOL": true
+                  },
+                  "powerFactor": {
+                    "N": "100"
+                  }
+                }
+              },
+              "C": {
+                "M": {
+                  "powerPhase": {
+                    "S": ""
+                  },
+                  "equipmentName": {
+                    "S": ""
+                  },
+                  "ctConnection": {
+                    "S": ""
+                  },
+                  "equipmentId": {
+                    "S": ""
+                  },
+                  "target": {
+                    "BOOL": false
+                  },
+                  "powerFactor": {
+                    "N": "0"
+                  }
+                }
+              },
+              "D": {
+                "M": {
+                  "powerPhase": {
+                    "S": ""
+                  },
+                  "equipmentName": {
+                    "S": ""
+                  },
+                  "ctConnection": {
+                    "S": ""
+                  },
+                  "equipmentId": {
+                    "S": ""
+                  },
+                  "target": {
+                    "BOOL": false
+                  },
+                  "powerFactor": {
+                    "N": "0"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "PutRequest": {
+        "Item": {
+          "facilityId": {
+            "S": "matsuo_1"
+          },
+          "facilitySensorId": {
+            "S": "matsuo_1#250900108"
+          },
+          "areaId": {
+            "S": "1F"
+          },
+          "areaName": {
+            "S": "1F"
+          },
+          "description": {
+            "S": "seed data for ETL-RDS loader test"
+          },
+          "deviceName": {
+            "S": "設備_250900108"
+          },
+          "facilityName": {
+            "S": "matsuo_1"
+          },
+          "floorId": {
+            "S": "1F"
+          },
+          "floorName": {
+            "S": "1F"
+          },
+          "frequency": {
+            "S": "50Hz"
+          },
+          "lineId": {
+            "S": "line01"
+          },
+          "lineName": {
+            "S": "line01"
+          },
+          "measurementMode": {
+            "S": "DETAIL"
+          },
+          "modelId": {
+            "S": "EM-B01T"
+          },
+          "releaseId": {
+            "S": "REL#SEED-20260226-01"
+          },
+          "sensorCode": {
+            "S": "250900108"
+          },
+          "sensorId": {
+            "S": "250900108"
+          },
+          "sensorModel": {
+            "S": "EM-B01T"
+          },
+          "source": {
+            "S": "web"
+          },
+          "updatedAt": {
+            "S": "2026-02-26T00:00:00Z"
+          },
+          "updatedBy": {
+            "S": "seed-script"
+          },
+          "validFrom": {
+            "S": "2026-02-26T00:00:00Z"
+          },
+          "schemaVersion": {
+            "N": "1"
+          },
+          "version": {
+            "N": "1"
+          },
+          "isActive": {
+            "BOOL": true
+          },
+          "circuits": {
+            "M": {
+              "A": {
+                "M": {
+                  "powerPhase": {
+                    "S": "RS_200V"
+                  },
+                  "equipmentName": {
+                    "S": "設置場所A_250900108"
+                  },
+                  "ctConnection": {
+                    "S": "600A"
+                  },
+                  "equipmentId": {
+                    "S": "250900108-A"
+                  },
+                  "target": {
+                    "BOOL": true
+                  },
+                  "powerFactor": {
+                    "N": "100"
+                  }
+                }
+              },
+              "B": {
+                "M": {
+                  "powerPhase": {
+                    "S": "RS_200V"
+                  },
+                  "equipmentName": {
+                    "S": "設置場所B_250900108"
+                  },
+                  "ctConnection": {
+                    "S": "600A"
+                  },
+                  "equipmentId": {
+                    "S": "250900108-B"
+                  },
+                  "target": {
+                    "BOOL": true
+                  },
+                  "powerFactor": {
+                    "N": "100"
+                  }
+                }
+              },
+              "C": {
+                "M": {
+                  "powerPhase": {
+                    "S": ""
+                  },
+                  "equipmentName": {
+                    "S": ""
+                  },
+                  "ctConnection": {
+                    "S": ""
+                  },
+                  "equipmentId": {
+                    "S": ""
+                  },
+                  "target": {
+                    "BOOL": false
+                  },
+                  "powerFactor": {
+                    "N": "0"
+                  }
+                }
+              },
+              "D": {
+                "M": {
+                  "powerPhase": {
+                    "S": ""
+                  },
+                  "equipmentName": {
+                    "S": ""
+                  },
+                  "ctConnection": {
+                    "S": ""
+                  },
+                  "equipmentId": {
+                    "S": ""
+                  },
+                  "target": {
+                    "BOOL": false
+                  },
+                  "powerFactor": {
+                    "N": "0"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "PutRequest": {
+        "Item": {
+          "facilityId": {
+            "S": "matsuo_1"
+          },
+          "facilitySensorId": {
+            "S": "matsuo_1#251100007"
+          },
+          "areaId": {
+            "S": "1F"
+          },
+          "areaName": {
+            "S": "1F"
+          },
+          "description": {
+            "S": "seed data for ETL-RDS loader test"
+          },
+          "deviceName": {
+            "S": "設備_251100007"
+          },
+          "facilityName": {
+            "S": "matsuo_1"
+          },
+          "floorId": {
+            "S": "1F"
+          },
+          "floorName": {
+            "S": "1F"
+          },
+          "frequency": {
+            "S": "50Hz"
+          },
+          "lineId": {
+            "S": "line01"
+          },
+          "lineName": {
+            "S": "line01"
+          },
+          "measurementMode": {
+            "S": "DETAIL"
+          },
+          "modelId": {
+            "S": "EM-B01T"
+          },
+          "releaseId": {
+            "S": "REL#SEED-20260226-01"
+          },
+          "sensorCode": {
+            "S": "251100007"
+          },
+          "sensorId": {
+            "S": "251100007"
+          },
+          "sensorModel": {
+            "S": "EM-B01T"
+          },
+          "source": {
+            "S": "web"
+          },
+          "updatedAt": {
+            "S": "2026-02-26T00:00:00Z"
+          },
+          "updatedBy": {
+            "S": "seed-script"
+          },
+          "validFrom": {
+            "S": "2026-02-26T00:00:00Z"
+          },
+          "schemaVersion": {
+            "N": "1"
+          },
+          "version": {
+            "N": "1"
+          },
+          "isActive": {
+            "BOOL": true
+          },
+          "circuits": {
+            "M": {
+              "A": {
+                "M": {
+                  "powerPhase": {
+                    "S": "RS_200V"
+                  },
+                  "equipmentName": {
+                    "S": "設置場所A_251100007"
+                  },
+                  "ctConnection": {
+                    "S": "600A"
+                  },
+                  "equipmentId": {
+                    "S": "251100007-A"
+                  },
+                  "target": {
+                    "BOOL": true
+                  },
+                  "powerFactor": {
+                    "N": "100"
+                  }
+                }
+              },
+              "B": {
+                "M": {
+                  "powerPhase": {
+                    "S": "RS_200V"
+                  },
+                  "equipmentName": {
+                    "S": "設置場所B_251100007"
+                  },
+                  "ctConnection": {
+                    "S": "600A"
+                  },
+                  "equipmentId": {
+                    "S": "251100007-B"
+                  },
+                  "target": {
+                    "BOOL": true
+                  },
+                  "powerFactor": {
+                    "N": "100"
+                  }
+                }
+              },
+              "C": {
+                "M": {
+                  "powerPhase": {
+                    "S": ""
+                  },
+                  "equipmentName": {
+                    "S": ""
+                  },
+                  "ctConnection": {
+                    "S": ""
+                  },
+                  "equipmentId": {
+                    "S": ""
+                  },
+                  "target": {
+                    "BOOL": false
+                  },
+                  "powerFactor": {
+                    "N": "0"
+                  }
+                }
+              },
+              "D": {
+                "M": {
+                  "powerPhase": {
+                    "S": ""
+                  },
+                  "equipmentName": {
+                    "S": ""
+                  },
+                  "ctConnection": {
+                    "S": ""
+                  },
+                  "equipmentId": {
+                    "S": ""
+                  },
+                  "target": {
+                    "BOOL": false
+                  },
+                  "powerFactor": {
+                    "N": "0"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "PutRequest": {
+        "Item": {
+          "facilityId": {
+            "S": "matsuo_1"
+          },
+          "facilitySensorId": {
+            "S": "matsuo_1#251100014"
+          },
+          "areaId": {
+            "S": "1F"
+          },
+          "areaName": {
+            "S": "1F"
+          },
+          "description": {
+            "S": "seed data for ETL-RDS loader test"
+          },
+          "deviceName": {
+            "S": "設備_251100014"
+          },
+          "facilityName": {
+            "S": "matsuo_1"
+          },
+          "floorId": {
+            "S": "1F"
+          },
+          "floorName": {
+            "S": "1F"
+          },
+          "frequency": {
+            "S": "50Hz"
+          },
+          "lineId": {
+            "S": "line01"
+          },
+          "lineName": {
+            "S": "line01"
+          },
+          "measurementMode": {
+            "S": "DETAIL"
+          },
+          "modelId": {
+            "S": "EM-B01T"
+          },
+          "releaseId": {
+            "S": "REL#SEED-20260226-01"
+          },
+          "sensorCode": {
+            "S": "251100014"
+          },
+          "sensorId": {
+            "S": "251100014"
+          },
+          "sensorModel": {
+            "S": "EM-B01T"
+          },
+          "source": {
+            "S": "web"
+          },
+          "updatedAt": {
+            "S": "2026-02-26T00:00:00Z"
+          },
+          "updatedBy": {
+            "S": "seed-script"
+          },
+          "validFrom": {
+            "S": "2026-02-26T00:00:00Z"
+          },
+          "schemaVersion": {
+            "N": "1"
+          },
+          "version": {
+            "N": "1"
+          },
+          "isActive": {
+            "BOOL": true
+          },
+          "circuits": {
+            "M": {
+              "A": {
+                "M": {
+                  "powerPhase": {
+                    "S": "RS_200V"
+                  },
+                  "equipmentName": {
+                    "S": "設置場所A_251100014"
+                  },
+                  "ctConnection": {
+                    "S": "600A"
+                  },
+                  "equipmentId": {
+                    "S": "251100014-A"
+                  },
+                  "target": {
+                    "BOOL": true
+                  },
+                  "powerFactor": {
+                    "N": "100"
+                  }
+                }
+              },
+              "B": {
+                "M": {
+                  "powerPhase": {
+                    "S": "RS_200V"
+                  },
+                  "equipmentName": {
+                    "S": "設置場所B_251100014"
+                  },
+                  "ctConnection": {
+                    "S": "600A"
+                  },
+                  "equipmentId": {
+                    "S": "251100014-B"
+                  },
+                  "target": {
+                    "BOOL": true
+                  },
+                  "powerFactor": {
+                    "N": "100"
+                  }
+                }
+              },
+              "C": {
+                "M": {
+                  "powerPhase": {
+                    "S": ""
+                  },
+                  "equipmentName": {
+                    "S": ""
+                  },
+                  "ctConnection": {
+                    "S": ""
+                  },
+                  "equipmentId": {
+                    "S": ""
+                  },
+                  "target": {
+                    "BOOL": false
+                  },
+                  "powerFactor": {
+                    "N": "0"
+                  }
+                }
+              },
+              "D": {
+                "M": {
+                  "powerPhase": {
+                    "S": ""
+                  },
+                  "equipmentName": {
+                    "S": ""
+                  },
+                  "ctConnection": {
+                    "S": ""
+                  },
+                  "equipmentId": {
+                    "S": ""
+                  },
+                  "target": {
+                    "BOOL": false
+                  },
+                  "powerFactor": {
+                    "N": "0"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "PutRequest": {
+        "Item": {
+          "facilityId": {
+            "S": "matsuo_1"
+          },
+          "facilitySensorId": {
+            "S": "matsuo_1#251100015"
+          },
+          "areaId": {
+            "S": "1F"
+          },
+          "areaName": {
+            "S": "1F"
+          },
+          "description": {
+            "S": "seed data for ETL-RDS loader test"
+          },
+          "deviceName": {
+            "S": "設備_251100015"
+          },
+          "facilityName": {
+            "S": "matsuo_1"
+          },
+          "floorId": {
+            "S": "1F"
+          },
+          "floorName": {
+            "S": "1F"
+          },
+          "frequency": {
+            "S": "50Hz"
+          },
+          "lineId": {
+            "S": "line02"
+          },
+          "lineName": {
+            "S": "line02"
+          },
+          "measurementMode": {
+            "S": "DETAIL"
+          },
+          "modelId": {
+            "S": "EM-B01T"
+          },
+          "releaseId": {
+            "S": "REL#SEED-20260226-01"
+          },
+          "sensorCode": {
+            "S": "251100015"
+          },
+          "sensorId": {
+            "S": "251100015"
+          },
+          "sensorModel": {
+            "S": "EM-B01T"
+          },
+          "source": {
+            "S": "web"
+          },
+          "updatedAt": {
+            "S": "2026-02-26T00:00:00Z"
+          },
+          "updatedBy": {
+            "S": "seed-script"
+          },
+          "validFrom": {
+            "S": "2026-02-26T00:00:00Z"
+          },
+          "schemaVersion": {
+            "N": "1"
+          },
+          "version": {
+            "N": "1"
+          },
+          "isActive": {
+            "BOOL": true
+          },
+          "circuits": {
+            "M": {
+              "A": {
+                "M": {
+                  "powerPhase": {
+                    "S": "RS_200V"
+                  },
+                  "equipmentName": {
+                    "S": "設置場所A_251100015"
+                  },
+                  "ctConnection": {
+                    "S": "600A"
+                  },
+                  "equipmentId": {
+                    "S": "251100015-A"
+                  },
+                  "target": {
+                    "BOOL": true
+                  },
+                  "powerFactor": {
+                    "N": "100"
+                  }
+                }
+              },
+              "B": {
+                "M": {
+                  "powerPhase": {
+                    "S": "RS_200V"
+                  },
+                  "equipmentName": {
+                    "S": "設置場所B_251100015"
+                  },
+                  "ctConnection": {
+                    "S": "600A"
+                  },
+                  "equipmentId": {
+                    "S": "251100015-B"
+                  },
+                  "target": {
+                    "BOOL": true
+                  },
+                  "powerFactor": {
+                    "N": "100"
+                  }
+                }
+              },
+              "C": {
+                "M": {
+                  "powerPhase": {
+                    "S": ""
+                  },
+                  "equipmentName": {
+                    "S": ""
+                  },
+                  "ctConnection": {
+                    "S": ""
+                  },
+                  "equipmentId": {
+                    "S": ""
+                  },
+                  "target": {
+                    "BOOL": false
+                  },
+                  "powerFactor": {
+                    "N": "0"
+                  }
+                }
+              },
+              "D": {
+                "M": {
+                  "powerPhase": {
+                    "S": ""
+                  },
+                  "equipmentName": {
+                    "S": ""
+                  },
+                  "ctConnection": {
+                    "S": ""
+                  },
+                  "equipmentId": {
+                    "S": ""
+                  },
+                  "target": {
+                    "BOOL": false
+                  },
+                  "powerFactor": {
+                    "N": "0"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "PutRequest": {
+        "Item": {
+          "facilityId": {
+            "S": "matsuo_1"
+          },
+          "facilitySensorId": {
+            "S": "matsuo_1#251100017"
+          },
+          "areaId": {
+            "S": "1F"
+          },
+          "areaName": {
+            "S": "1F"
+          },
+          "description": {
+            "S": "seed data for ETL-RDS loader test"
+          },
+          "deviceName": {
+            "S": "設備_251100017"
+          },
+          "facilityName": {
+            "S": "matsuo_1"
+          },
+          "floorId": {
+            "S": "1F"
+          },
+          "floorName": {
+            "S": "1F"
+          },
+          "frequency": {
+            "S": "50Hz"
+          },
+          "lineId": {
+            "S": "line02"
+          },
+          "lineName": {
+            "S": "line02"
+          },
+          "measurementMode": {
+            "S": "DETAIL"
+          },
+          "modelId": {
+            "S": "EM-B01T"
+          },
+          "releaseId": {
+            "S": "REL#SEED-20260226-01"
+          },
+          "sensorCode": {
+            "S": "251100017"
+          },
+          "sensorId": {
+            "S": "251100017"
+          },
+          "sensorModel": {
+            "S": "EM-B01T"
+          },
+          "source": {
+            "S": "web"
+          },
+          "updatedAt": {
+            "S": "2026-02-26T00:00:00Z"
+          },
+          "updatedBy": {
+            "S": "seed-script"
+          },
+          "validFrom": {
+            "S": "2026-02-26T00:00:00Z"
+          },
+          "schemaVersion": {
+            "N": "1"
+          },
+          "version": {
+            "N": "1"
+          },
+          "isActive": {
+            "BOOL": true
+          },
+          "circuits": {
+            "M": {
+              "A": {
+                "M": {
+                  "powerPhase": {
+                    "S": "RS_200V"
+                  },
+                  "equipmentName": {
+                    "S": "設置場所A_251100017"
+                  },
+                  "ctConnection": {
+                    "S": "600A"
+                  },
+                  "equipmentId": {
+                    "S": "251100017-A"
+                  },
+                  "target": {
+                    "BOOL": true
+                  },
+                  "powerFactor": {
+                    "N": "100"
+                  }
+                }
+              },
+              "B": {
+                "M": {
+                  "powerPhase": {
+                    "S": "RS_200V"
+                  },
+                  "equipmentName": {
+                    "S": "設置場所B_251100017"
+                  },
+                  "ctConnection": {
+                    "S": "600A"
+                  },
+                  "equipmentId": {
+                    "S": "251100017-B"
+                  },
+                  "target": {
+                    "BOOL": true
+                  },
+                  "powerFactor": {
+                    "N": "100"
+                  }
+                }
+              },
+              "C": {
+                "M": {
+                  "powerPhase": {
+                    "S": ""
+                  },
+                  "equipmentName": {
+                    "S": ""
+                  },
+                  "ctConnection": {
+                    "S": ""
+                  },
+                  "equipmentId": {
+                    "S": ""
+                  },
+                  "target": {
+                    "BOOL": false
+                  },
+                  "powerFactor": {
+                    "N": "0"
+                  }
+                }
+              },
+              "D": {
+                "M": {
+                  "powerPhase": {
+                    "S": ""
+                  },
+                  "equipmentName": {
+                    "S": ""
+                  },
+                  "ctConnection": {
+                    "S": ""
+                  },
+                  "equipmentId": {
+                    "S": ""
+                  },
+                  "target": {
+                    "BOOL": false
+                  },
+                  "powerFactor": {
+                    "N": "0"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "PutRequest": {
+        "Item": {
+          "facilityId": {
+            "S": "matsuo_1"
+          },
+          "facilitySensorId": {
+            "S": "matsuo_1#251100018"
+          },
+          "areaId": {
+            "S": "1F"
+          },
+          "areaName": {
+            "S": "1F"
+          },
+          "description": {
+            "S": "seed data for ETL-RDS loader test"
+          },
+          "deviceName": {
+            "S": "設備_251100018"
+          },
+          "facilityName": {
+            "S": "matsuo_1"
+          },
+          "floorId": {
+            "S": "1F"
+          },
+          "floorName": {
+            "S": "1F"
+          },
+          "frequency": {
+            "S": "50Hz"
+          },
+          "lineId": {
+            "S": "line02"
+          },
+          "lineName": {
+            "S": "line02"
+          },
+          "measurementMode": {
+            "S": "DETAIL"
+          },
+          "modelId": {
+            "S": "EM-B01T"
+          },
+          "releaseId": {
+            "S": "REL#SEED-20260226-01"
+          },
+          "sensorCode": {
+            "S": "251100018"
+          },
+          "sensorId": {
+            "S": "251100018"
+          },
+          "sensorModel": {
+            "S": "EM-B01T"
+          },
+          "source": {
+            "S": "web"
+          },
+          "updatedAt": {
+            "S": "2026-02-26T00:00:00Z"
+          },
+          "updatedBy": {
+            "S": "seed-script"
+          },
+          "validFrom": {
+            "S": "2026-02-26T00:00:00Z"
+          },
+          "schemaVersion": {
+            "N": "1"
+          },
+          "version": {
+            "N": "1"
+          },
+          "isActive": {
+            "BOOL": true
+          },
+          "circuits": {
+            "M": {
+              "A": {
+                "M": {
+                  "powerPhase": {
+                    "S": "RS_200V"
+                  },
+                  "equipmentName": {
+                    "S": "設置場所A_251100018"
+                  },
+                  "ctConnection": {
+                    "S": "600A"
+                  },
+                  "equipmentId": {
+                    "S": "251100018-A"
+                  },
+                  "target": {
+                    "BOOL": true
+                  },
+                  "powerFactor": {
+                    "N": "100"
+                  }
+                }
+              },
+              "B": {
+                "M": {
+                  "powerPhase": {
+                    "S": "RS_200V"
+                  },
+                  "equipmentName": {
+                    "S": "設置場所B_251100018"
+                  },
+                  "ctConnection": {
+                    "S": "600A"
+                  },
+                  "equipmentId": {
+                    "S": "251100018-B"
+                  },
+                  "target": {
+                    "BOOL": true
+                  },
+                  "powerFactor": {
+                    "N": "100"
+                  }
+                }
+              },
+              "C": {
+                "M": {
+                  "powerPhase": {
+                    "S": ""
+                  },
+                  "equipmentName": {
+                    "S": ""
+                  },
+                  "ctConnection": {
+                    "S": ""
+                  },
+                  "equipmentId": {
+                    "S": ""
+                  },
+                  "target": {
+                    "BOOL": false
+                  },
+                  "powerFactor": {
+                    "N": "0"
+                  }
+                }
+              },
+              "D": {
+                "M": {
+                  "powerPhase": {
+                    "S": ""
+                  },
+                  "equipmentName": {
+                    "S": ""
+                  },
+                  "ctConnection": {
+                    "S": ""
+                  },
+                  "equipmentId": {
+                    "S": ""
+                  },
+                  "target": {
+                    "BOOL": false
+                  },
+                  "powerFactor": {
+                    "N": "0"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "PutRequest": {
+        "Item": {
+          "facilityId": {
+            "S": "matsuo_1"
+          },
+          "facilitySensorId": {
+            "S": "matsuo_1#251100030"
+          },
+          "areaId": {
+            "S": "1F"
+          },
+          "areaName": {
+            "S": "1F"
+          },
+          "description": {
+            "S": "seed data for ETL-RDS loader test"
+          },
+          "deviceName": {
+            "S": "設備_251100030"
+          },
+          "facilityName": {
+            "S": "matsuo_1"
+          },
+          "floorId": {
+            "S": "1F"
+          },
+          "floorName": {
+            "S": "1F"
+          },
+          "frequency": {
+            "S": "50Hz"
+          },
+          "lineId": {
+            "S": "line02"
+          },
+          "lineName": {
+            "S": "line02"
+          },
+          "measurementMode": {
+            "S": "DETAIL"
+          },
+          "modelId": {
+            "S": "EM-B01T"
+          },
+          "releaseId": {
+            "S": "REL#SEED-20260226-01"
+          },
+          "sensorCode": {
+            "S": "251100030"
+          },
+          "sensorId": {
+            "S": "251100030"
+          },
+          "sensorModel": {
+            "S": "EM-B01T"
+          },
+          "source": {
+            "S": "web"
+          },
+          "updatedAt": {
+            "S": "2026-02-26T00:00:00Z"
+          },
+          "updatedBy": {
+            "S": "seed-script"
+          },
+          "validFrom": {
+            "S": "2026-02-26T00:00:00Z"
+          },
+          "schemaVersion": {
+            "N": "1"
+          },
+          "version": {
+            "N": "1"
+          },
+          "isActive": {
+            "BOOL": true
+          },
+          "circuits": {
+            "M": {
+              "A": {
+                "M": {
+                  "powerPhase": {
+                    "S": "RS_200V"
+                  },
+                  "equipmentName": {
+                    "S": "設置場所A_251100030"
+                  },
+                  "ctConnection": {
+                    "S": "600A"
+                  },
+                  "equipmentId": {
+                    "S": "251100030-A"
+                  },
+                  "target": {
+                    "BOOL": true
+                  },
+                  "powerFactor": {
+                    "N": "100"
+                  }
+                }
+              },
+              "B": {
+                "M": {
+                  "powerPhase": {
+                    "S": "RS_200V"
+                  },
+                  "equipmentName": {
+                    "S": "設置場所B_251100030"
+                  },
+                  "ctConnection": {
+                    "S": "600A"
+                  },
+                  "equipmentId": {
+                    "S": "251100030-B"
+                  },
+                  "target": {
+                    "BOOL": true
+                  },
+                  "powerFactor": {
+                    "N": "100"
+                  }
+                }
+              },
+              "C": {
+                "M": {
+                  "powerPhase": {
+                    "S": ""
+                  },
+                  "equipmentName": {
+                    "S": ""
+                  },
+                  "ctConnection": {
+                    "S": ""
+                  },
+                  "equipmentId": {
+                    "S": ""
+                  },
+                  "target": {
+                    "BOOL": false
+                  },
+                  "powerFactor": {
+                    "N": "0"
+                  }
+                }
+              },
+              "D": {
+                "M": {
+                  "powerPhase": {
+                    "S": ""
+                  },
+                  "equipmentName": {
+                    "S": ""
+                  },
+                  "ctConnection": {
+                    "S": ""
+                  },
+                  "equipmentId": {
+                    "S": ""
+                  },
+                  "target": {
+                    "BOOL": false
+                  },
+                  "powerFactor": {
+                    "N": "0"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "PutRequest": {
+        "Item": {
+          "facilityId": {
+            "S": "kashima_1"
+          },
+          "facilitySensorId": {
+            "S": "kashima_1#260100001"
+          },
+          "areaId": {
+            "S": "K1F"
+          },
+          "areaName": {
+            "S": "K1F"
+          },
+          "description": {
+            "S": "seed data for kashima mobile test"
+          },
+          "deviceName": {
+            "S": "設備_260100001"
+          },
+          "facilityName": {
+            "S": "kashima_1"
+          },
+          "floorId": {
+            "S": "K1F"
+          },
+          "floorName": {
+            "S": "K1F"
+          },
+          "frequency": {
+            "S": "50Hz"
+          },
+          "lineId": {
+            "S": "line-k01"
+          },
+          "lineName": {
+            "S": "鹿島ライン01"
+          },
+          "measurementMode": {
+            "S": "DETAIL"
+          },
+          "modelId": {
+            "S": "EM-B01T"
+          },
+          "releaseId": {
+            "S": "REL#SEED-20260226-02"
+          },
+          "sensorCode": {
+            "S": "260100001"
+          },
+          "sensorId": {
+            "S": "260100001"
+          },
+          "sensorModel": {
+            "S": "EM-B01T"
+          },
+          "source": {
+            "S": "web"
+          },
+          "updatedAt": {
+            "S": "2026-02-26T00:00:00Z"
+          },
+          "updatedBy": {
+            "S": "seed-script"
+          },
+          "validFrom": {
+            "S": "2026-02-26T00:00:00Z"
+          },
+          "schemaVersion": {
+            "N": "1"
+          },
+          "version": {
+            "N": "1"
+          },
+          "isActive": {
+            "BOOL": true
+          },
+          "circuits": {
+            "M": {
+              "A": {
+                "M": {
+                  "powerPhase": {
+                    "S": "RS_200V"
+                  },
+                  "equipmentName": {
+                    "S": "鹿島ライン01 設備A"
+                  },
+                  "ctConnection": {
+                    "S": "600A"
+                  },
+                  "equipmentId": {
+                    "S": "eq-ka-001-A"
+                  },
+                  "target": {
+                    "BOOL": true
+                  },
+                  "powerFactor": {
+                    "N": "100"
+                  }
+                }
+              },
+              "B": {
+                "M": {
+                  "powerPhase": {
+                    "S": "RS_200V"
+                  },
+                  "equipmentName": {
+                    "S": "鹿島ライン01 設備B"
+                  },
+                  "ctConnection": {
+                    "S": "600A"
+                  },
+                  "equipmentId": {
+                    "S": "eq-ka-001-B"
+                  },
+                  "target": {
+                    "BOOL": true
+                  },
+                  "powerFactor": {
+                    "N": "100"
+                  }
+                }
+              },
+              "C": {
+                "M": {
+                  "powerPhase": {
+                    "S": ""
+                  },
+                  "equipmentName": {
+                    "S": ""
+                  },
+                  "ctConnection": {
+                    "S": ""
+                  },
+                  "equipmentId": {
+                    "S": ""
+                  },
+                  "target": {
+                    "BOOL": false
+                  },
+                  "powerFactor": {
+                    "N": "0"
+                  }
+                }
+              },
+              "D": {
+                "M": {
+                  "powerPhase": {
+                    "S": ""
+                  },
+                  "equipmentName": {
+                    "S": ""
+                  },
+                  "ctConnection": {
+                    "S": ""
+                  },
+                  "equipmentId": {
+                    "S": ""
+                  },
+                  "target": {
+                    "BOOL": false
+                  },
+                  "powerFactor": {
+                    "N": "0"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "PutRequest": {
+        "Item": {
+          "facilityId": {
+            "S": "kashima_1"
+          },
+          "facilitySensorId": {
+            "S": "kashima_1#260100002"
+          },
+          "areaId": {
+            "S": "K1F"
+          },
+          "areaName": {
+            "S": "K1F"
+          },
+          "description": {
+            "S": "seed data for kashima mobile test"
+          },
+          "deviceName": {
+            "S": "設備_260100002"
+          },
+          "facilityName": {
+            "S": "kashima_1"
+          },
+          "floorId": {
+            "S": "K1F"
+          },
+          "floorName": {
+            "S": "K1F"
+          },
+          "frequency": {
+            "S": "50Hz"
+          },
+          "lineId": {
+            "S": "line-k02"
+          },
+          "lineName": {
+            "S": "鹿島ライン02"
+          },
+          "measurementMode": {
+            "S": "DETAIL"
+          },
+          "modelId": {
+            "S": "EM-B01T"
+          },
+          "releaseId": {
+            "S": "REL#SEED-20260226-02"
+          },
+          "sensorCode": {
+            "S": "260100002"
+          },
+          "sensorId": {
+            "S": "260100002"
+          },
+          "sensorModel": {
+            "S": "EM-B01T"
+          },
+          "source": {
+            "S": "web"
+          },
+          "updatedAt": {
+            "S": "2026-02-26T00:00:00Z"
+          },
+          "updatedBy": {
+            "S": "seed-script"
+          },
+          "validFrom": {
+            "S": "2026-02-26T00:00:00Z"
+          },
+          "schemaVersion": {
+            "N": "1"
+          },
+          "version": {
+            "N": "1"
+          },
+          "isActive": {
+            "BOOL": true
+          },
+          "circuits": {
+            "M": {
+              "A": {
+                "M": {
+                  "powerPhase": {
+                    "S": "RS_200V"
+                  },
+                  "equipmentName": {
+                    "S": "鹿島ライン02 設備A"
+                  },
+                  "ctConnection": {
+                    "S": "600A"
+                  },
+                  "equipmentId": {
+                    "S": "eq-ka-002-A"
+                  },
+                  "target": {
+                    "BOOL": true
+                  },
+                  "powerFactor": {
+                    "N": "100"
+                  }
+                }
+              },
+              "B": {
+                "M": {
+                  "powerPhase": {
+                    "S": "RS_200V"
+                  },
+                  "equipmentName": {
+                    "S": "鹿島ライン02 設備B"
+                  },
+                  "ctConnection": {
+                    "S": "600A"
+                  },
+                  "equipmentId": {
+                    "S": "eq-ka-002-B"
+                  },
+                  "target": {
+                    "BOOL": true
+                  },
+                  "powerFactor": {
+                    "N": "100"
+                  }
+                }
+              },
+              "C": {
+                "M": {
+                  "powerPhase": {
+                    "S": ""
+                  },
+                  "equipmentName": {
+                    "S": ""
+                  },
+                  "ctConnection": {
+                    "S": ""
+                  },
+                  "equipmentId": {
+                    "S": ""
+                  },
+                  "target": {
+                    "BOOL": false
+                  },
+                  "powerFactor": {
+                    "N": "0"
+                  }
+                }
+              },
+              "D": {
+                "M": {
+                  "powerPhase": {
+                    "S": ""
+                  },
+                  "equipmentName": {
+                    "S": ""
+                  },
+                  "ctConnection": {
+                    "S": ""
+                  },
+                  "equipmentId": {
+                    "S": ""
+                  },
+                  "target": {
+                    "BOOL": false
+                  },
+                  "powerFactor": {
+                    "N": "0"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }

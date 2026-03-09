@@ -7,7 +7,7 @@ import { createZip, getFileDownloadUrl, listFiles, type FilesIndexResponse } fro
 type Filters = {
   facilityName: string;
   sensorId: string;
-  recordCycle: string; // "all" | "00" | "01" | "60" ...
+  recordCycle: string; // "all" | "00" | "01" | "60" | "__unknown__"
   from: string; // YYYYMMDDhh（ファイルの dataStart/dataEnd と範囲重なり判定）
   to: string; // YYYYMMDDhh
 };
@@ -23,6 +23,30 @@ type Row = {
   dataEnd: string; // YYYYMMDDhh
   fileName: string;
 };
+
+const CYCLE_LABELS: Record<string, string> = {
+  "00": "リアルタイム値",
+  "01": "1分値",
+  "05": "5分値",
+  "30": "30分値",
+  "60": "60分値",
+};
+const UNKNOWN_CYCLE_VALUE = "__unknown__";
+
+function cycleToJaLabel(cycle: string): string {
+  const code = String(cycle || "");
+  if (!code) return "-";
+  return CYCLE_LABELS[code] ?? "-";
+}
+
+function formatYmdh(v: string): string {
+  if (!/^\d{10}$/.test(v)) return "-";
+  const y = v.slice(0, 4);
+  const m = v.slice(4, 6);
+  const d = v.slice(6, 8);
+  const h = v.slice(8, 10);
+  return `${y}/${m}/${d} ${h}:00`;
+}
 
 const DOWNLOAD_GREEN = "#25e352";
 const REFRESH_MS = 10 * 60 * 1000; // 10分
@@ -82,6 +106,21 @@ function parseFileNameParts(name: string) {
   const recordCycle = parts[4] ?? "";
 
   return { model, sensorId, dataStart, dataEnd, recordCycle };
+}
+
+function addOneHourYmdh(v: string): string {
+  if (!isYyyymmddhh(v)) return v;
+  const y = Number(v.slice(0, 4));
+  const mo = Number(v.slice(4, 6));
+  const d = Number(v.slice(6, 8));
+  const h = Number(v.slice(8, 10));
+  const dt = new Date(Date.UTC(y, mo - 1, d, h, 0, 0));
+  dt.setUTCHours(dt.getUTCHours() + 1);
+  const yyyy = String(dt.getUTCFullYear()).padStart(4, "0");
+  const mm = String(dt.getUTCMonth() + 1).padStart(2, "0");
+  const dd = String(dt.getUTCDate()).padStart(2, "0");
+  const hh = String(dt.getUTCHours()).padStart(2, "0");
+  return `${yyyy}${mm}${dd}${hh}`;
 }
 
 // ファイルの範囲 [fileStart, fileEnd] と検索範囲 [from, to] が重なれば true
@@ -164,6 +203,11 @@ export default function SensorDataDownloadPage() {
     return items.map((it: any) => {
       const facilityName = parseFacilityNameFromPath(it.path);
       const { sensorId, dataStart, dataEnd, recordCycle } = parseFileNameParts(it.name);
+      const start = isYyyymmddhh(dataStart) ? dataStart : "";
+      let end = isYyyymmddhh(dataEnd) ? dataEnd : "";
+      if (start && end && start === end) {
+        end = addOneHourYmdh(end);
+      }
 
       const fileId = it.fileId || "";
       const key = fileId || `${it.path ?? ""}#${it.name ?? ""}`;
@@ -175,8 +219,8 @@ export default function SensorDataDownloadPage() {
         sensorId: sensorId || "(unknown)",
         equipmentName: "-",
         recordCycle: recordCycle || "",
-        dataStart: dataStart || "",
-        dataEnd: dataEnd || "",
+        dataStart: start,
+        dataEnd: end,
         fileName: it.name || "(unknown)",
       };
     });
@@ -188,16 +232,37 @@ export default function SensorDataDownloadPage() {
   }, [rows]);
 
   const cycles = useMemo(() => {
-    const set = new Set(rows.map((r) => String(r.recordCycle)).filter(Boolean));
-    const list = Array.from(set).sort((a, b) => a.localeCompare(b, "en"));
-    return ["all", ...list];
+    const known = new Set<string>();
+    let hasUnknown = false;
+    for (const r of rows) {
+      const code = String(r.recordCycle || "");
+      if (!code) continue;
+      if (CYCLE_LABELS[code]) known.add(code);
+      else hasUnknown = true;
+    }
+    const list = Array.from(known).sort((a, b) => a.localeCompare(b, "en"));
+    const out = ["all", ...list];
+    if (hasUnknown) out.push(UNKNOWN_CYCLE_VALUE);
+    return out;
+  }, [rows]);
+
+  const sensorIdOptions = useMemo(() => {
+    const set = new Set(rows.map((r) => r.sensorId).filter(Boolean));
+    return Array.from(set).sort((a, b) => a.localeCompare(b, "en"));
   }, [rows]);
 
   const filtered = useMemo(() => {
     return rows.filter((r) => {
       if (filters.facilityName !== "all" && r.facilityName !== filters.facilityName) return false;
       if (filters.sensorId && !r.sensorId.toLowerCase().includes(filters.sensorId.toLowerCase())) return false;
-      if (filters.recordCycle !== "all" && String(r.recordCycle) !== filters.recordCycle) return false;
+      if (filters.recordCycle !== "all") {
+        const code = String(r.recordCycle || "");
+        if (filters.recordCycle === UNKNOWN_CYCLE_VALUE) {
+          if (CYCLE_LABELS[code]) return false;
+        } else if (code !== filters.recordCycle) {
+          return false;
+        }
+      }
 
       if (!rangeOverlaps(r.dataStart, r.dataEnd, filters.from, filters.to)) return false;
 
@@ -331,6 +396,13 @@ export default function SensorDataDownloadPage() {
   const toInvalid = useMemo(() => (draft.to ? !isYyyymmddhh(draft.to.trim()) : false), [draft.to]);
 
   const anyLoading = zipLoading || singleLoading;
+  const loadingMessage = loadingIndex
+    ? "センサーデータを取得中です..."
+    : singleLoading
+      ? "ダウンロードURLを取得しています..."
+      : zipLoading
+        ? "ZIPファイルを作成しています..."
+        : null;
 
   return (
     <div className="page">
@@ -353,7 +425,17 @@ export default function SensorDataDownloadPage() {
 
           <label className="field area-sensor">
             <div className="label">センサーID</div>
-            <input value={draft.sensorId} onChange={(e) => setDraft((p) => ({ ...p, sensorId: e.target.value }))} placeholder="例: EM-B01T" />
+            <input
+              list="sensor-id-options"
+              value={draft.sensorId}
+              onChange={(e) => setDraft((p) => ({ ...p, sensorId: e.target.value }))}
+              placeholder="例: 251100030（入力で曖昧検索）"
+            />
+            <datalist id="sensor-id-options">
+              {sensorIdOptions.map((sid) => (
+                <option key={sid} value={sid} />
+              ))}
+            </datalist>
           </label>
 
           <label className="field area-equip">
@@ -366,7 +448,7 @@ export default function SensorDataDownloadPage() {
             <select value={draft.recordCycle} onChange={(e) => setDraft((p) => ({ ...p, recordCycle: e.target.value }))}>
               {cycles.map((c) => (
                 <option key={c} value={c}>
-                  {c === "all" ? "すべて" : c}
+                  {c === "all" ? "すべて" : c === UNKNOWN_CYCLE_VALUE ? "-" : cycleToJaLabel(c)}
                 </option>
               ))}
             </select>
@@ -468,6 +550,8 @@ export default function SensorDataDownloadPage() {
                 <th>工場名</th>
                 <th>センサーID</th>
                 <th>機器名称</th>
+                <th>データ開始時刻</th>
+                <th>データ終了時刻</th>
                 <th>ファイル名</th>
               </tr>
             </thead>
@@ -485,13 +569,15 @@ export default function SensorDataDownloadPage() {
                   <td>{r.facilityName}</td>
                   <td>{r.sensorId}</td>
                   <td>{r.equipmentName}</td>
+                  <td className="mono">{formatYmdh(r.dataStart)}</td>
+                  <td className="mono">{formatYmdh(r.dataEnd)}</td>
                   <td className="mono">{r.fileName}</td>
                 </tr>
               ))}
 
               {filtered.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="empty">
+                  <td colSpan={7} className="empty">
                     条件に一致するデータがありません。
                   </td>
                 </tr>
@@ -500,7 +586,15 @@ export default function SensorDataDownloadPage() {
           </table>
         </div>
       </section>
+
+      {loadingMessage ? (
+        <div className="sdlLoadingOverlay" role="status" aria-live="polite" aria-busy="true">
+          <div className="sdlLoadingCard">
+            <div className="sdlLoadingSpinner" />
+            <div className="sdlLoadingText">{loadingMessage}</div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
-
