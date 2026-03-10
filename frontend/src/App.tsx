@@ -8,6 +8,8 @@ import AppHeader from "./components/AppHeader";
 import Sidebar from "./components/Sidebar";
 
 import SensorDataDownloadPage from "./pages/SensorDataDownload/SensorDataDownloadPage";
+import DataCollectionDirectivePage from "./pages/DataCollectionDirective/DataCollectionDirectivePage";
+import DataCollectionDirectiveHistoryPage from "./pages/DataCollectionDirective/DataCollectionDirectiveHistoryPage";
 import SensorManagerPage from "./pages/SensorManager/SensorManagerPage";
 import SensorPlanManagementPage from "./pages/SensorManager/SensorPlanManagementPage";
 import FacilityHierarchyPage from "./pages/FacilityHierarchy/FacilityHierarchyPage";
@@ -89,6 +91,8 @@ function App() {
         <Route index element={<Navigate to="/app/sensor-data" replace />} />
 
         <Route path="sensor-data" element={<SensorDataDownloadPage />} />
+        <Route path="data-collection-directive" element={<DataCollectionDirectivePage />} />
+        <Route path="data-collection-directive-history" element={<DataCollectionDirectiveHistoryPage />} />
         <Route path="sensors" element={<Navigate to="/app/sensors-current" replace />} />
         <Route path="sensors-current" element={<SensorManagerPage />} />
         <Route path="sensors-plan" element={<SensorPlanManagementPage />} />

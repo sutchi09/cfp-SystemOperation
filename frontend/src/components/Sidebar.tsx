@@ -74,6 +74,32 @@ export default function Sidebar({ collapsed, width }: SidebarProps) {
         <Label>センサーデータDL</Label>
       </NavLink>
 
+      <NavLink
+        to="/app/data-collection-directive"
+        style={({ isActive }) => ({
+          ...baseItem,
+          background: isActive ? "rgba(255,255,255,.14)" : "",
+          fontWeight: isActive ? 800 : 600,
+        })}
+        title="データ取得指示（設定）"
+      >
+        <span style={iconStyle}>🗓</span>
+        <Label>データ取得指示（設定）</Label>
+      </NavLink>
+
+      <NavLink
+        to="/app/data-collection-directive-history"
+        style={({ isActive }) => ({
+          ...baseItem,
+          background: isActive ? "rgba(255,255,255,.14)" : "",
+          fontWeight: isActive ? 800 : 600,
+        })}
+        title="データ取得状況（参照）"
+      >
+        <span style={iconStyle}>📋</span>
+        <Label>データ取得状況（参照）</Label>
+      </NavLink>
+
       <div style={groupTitle}>{collapsed ? "RUN" : "▼ 稼働中設定管理"}</div>
 
       <NavLink
